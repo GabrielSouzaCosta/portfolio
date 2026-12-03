@@ -6,13 +6,13 @@ Meu portfólio como desenvolvedor de software: uma experiência interativa que a
 
 ## Sobre o projeto
 
-Construído com HTML, CSS e JavaScript, sem framework de interface. O site combina tipografia editorial, ilustrações e elementos em pixel art em uma navegação por quatro seções: apresentação, essência, estúdio e contato.
+Construído com HTML, CSS e JavaScript, sem framework de interface. A página inteira fica dentro de um único card, em cinco cenas: apresentação, o que eu faço, o sol, o Goiaba Lunar e contato.
 
-- Layout responsivo, com navegação por mouse, toque e teclado.
-- Animações e interações próprias, incluindo uma volvela astronômica em WebGL, a lua de goiaba do estúdio desenhada em pixel art (WebGL), o ciclope do contato desenhado a nanquim e aquarela em canvas e o cursor Morfeu.
-- Suporte à preferência de movimento reduzido (`prefers-reduced-motion`).
-- Fontes hospedadas localmente e imagens otimizadas em WebP, com versões menores para celulares.
-- Carregamento em etapas: a Essência (WebGL e texturas) só é preparada depois que o início está pronto, ou quando o visitante chega a ela.
+- Em telas largas, as cenas ficam presas no card e a rolagem do navegador só avança a história ([`js/cenas.js`](js/cenas.js)). Cada passagem é própria: o sol do carro se acende e abre a prancha, a prancha vira como página, o sol se põe e vira a lua de goiaba em pixel art, e o olho do ciclope se abre no contato. Celulares e telas baixas rolam a página normalmente.
+- A rolagem nunca é presa: quando ela para entre duas cenas, a página desliza até a próxima na direção em que se rolava.
+- A prancha de Belerofonte se move em WebGL ([`js/detalhes.js`](js/detalhes.js)); o céu, o sol e a lua de goiaba são desenhados em pixel art num shader WebGL2 ([`js/ceu.js`](js/ceu.js)); o ciclope do contato é desenhado em canvas ([`js/contact-scene.js`](js/contact-scene.js)).
+- Suporte à preferência de movimento reduzido (`prefers-reduced-motion`) e à navegação por teclado.
+- Fontes hospedadas localmente e imagens otimizadas em WebP.
 - Build de produção com esbuild e publicação na Vercel.
 
 ## Executar localmente
@@ -62,9 +62,8 @@ Edite os arquivos de origem; `dist/` é gerado automaticamente e não é version
 
 ## Configuração
 
-As opções de integração ficam no início de [`js/v2.js`](js/v2.js):
+A opção de integração fica no início de [`js/contato.js`](js/contato.js):
 
-- **Estúdio (`studioUrl`):** aponta atualmente para `https://cindra.app`. Ao trocar o destino, atualize também os dois links com `data-studio-portal` em `index.html`, usados quando o JavaScript está desabilitado.
 - **Contato (`contactEndpoint`):** ainda não está configurado. O formulário informa essa condição e preserva os campos preenchidos. Para habilitar o envio, configure um endpoint HTTPS que aceite `POST` com JSON contendo `name`, `email` e `message`, valide os dados no servidor e só retorne sucesso após o recebimento real da mensagem.
 
 ## Publicação
@@ -73,6 +72,6 @@ O [`vercel.json`](vercel.json) define `npm run build` como comando de build e `d
 
 ## Assets e créditos
 
-As fontes **Instrument Serif**, **Manrope** e **VT323** são distribuídas com suas licenças SIL Open Font License em [`assets/fonts/`](assets/fonts/).
+As fontes **Instrument Serif**, **Inter Tight**, **Manrope** e **VT323** são distribuídas com suas licenças SIL Open Font License em [`assets/fonts/`](assets/fonts/).
 
 A origem das imagens e os detalhes dos arquivos visuais estão em [`docs/assets.md`](docs/assets.md). As medições de desempenho e os comandos para reproduzi-las estão em [`docs/performance.md`](docs/performance.md).

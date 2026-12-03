@@ -43,8 +43,10 @@
 
   // ---- palette: the hero's parchment, sepia ink, rubric, lapis and gilt ----------------------
   const INK = '#2b2017';
-  const PAPER = '#e6d4b5';
-  const PAPER_HI = '#f3e8d0';
+  // A page can set its own paper (--c-paper / --c-paper-hi on #contato); the live site keeps parchment.
+  const cssVar = (k, d) => getComputedStyle(section).getPropertyValue(k).trim() || d;
+  const PAPER = cssVar('--c-paper', '#e6d4b5');
+  const PAPER_HI = cssVar('--c-paper-hi', '#f3e8d0');
   const SKIN = '#efd6b0';
   const HAIR = '#3a2a1e';
   const HIDE = '#c38d4f';

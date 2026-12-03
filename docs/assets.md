@@ -1,4 +1,19 @@
-# Assets da versão final
+# Assets
+
+## Página atual
+
+- `../assets/images/persona/carro-sol.webp`: prancha do início, 1280 × 720. O carro do Sol como foguete gótico, puxado por cavalos alados. Gerada por IA (ElevenLabs, gpt-image-2.5) e depois passada para duas cores, preto e vermelho-sangue (#B10D22), com só o disco do sol mantido no dourado original. O atributo `data-sol` no `<img>` guarda a posição do sol, de onde nasce a passagem para a seção II.
+- `../assets/images/persona/belerofonte.webp`: Belerofonte no Pégaso contra a Quimera, em tinta azul. Animada por `../js/detalhes.js`.
+- `../assets/images/persona/emblema-sandalia.webp` e `emblema-torre.webp`: emblemas em tinta vermelha dos dois serviços.
+- `../assets/images/persona/sol.webp`: o sol gravado em ouro que atravessa a página e vira a lua de goiaba (`../js/ceu.js`).
+- `../assets/images/persona/chamas.webp`: textura de chamas gravadas dos botões vermelhos.
+- `../assets/images/work/`: telas dos projetos do Goiaba Lunar.
+
+A belerofonte, os emblemas, o sol e as chamas foram feitos no redesign de dezembro de 2026 (Brilliant, Redesign3/Persona, pasta Assets/persona).
+
+O Goiaba Lunar (lua de goiaba, gato, mundos em órbita, estrelas) e o céu do pôr do sol não usam imagens: são pixel art desenhada no shader de `../js/ceu.js`, com os planetas de `../js/pixel-planets.js`. O ciclope do contato é desenhado em canvas por `../js/contact-scene.js`.
+
+## Versão anterior (não é mais servida)
 
 - `../assets/favicon.svg`: identidade do site.
 - `../assets/images/hero.png`: gravura original, usada no início e nas texturas.
