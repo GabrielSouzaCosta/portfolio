@@ -1,7 +1,7 @@
 /* Scenes, all in one card.
    Wide screens get the palco: every scene is pinned inside the card (position: fixed) and the page's own scroll only
    moves the story forward, so each pair of scenes has its own passage:
-     I → II    the sun chariot: its sun flares and a white-hot circle opens the white plate;
+     I → II    the stag: the sun in its antlers flares and a white-hot circle opens the white plate;
      II → III  the folio turns: the plate peels away from its bottom-right corner like a page of a codex;
      III → GL  the sunset (ceu.js): the sun sinks, pixelates and becomes the guava moon;
      GL → IV   the giant's eye: it cracks open, blinks, and opens wide on the contact page.
@@ -105,7 +105,7 @@
     rz = setTimeout(recheck, 150);
   });
 
-  // ---- I → II: the forge. The sun on the chariot flares; a white-hot circle grows from it and opens the plate. ----
+  // ---- I → II: the forge. The sun in the stag's antlers flares; a white-hot circle grows from it and opens the plate. ----
   const SOL = artImg.dataset.sol.split(' ').map(Number);
   function sunPoint() {
     // The picture covers the card: object-fit cover at its CSS object-position, scaled 1.02 by its entrance.

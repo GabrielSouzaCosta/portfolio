@@ -2,8 +2,8 @@
 
 ## Página atual
 
-- `../assets/images/persona/carro-sol.webp`: prancha do início, 1280 × 720. O carro do Sol como foguete gótico, puxado por cavalos alados. Gerada por IA (ElevenLabs, gpt-image-2.5) e depois passada para duas cores, preto e vermelho-sangue (#B10D22), com só o disco do sol mantido no dourado original. O atributo `data-sol` no `<img>` guarda a posição do sol, de onde nasce a passagem para a seção II.
-- `../assets/images/persona/belerofonte.webp`: Belerofonte no Pégaso contra a Quimera, em tinta azul. Animada por `../js/detalhes.js`.
+- `../assets/images/persona/cervo.webp`: prancha do início, 1280 × 720. Um cervo celeste salta pela noite com uma constelação no corpo; nos chifres há castelos, um observatório, pontes de corda, planetas pendurados e o sol, o único elemento dourado. Gerada por IA (ElevenLabs, gpt-image-2.5) em gravura vermelho-sangue e branca sobre preto, e depois editada para tirar a paisagem de baixo. O atributo `data-sol` no `<img>` guarda a posição do sol, de onde nasce a passagem para a seção II.
+- `../assets/images/persona/belerofonte.webp`: Belerofonte no Pégaso contra a Quimera, em tinta azul. A fumaça da serpente vem de `../js/detalhes.js`; a gravura em si fica parada.
 - `../assets/images/persona/emblema-sandalia.webp` e `emblema-torre.webp`: emblemas em tinta vermelha dos dois serviços.
 - `../assets/images/persona/sol.webp`: o sol gravado em ouro que atravessa a página e vira a lua de goiaba (`../js/ceu.js`).
 - `../assets/images/persona/chamas.webp`: textura de chamas gravadas dos botões vermelhos.
