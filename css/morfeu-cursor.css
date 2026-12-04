@@ -79,10 +79,22 @@
   .morfeu-companion.is-sleeping .morfeu-sleep { opacity: .85; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body.cat-pointer :is(.studio, .galaxy), body.cat-pointer :is(.studio, .galaxy) * { cursor: none !important; }
+  body.cat-pointer #goiaba-lunar, body.cat-pointer #goiaba-lunar * { cursor: none !important; }
   body.cat-pointer .cat-cursor:not(.morfeu-companion) { visibility: visible; }
   body.cat-pointer .cat-cursor, body.cat-pointer .cat-cursor * { animation-play-state: running !important; }
 }
+/* Goiabinha, Morfeu's brother: built from Morfeu's head, paws and tail, asleep on the studio's button. Always
+   asleep; he never reacts to anything. */
+.gl-cta { position: relative; display: inline-block; margin-top: 64px; }
+.button-tabby { position: absolute; left: 8px; bottom: calc(100% - 4px); z-index: 1; width: 150px; height: auto; overflow: visible; stroke: none; pointer-events: none; }
+.tabby-body { transform-origin: 100px 96px; animation: morfeu-breathe 3400ms ease-in-out infinite; }
+.tabby-tail { transform-origin: 146px 88px; animation: morfeu-tail 4200ms ease-in-out infinite; }
+.tabby-ear-left { transform-origin: 24px 48px; animation: morfeu-ear 7200ms ease-in-out infinite; }
+.tabby-ear-right { transform-origin: 60px 48px; animation: morfeu-ear 8700ms 1200ms ease-in-out infinite reverse; }
+.tabby-head { transform-origin: 42px 76px; transform: translateY(2px) rotate(4deg); }
+.tabby-sleep { opacity: 0; animation: morfeu-dream 2600ms ease-in-out infinite; }
+@media (max-width: 560px) { .gl-cta { margin-top: 32px; } .button-tabby { width: 120px; } }
+@media (prefers-reduced-motion: reduce) { .button-tabby * { animation: none !important; } .tabby-sleep { opacity: .85; } }
 @keyframes morfeu-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
 @keyframes morfeu-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(10deg); } }
 @keyframes morfeu-ear { 0%, 86%, 94%, 100% { transform: rotate(0); } 89%, 92% { transform: rotate(-12deg); } }

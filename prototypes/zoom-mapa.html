@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriel Souza Costa · o mapa (protótipo de zoom)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Instrument+Sans:wght@400;500&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root { --night: #0a0e2c; --ivory: #f3ead7; --gold: #e2bd72; --ink: #2a2118; --rubric: #9a3322; --pink: #efabc3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ivory); font: 18px/1.6 'Instrument Sans', system-ui, sans-serif; }
+  canvas#world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .layer { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+  .layer.on { pointer-events: auto; }
+  .layer.on .pass { pointer-events: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .fell { font-family: 'IM Fell English', serif; }
+  .sc { font-family: 'IM Fell English SC', serif; letter-spacing: .06em; }
+  .it { font-style: italic; }
+
+  /* top bar */
+  .bar { position: fixed; left: 4.4vw; right: 4.4vw; top: 34px; display: flex; align-items: center; justify-content: space-between; z-index: 5; transition: color .6s; }
+  .brand { display: flex; align-items: center; gap: 14px; font-family: 'IM Fell English', serif; font-size: 25px; }
+  .brand i { width: 42px; height: 42px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 26px; color: var(--gold); border-color: var(--gold); }
+  .nav { display: flex; gap: 34px; font-family: 'IM Fell English SC', serif; font-size: 20px; letter-spacing: .05em; color: #d9d0be; }
+  .nav button[aria-current="true"] { color: var(--gold); }
+  .nav button:hover { color: var(--ivory); }
+  body.parchment .bar { color: var(--ink); }
+  body.parchment .nav { color: #4a3e30; }
+  body.parchment .nav button[aria-current="true"], body.parchment .brand i { color: var(--rubric); border-color: var(--rubric); }
+  body.pixel .nav button[aria-current="true"] { color: var(--pink); }
+
+  /* notched cartouche buttons */
+  .cta { position: relative; display: inline-grid; place-items: center; height: 62px; padding: 0 30px; font-family: 'IM Fell English SC', serif; font-size: 23px; letter-spacing: .04em; color: #16112c; background: var(--gold);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px); transition: filter .2s, transform .2s; }
+  .cta::after { content: ''; position: absolute; inset: 5px; border: 1px solid #6e502266; clip-path: inherit; }
+  .cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .cta.red { background: var(--rubric); color: #fbf1de; }
+  .cta.red::after { border-color: #e9c9a899; }
+  .link { font-family: 'IM Fell English', serif; font-style: italic; font-size: 24px; border-bottom: 1px dotted var(--gold); padding-bottom: 2px; }
+  .link b { font-style: normal; font-weight: 400; color: var(--gold); margin-right: 8px; }
+
+  /* hero */
+  #L0 .copy { position: absolute; left: 6.7vw; top: 20vh; width: min(46vw, 660px); }
+  #L0 .eyebrow { margin: 0; font-size: 23px; color: var(--gold); }
+  #L0 h1 { margin: 12px 0 0; font-family: 'IM Fell English', serif; font-weight: 400; font-size: clamp(64px, 8.9vw, 128px); line-height: .9; letter-spacing: -.015em; }
+  #L0 .lede { margin: 34px 0 0; max-width: 520px; font-size: 20px; color: #dcd3c2; }
+  #L0 .actions { display: flex; align-items: center; gap: 34px; margin-top: 40px; }
+  #L0 .proof { position: absolute; left: 6.7vw; bottom: 7vh; max-width: 640px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 18px; color: #cfc6b2; }
+  #L0 .proof b { color: var(--gold); font-weight: 400; font-style: normal; }
+  #keystone { position: absolute; color: var(--gold); font-size: 26px; transform: translate(-50%, -50%); }
+
+  /* map */
+  #legend { position: absolute; width: 330px; color: var(--ink); }
+  #legend h2 { margin: 8px 0 0; font-family: 'IM Fell English', serif; font-weight: 400; font-size: 48px; line-height: .98; }
+  #legend .rule { margin: 20px 0 18px; width: 300px; height: 1px; background: #2a211859; }
+  #legend button { display: flex; gap: 14px; align-items: baseline; text-align: left; margin-bottom: 12px; }
+  #legend button span:first-child { width: 34px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 26px; color: var(--rubric); }
+  #legend button b { display: block; font-family: 'IM Fell English', serif; font-weight: 400; font-size: 27px; line-height: 1.05; }
+  #legend button small { display: block; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #5c4e3c; }
+  #legend button:hover b { color: var(--rubric); }
+  .mark { position: absolute; left: 0; top: 0; }
+  .mark .ring { position: absolute; border-radius: 50%; border: 1.5px dashed var(--gold); transform: translate(-50%, -50%); opacity: .75; transition: opacity .3s, box-shadow .3s, border-style .3s; }
+  .mark .tag { position: absolute; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .mark .badge { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--night); display: grid; place-items: center; font-family: 'IM Fell English SC', serif; font-size: 19px; color: var(--gold); }
+  .mark .label { padding: 6px 12px; background: #0a0e2ccc; line-height: 1.15; }
+  .mark .label i { display: block; font-family: 'IM Fell English', serif; font-size: 22px; }
+  .mark .label span { font-family: 'IM Fell English SC', serif; font-size: 16px; letter-spacing: .05em; color: var(--gold); }
+  .mark:hover .ring, .mark:focus-visible .ring { opacity: 1; border-style: solid; box-shadow: 0 0 0 4px #e2bd7233, 0 0 40px #e2bd7255; }
+  .mark.ink .ring { border-color: var(--rubric); }
+  .mark.ink .badge { border-color: var(--rubric); color: var(--rubric); background: #f1e6cf; }
+  .mark.ink .label { background: none; color: var(--ink); }
+  .mark.ink .label span { color: var(--rubric); }
+
+  /* chapter copy */
+  .chapter { position: absolute; left: 6.7vw; top: 15.5vh; width: min(44vw, 600px); }
+  .chapter .eyebrow { margin: 0; font-size: 21px; color: var(--gold); }
+  .chapter h2 { margin: 10px 0 0; font-family: 'IM Fell English', serif; font-weight: 400; font-size: clamp(40px, 3.9vw, 58px); line-height: 1; }
+  .chapter .lede { margin: 16px 0 0; font-size: 17.5px; line-height: 1.55; color: #dcd3c2; max-width: 590px; }
+  .steps { margin-top: 20px; border-top: 1px solid #e2bd7240; }
+  .steps li { display: flex; gap: 18px; padding: 12px 0; border-bottom: 1px solid #e2bd7240; list-style: none; }
+  .steps ol { margin: 0; padding: 0; }
+  .steps .n { width: 40px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 30px; color: var(--gold); line-height: 1.2; }
+  .steps b { display: block; font-family: 'IM Fell English', serif; font-weight: 400; font-size: 29px; line-height: 1.05; }
+  .steps p { margin: 3px 0 0; font-size: 15.5px; line-height: 1.45; color: #d6cdbb; }
+  .steps em { display: block; margin-top: 5px; font-style: normal; font-family: 'IM Fell English SC', serif; font-size: 17px; color: var(--gold); }
+
+  #L3 .chapter { top: 14vh; width: min(62vw, 880px); }
+  #L3 .eyebrow { font-family: VT323, monospace; font-size: 30px; color: var(--pink); letter-spacing: 0; }
+  #L3 h2 { font-size: clamp(40px, 4.6vw, 66px); }
+  #L3 .lede { color: #e8e0f2; max-width: 620px; font-size: 18px; }
+  .cards { position: absolute; left: 4.4vw; right: 4.4vw; bottom: 5.5vh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .card { background: #140f2e; border: 1px solid #3a2a63; padding: 18px 22px 22px; text-align: left; transition: border-color .25s, transform .25s; }
+  .card:hover, .card.sel { border-color: var(--pink); transform: translateY(-4px); }
+  .card canvas { display: block; width: min(15vw, 216px); height: min(15vw, 216px); margin: 0 auto; image-rendering: pixelated; }
+  .card b { display: block; font-family: 'IM Fell English', serif; font-weight: 400; font-size: 30px; line-height: 1.2; color: #fff4dc; }
+  .card .st { font-family: VT323, monospace; font-size: 22px; }
+  .card p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #e8e0f2; }
+  .card .go { display: block; margin-top: 10px; font-family: 'IM Fell English SC', serif; font-size: 18px; color: var(--pink); }
+
+  #L4 .chapter { left: auto; right: 7vw; top: 14.5vh; width: min(42vw, 580px); color: var(--ink); }
+  #L4 .eyebrow { color: var(--rubric); }
+  #L4 h2 { font-size: clamp(52px, 5.8vw, 84px); line-height: .95; }
+  #L4 h2 em { color: var(--rubric); }
+  #L4 .lede { color: #3e3428; }
+  .form { margin-top: 24px; display: grid; gap: 18px; }
+  .form label { display: block; font-family: 'IM Fell English SC', serif; font-size: 17px; letter-spacing: .08em; color: #6b5b46; }
+  .form input, .form textarea { width: 100%; margin-top: 2px; padding: 4px 0 8px; border: 0; border-bottom: 1px solid #6b5b46; background: none; font: italic 22px 'IM Fell English', serif; color: var(--ink); outline: none; resize: none; }
+  .form input::placeholder, .form textarea::placeholder { color: #9a8a72; }
+  .form input:focus, .form textarea:focus { border-color: var(--rubric); }
+  .form .cta { justify-self: start; margin-top: 8px; }
+  #caption4 { position: absolute; font-family: 'IM Fell English', serif; font-style: italic; font-size: 20px; color: #5c4e3c; }
+
+  /* chapter chrome */
+  #chrome { position: fixed; left: 6.7vw; bottom: 4.5vh; display: flex; align-items: center; gap: 18px; opacity: 0; z-index: 4; }
+  #chrome img { width: 108px; height: 72px; border: 1px solid #e2bd7299; }
+  #chrome .back { display: block; font-family: 'IM Fell English', serif; font-style: italic; font-size: 20px; }
+  #chrome .back b { font-style: normal; font-weight: 400; color: var(--gold); }
+  #chrome .next { display: block; margin-top: 2px; font-family: 'IM Fell English SC', serif; font-size: 17px; letter-spacing: .05em; color: var(--gold); }
+  body.parchment #chrome { color: var(--ink); left: auto; right: 7vw; }
+  body.parchment #chrome img { border-color: var(--rubric); }
+  body.parchment #chrome .next, body.parchment #chrome .back b { color: var(--rubric); }
+  body.pixel #chrome { left: 4.4vw; bottom: 1vh; }
+  body.pixel #chrome img { display: none; }
+  body.pixel #chrome div { display: flex; gap: 22px; align-items: baseline; }
+  body.on-map .brand { color: var(--ink); }
+  body.on-map .brand i { color: var(--rubric); border-color: var(--rubric); }
+  body.pixel #chrome .next, body.pixel #chrome .back b { color: var(--pink); }
+
+  .hint { position: fixed; left: 6.7vw; bottom: 2.2vh; font-family: 'IM Fell English', serif; font-style: italic; font-size: 15px; color: #a9a2bf; opacity: .8; z-index: 4; transition: opacity .6s; }
+  body.parchment .hint { color: #5c4e3c; }
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <button class="brand" data-go="0"><i>G</i><span>Gabriel Souza Costa</span></button>
+  <nav class="nav" aria-label="Capítulos">
+    <button data-go="1">Mapa</button><button data-go="2">Como trabalho</button><button data-go="3">Goiaba Lunar</button><button data-go="4">Contato</button>
+  </nav>
+</header>
+
+<section class="layer" id="L0" aria-label="Início">
+  <div class="copy">
+    <p class="eyebrow sc">Desenvolvedor de software · web &amp; mobile</p>
+    <h1>Gabriel<br>Souza Costa</h1>
+    <p class="lede">Desenvolvo produtos web e mobile de ponta a ponta: do primeiro rascunho ao app no ar, com agentes de IA acelerando cada etapa.</p>
+    <div class="actions">
+      <button class="cta" data-go="4">Conte sua ideia&nbsp;&nbsp;→</button>
+      <button class="link" data-go="1"><b>☞</b>Explorar o mapa</button>
+    </div>
+  </div>
+  <div class="proof"><span>Front-end na Pátio Mobile desde 2022</span><b>✦</b><span>Quatro produtos próprios</span><b>✦</b><span>Do banco à interface</span></div>
+  <span id="keystone" class="pass">✦</span>
+</section>
+
+<section class="layer" id="L1" aria-label="O mapa">
+  <div id="legend">
+    <p class="sc" style="margin:0; font-size:18px; color:var(--rubric)">Prancha I</p>
+    <h2>O mapa<br>deste site</h2>
+    <div class="rule"></div>
+    <button data-go="2"><span>I</span><span><b>Como trabalho</b><small>na esfera armilar</small></span></button>
+    <button data-go="3"><span>II</span><span><b>Goiaba Lunar</b><small>na lua crescente, meu estúdio</small></span></button>
+    <button data-go="4"><span>III</span><span><b>Contato</b><small>aqui embaixo, na margem</small></span></button>
+    <p class="fell it" style="margin:16px 0 0; font-size:19px; color:#5c4e3c"><span style="font-style:normal; color:var(--rubric)">☞</span> Aponte um lugar ou continue rolando.</p>
+  </div>
+  <button class="mark" data-go="2" data-at="765,190,178" data-tag="br" aria-label="Como trabalho"><span class="ring"></span><span class="tag"><span class="badge">I</span><span class="label"><i>Sphaera mundi</i><span>Como trabalho</span></span></span></button>
+  <button class="mark" data-go="3" data-at="1481,64,48" data-tag="bl" aria-label="Goiaba Lunar"><span class="ring"></span><span class="tag"><span class="label" style="text-align:right"><i>Luna crescens</i><span>Goiaba Lunar</span></span><span class="badge">II</span></span></button>
+  <button class="mark ink" data-go="4" data-at="250,835,74" data-tag="r" aria-label="Contato"><span class="ring"></span><span class="tag"><span class="badge">III</span><span class="label"><i>In margine</i><span>Contato</span></span></span></button>
+</section>
+
+<section class="layer" id="L2" aria-label="Como trabalho">
+  <div class="chapter">
+    <p class="eyebrow sc">I · Sphaera mundi</p>
+    <h2>Da ideia ao app no ar, sem perder o rumo.</h2>
+    <p class="lede">Uma pessoa cuidando de produto, design e código: menos repasses, decisões mais rápidas e você acompanhando cada etapa.</p>
+    <div class="steps"><ol>
+      <li><span class="n">i</span><div><b>Visão</b><p>O problema, as pessoas e o negócio, antes de qualquer código.</p><em>☞ Você recebe o escopo da primeira versão</em></div></li>
+      <li><span class="n">ii</span><div><b>Direção</b><p>Produto, design e arquitetura decididos juntos.</p><em>☞ Você recebe as telas e um protótipo navegável</em></div></li>
+      <li><span class="n">iii</span><div><b>Execução</b><p>Web e mobile de ponta a ponta, acelerado por agentes de IA.</p><em>☞ Você recebe o produto no ar, medido e ajustado</em></div></li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="layer" id="L3" aria-label="Goiaba Lunar">
+  <div class="chapter">
+    <p class="eyebrow">II · a lua · Goiaba Lunar, meu estúdio</p>
+    <h2>Produtos que eu crio, desenho e mantenho.</h2>
+    <p class="lede">Além do trabalho com clientes, mantenho meu próprio estúdio. Cada produto dele é um planeta: aponte um para conhecer.</p>
+  </div>
+  <div class="cards">
+    <a class="card sel" href="https://cindra.app" target="_blank" rel="noopener"><canvas data-planet="cindra" width="72" height="72"></canvas><b>Cindra</b><span class="st" style="color:#e2db84">■ NO AR</span><p>Agenda, tarefas, metas e finanças, cuidadas por espíritos de pixel.</p><span class="go">Visitar cindra.app ↗</span></a>
+    <a class="card" href="#"><canvas data-planet="commissionmatch" width="72" height="72"></canvas><b>CommissionMatch</b><span class="st" style="color:var(--pink)">■ PRÉVIA</span><p>Comissões de arte por estilo e por orçamento.</p><span class="go">Visitar ↗</span></a>
+    <a class="card" href="#"><canvas data-planet="mangue" width="72" height="72"></canvas><b>Mangue</b><span class="st" style="color:#cca7f1">■ EM CRIAÇÃO</span><p>Histórias que crescem a cada escolha do leitor.</p><span class="go">Visitar ↗</span></a>
+    <a class="card" href="#"><canvas data-planet="sparagmos" width="72" height="72"></canvas><b>Sparagmos</b><span class="st" style="color:#cca7f1">■ EM CRIAÇÃO</span><p>Luta em pixel art pelos deuses do Olimpo.</p><span class="go">Jogar no itch.io ↗</span></a>
+  </div>
+</section>
+
+<section class="layer" id="L4" aria-label="Contato">
+  <div class="chapter">
+    <p class="eyebrow sc">III · In margine</p>
+    <h2 class="fell">Tem uma ideia<br><em>gigante?</em></h2>
+    <p class="lede">Conte o que você quer construir. Eu leio e respondo pessoalmente.</p>
+    <form class="form" onsubmit="event.preventDefault()">
+      <div><label for="f-n">Seu nome</label><input id="f-n" placeholder="Como posso chamar você?"></div>
+      <div><label for="f-e">Seu e-mail</label><input id="f-e" type="email" placeholder="voce@exemplo.com"></div>
+      <div><label for="f-i">Sua ideia</label><textarea id="f-i" rows="2" placeholder="O que vamos construir juntos?"></textarea></div>
+      <button class="cta red">Enviar mensagem&nbsp;&nbsp;☞</button>
+    </form>
+  </div>
+  <p id="caption4">Cuidado: ele leva o espaço pessoal a sério.</p>
+</section>
+
+<nav id="chrome" aria-label="Navegação do capítulo">
+  <img alt="">
+  <div><button class="back" data-go="1"><b>☜</b> Voltar ao mapa</button><button class="next"></button></div>
+</nav>
+<p class="hint" id="hint">role, use as setas, ou clique num lugar</p>
+
+<script src="../js/pixel-planets.js"></script>
+<script>
+(() => {
+  const PLATE_W = 1536, PLATE_H = 1024;
+  const SPHERE = { x: 765, y: 190, r: 142 };               // where the volvelle opens, in plate px
+  const MOON = { x: 1481, y: 64, r: 36 };
+  const STUDIO = { img: null, cx: 995, cy: 350, r: 110 };  // the guava moon in studio-clean.png
+  const SK = MOON.r / STUDIO.r;                             // plate px per studio px
+  const SR = { x: MOON.x - STUDIO.cx * SK, y: MOON.y - STUDIO.cy * SK, w: 1440 * SK, h: 900 * SK };
+  const CYC = { x: 36, y: 189, w: 144, h: 158 };           // the cyclops drawn in the margin, plate px
+  const NAMES = ['inicio', 'mapa', 'como-trabalho', 'goiaba-lunar', 'contato'];
+  // The pixel world's colours: the engraving is quantised to these as it turns into pixel art.
+  const PAL = ['#07061a','#0b0920','#140f2e','#1e1a4c','#28306a','#334b88','#5a4890','#83458c','#895b72','#972361','#e9326f','#efabc3','#d8bbd0','#fff4dc','#e2db84','#cca7f1']
+    .map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const q = new URLSearchParams(location.search);
+
+  const canvas = document.getElementById('world');
+  const ctx = canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  let W = 0, H = 0, dpr = 1;
+
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // ---- camera keyframes: plate point at the screen centre (cx, cy) and zoom z (screen px per plate px)
+  function arch() {
+    const y = Math.max(128, H * .15), w = Math.min(W * .39, (H - y) * .74), x = W * .55;
+    return { x, y, w, h: H - y + 60, cx: x + w / 2 };
+  }
+  const KF = [
+    () => { const a = arch(), z = (H - a.y) / PLATE_H * 1.07; return { cx: 985 - (a.cx - W / 2) / z, cy: (H / 2 - a.y + 8) / z, z }; },
+    () => ({ cx: PLATE_W / 2, cy: PLATE_H / 2, z: Math.min(W / PLATE_W, H / PLATE_H) * .985 }),
+    () => { const z = .41 * H / SPHERE.r; return { cx: SPHERE.x - (.72 * W - W / 2) / z, cy: SPHERE.y - (.52 * H - H / 2) / z, z }; },
+    () => ({ cx: SR.x + SR.w / 2, cy: SR.y + SR.h / 2, z: Math.max(W / SR.w, H / SR.h) }),
+    () => { const z = Math.max(W / 430, H / 880); return { cx: W / 2 / z, cy: 120 + H / 2 / z, z }; },
+  ];
+
+  // van Wijk & Nuij smooth zoom-pan path (as in d3-interpolate's interpolateZoom), views are [cx, cy, width]
+  function zoomPath(p0, p1) {
+    const rho = Math.SQRT2, [ux0, uy0, w0] = p0, [ux1, uy1, w1] = p1, dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy;
+    let f, S;
+    if (d2 < 1e-12) { S = Math.log(w1 / w0) / rho; f = t => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)]; }
+    else {
+      const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + 4 * d2) / (2 * w0 * 2 * d1), b1 = (w1 * w1 - w0 * w0 - 4 * d2) / (2 * w1 * 2 * d1);
+      const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+      S = (r1 - r0) / rho;
+      f = t => { const s = t * S, c = Math.cosh(r0), u = w0 / (2 * d1) * (c * Math.tanh(rho * s + r0) - Math.sinh(r0)); return [ux0 + u * dx, uy0 + u * dy, w0 * c / Math.cosh(rho * s + r0)]; };
+    }
+    f.S = Math.abs(S);
+    return f;
+  }
+
+  let cam = { cx: 0, cy: 0, z: 1 }, cur = 0, flight = null, queued = null, edge = 0;
+  const pres = [1, 0, 0, 0, 0];   // how present each chapter is, 0..1
+
+  function fly(to) {
+    to = Math.max(0, Math.min(4, to | 0));
+    if (flight) { queued = to; return; }
+    if (to === cur) return;
+    const k = KF[to](), path = zoomPath([cam.cx, cam.cy, W / cam.z], [k.cx, k.cy, W / k.z]);
+    const dur = reduced ? 1 : Math.min(3200, Math.max(1500, path.S * 900));
+    flight = { from: cur, to, path, t0: performance.now(), dur };
+    cur = to;
+    history.replaceState(null, '', '#' + NAMES[to]);
+    syncChrome();
+    kick();
+  }
+  window.__fly = fly;
+  window.__state = () => ({ cur, flying: !!flight });
+
+  // ---- input: one gesture, one chapter
+  let acc = 0, lockUntil = 0;
+  addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now < lockUntil || flight) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 60) { fly(cur + Math.sign(acc)); acc = 0; lockUntil = now + 700; }
+  }, { passive: false });
+  let ty = null;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => { if (ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 50) fly(cur + Math.sign(d)); ty = null; });
+  addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea')) return;
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); fly(cur + 1); }
+    if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); fly(cur - 1); }
+    if (e.key === 'Escape') fly(1);
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); fly(+b.dataset.go); } });
+
+  // ---- chrome per chapter
+  const chrome = document.getElementById('chrome'), chromeImg = chrome.querySelector('img'), chromeNext = chrome.querySelector('.next');
+  const NEXT = { 2: [3, 'Próximo · II Goiaba Lunar →', 'sphere'], 3: [4, 'Próximo · III Contato →', 'moon'], 4: [0, 'Voltar ao início ↑', 'margin'] };
+  function syncChrome() {
+    document.querySelectorAll('.nav [data-go]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === cur || (cur === 0 && +b.dataset.go === 1 && false))));
+    const n = NEXT[cur];
+    if (n) { chromeNext.dataset.go = n[0]; chromeNext.textContent = n[1]; chromeImg.src = 'zoom-assets/mini-' + n[2] + '.png'; }
+  }
+
+  // ---- the pixel world's quantiser: a 32^3 lookup of the nearest palette colour
+  const LUT = new Uint8Array(32 * 32 * 32);
+  for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) {
+    let best = 0, bd = 1e9;
+    PAL.forEach((p, i) => { const d = (r * 8 + 4 - p[0]) ** 2 * .3 + (g * 8 + 4 - p[1]) ** 2 * .59 + (b * 8 + 4 - p[2]) ** 2 * .11; if (d < bd) { bd = d; best = i; } });
+    LUT[r << 10 | g << 5 | b] = best;
+  }
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - .5) * 40);
+  function quantise(w, h) {
+    const img = octx.getImageData(0, 0, w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4, t = BAYER[(y & 3) * 4 + (x & 3)];
+      let r = (d[o] + t) >> 3, g = (d[o + 1] + t) >> 3, b = (d[o + 2] + t) >> 3;
+      r = r < 0 ? 0 : r > 31 ? 31 : r; g = g < 0 ? 0 : g > 31 ? 31 : g; b = b < 0 ? 0 : b > 31 ? 31 : b;
+      const p = PAL[LUT[r << 10 | g << 5 | b]];
+      d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2];
+    }
+    octx.putImageData(img, 0, 0);
+  }
+
+  // ---- drawing
+  let plate, volvelle, studio, studioSoft, cyclops;
+  function worldTransform(c, s) { c.setTransform(s * cam.z, 0, 0, s * cam.z, s * (W / 2 - cam.cx * cam.z), s * (H / 2 - cam.cy * cam.z)); }
+
+  function drawWorld(c, s, time) {
+    c.setTransform(s, 0, 0, s, 0, 0);
+    c.fillStyle = '#0a0e2c'; c.fillRect(0, 0, W, H);
+    worldTransform(c, s);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium';
+    c.drawImage(plate, 0, 0, PLATE_W, PLATE_H);
+    const g = edge;
+    c.strokeStyle = `rgba(226,189,114,${.55 * (1 - g)})`; c.lineWidth = 1 / cam.z; c.strokeRect(0, 0, PLATE_W, PLATE_H);
+    if (g > 0) {
+      // diving at the plate's corner: its top and right edges melt into the night instead of showing a seam
+      const F = 90, night = (a) => `rgba(10,14,44,${a})`;
+      let gr = c.createLinearGradient(0, 0, 0, F); gr.addColorStop(0, night(g)); gr.addColorStop(1, night(0));
+      c.fillStyle = gr; c.fillRect(0, 0, PLATE_W, F);
+      gr = c.createLinearGradient(PLATE_W, 0, PLATE_W - F, 0); gr.addColorStop(0, night(g)); gr.addColorStop(1, night(0));
+      c.fillStyle = gr; c.fillRect(PLATE_W - F, 0, F, PLATE_H);
+    }
+    const e = pres[2];
+    if (e > 0) {
+      // the armillary sphere opens: the volvelle grows from its heart, ringed in gold ink
+      const r = SPHERE.r * (.12 + .88 * ss(0, 1, e)), size = SPHERE.r * 2 * 1024 / 992;
+      c.save();
+      c.beginPath(); c.arc(SPHERE.x, SPHERE.y, r, 0, Math.PI * 2); c.clip();
+      c.translate(SPHERE.x, SPHERE.y); c.rotate(reduced ? 0 : time * .02);
+      c.globalAlpha = ss(0, .6, e);
+      c.drawImage(volvelle, -size / 2, -size / 2, size, size);
+      c.restore();
+      if (e < 1) {
+        const a = Math.min(1, (1 - e) * 2.2) * ss(0, .15, e);
+        c.beginPath(); c.arc(SPHERE.x, SPHERE.y, r, 0, Math.PI * 2);
+        c.strokeStyle = `rgba(255,214,140,${a * .25})`; c.lineWidth = 16 / cam.z; c.stroke();
+        c.strokeStyle = `rgba(255,224,160,${a})`; c.lineWidth = 4 / cam.z; c.stroke();
+      }
+    }
+  }
+
+  function frame(now) {
+    raf = 0;
+    const time = now / 1000;
+    let t = 1;
+    if (flight) {
+      t = Math.min(1, (now - flight.t0) / flight.dur);
+      const [x, y, w] = flight.path(ease(t));
+      cam = { cx: x, cy: y, z: W / w };
+      for (let i = 0; i < 5; i++) pres[i] = 0;
+      pres[flight.from] = 1 - ss(0, .42, t);
+      pres[flight.to] = Math.max(pres[flight.to], ss(.52, .96, t));
+      if (flight.from === 0 || flight.to === 0) pres[0] = flight.from === 0 ? 1 - ss(0, .3, t) : ss(.7, 1, t);
+    }
+
+    // the moon sits at the plate's corner: on any flight to or from it, that corner melts into the night
+    edge = !flight ? (cur === 3 ? 1 : 0) : flight.to === 3 ? ss(0, .35, t) : flight.from === 3 ? 1 - ss(.65, 1, t) : 0;
+    // the engraving turns into pixel art while the pixel world is near
+    const g = pres[3], P = g > .02 ? 3 + Math.round(ss(0, .8, g) * 6) : 1;
+    if (P > 1) {
+      const w = Math.ceil(W / P), h = Math.ceil(H / P);
+      if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
+      drawWorld(octx, 1 / P, time);
+      try { quantise(w, h); } catch { /* file:// taints the canvas: plain pixels then */ }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off, 0, 0, w * P, h * P);
+    } else drawWorld(ctx, dpr, time);
+
+    if (g > 0) {
+      worldTransform(ctx, dpr);
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = ss(.4, .9, g);
+      ctx.drawImage(studioSoft, SR.x, SR.y, SR.w, SR.h);
+      ctx.globalAlpha = ss(.88, 1, g);
+      if (ctx.globalAlpha > 0) ctx.drawImage(studio, SR.x, SR.y, SR.w, SR.h);
+      ctx.globalAlpha = 1;
+    }
+    if (pres[4] > 0) {
+      worldTransform(ctx, dpr);
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = ss(.2, 1, pres[4]);
+      ctx.drawImage(cyclops, CYC.x, CYC.y, CYC.w, CYC.h);
+      ctx.globalAlpha = 1;
+    }
+
+    // the hero: the plate is seen through an arched window that the camera flies through
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const a = arch();
+    let grow = 1;
+    // the frame rushes past while the world behind it barely moves: parallax reads as going through
+    if (flight && flight.from === 0) grow = 1 + 10 * Math.pow(ease(t), 1.5);
+    else if (flight && flight.to === 0) grow = 1 + 10 * Math.pow(1 - ease(t), 1.5);
+    const archOn = cur === 0 || (flight && (flight.from === 0 || flight.to === 0));
+    if (archOn && grow < 10.5) {
+      const cx = a.cx, cy = a.y + a.h * .45;
+      const X = cx + (a.x - cx) * grow, Y = cy + (a.y - cy) * grow, Wd = a.w * grow, R = Wd / 2;
+      const arc = (pad) => { ctx.beginPath(); ctx.moveTo(X - pad, H + 400); ctx.lineTo(X - pad, Y + R); ctx.arc(X + R, Y + R, R + pad, Math.PI, 0); ctx.lineTo(X + Wd + pad, H + 400); };
+      // night outside the window
+      ctx.save(); arc(0); ctx.rect(W * 3, -H * 3, -W * 6, H * 7); ctx.fillStyle = '#0a0e2c'; ctx.fill('evenodd'); ctx.restore();
+      // a faint astrolabe chart on the night
+      ctx.save(); ctx.globalAlpha = .09 * pres[0]; ctx.strokeStyle = '#e2bd72'; ctx.lineWidth = 1;
+      for (const r of [380, 452, 470, 600, 760]) { ctx.beginPath(); ctx.arc(cx, H * .62, r * grow, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = '#e2bd72'; ctx.lineWidth = 1; arc(0); ctx.stroke();
+      ctx.globalAlpha = .5; arc(16); ctx.stroke(); ctx.globalAlpha = 1;
+      const ks = document.getElementById('keystone'); ks.style.left = cx + 'px'; ks.style.top = (Y - 34) + 'px';
+    }
+
+    // the Essência reads on the night side of the sphere
+    if (pres[2] > 0) {
+      const gr = ctx.createLinearGradient(0, 0, W * .62, 0);
+      const k = ss(0, .6, pres[2]); gr.addColorStop(0, `rgba(9,13,40,${.92 * k})`); gr.addColorStop(.7, `rgba(9,13,40,${.6 * k})`); gr.addColorStop(1, 'rgba(9,13,40,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W * .62, H);
+    }
+
+    // DOM layers follow presence; the map's marks follow the camera
+    for (let i = 0; i < 5; i++) {
+      const L = layers[i];
+      // copy arrives after its place has settled behind it, and leaves at once
+      L.style.opacity = (i < 2 ? pres[i] : ss(.55, 1, pres[i])).toFixed(3);
+      L.classList.toggle('on', pres[i] > .9);
+    }
+    layers[0].querySelector('.copy').style.transform = `translateX(${-(1 - pres[0]) * 70}px)`;
+    const toScreen = (x, y) => [(x - cam.cx) * cam.z + W / 2, (y - cam.cy) * cam.z + H / 2];
+    if (pres[1] > 0) {
+      const [lx, ly] = toScreen(96, 118); legend.style.left = lx + 'px'; legend.style.top = ly + 'px';
+      marks.forEach(m => {
+        const [x, y, r] = m.dataset.at.split(',').map(Number), [sx, sy] = toScreen(x, y), rr = r * cam.z;
+        m.style.transform = `translate(${sx}px, ${sy}px)`;
+        Object.assign(m.ring.style, { width: rr * 2 + 'px', height: rr * 2 + 'px' });
+        const o = { br: [rr * .62, rr * .62], bl: [-rr * .7 - m.tag.offsetWidth + 20, rr * .55], r: [rr + 10, -20] }[m.dataset.tag];
+        m.tag.style.transform = `translate(${o[0]}px, ${o[1]}px)`;
+      });
+    }
+    if (pres[4] > 0) { const [cx, cy] = toScreen(CYC.x + 4, CYC.y + CYC.h + 6); caption4.style.left = cx + 'px'; caption4.style.top = cy + 'px'; }
+    chrome.style.opacity = ss(.55, 1, Math.max(pres[2], pres[3], pres[4])).toFixed(3);
+    document.body.classList.toggle('parchment', pres[4] > .5);
+    document.body.classList.toggle('pixel', pres[3] > .5);
+    document.body.classList.toggle('on-map', pres[1] > .5);
+    hint.style.opacity = cur === 0 && !flight ? .8 : 0;
+
+    if (pres[3] > 0) { planets().forEach(v => v.draw(time)); }
+
+    if (flight && t >= 1) {
+      flight = null;
+      const k = KF[cur](); cam = { ...k };
+      for (let i = 0; i < 5; i++) pres[i] = i === cur ? 1 : 0;
+      if (queued !== null) { const n = queued; queued = null; fly(n); }
+    }
+    if (flight || pres[2] > 0 || pres[3] > 0) kick();
+    else if (!document.hidden) idle = setTimeout(kick, 120);   // the hero's sky still breathes, slowly
+  }
+
+  let views = null;
+  function planets() {
+    if (!views && window.PixelPlanets) views = [...document.querySelectorAll('[data-planet]')].map(c =>
+      PixelPlanets.view(c, c.dataset.planet, { radius: /commission|sparagmos/.test(c.dataset.planet) ? .32 : .42, bg: [-1, 0, 0] }));
+    return views || [];
+  }
+
+  let raf = 0, idle = 0;
+  function kick() { clearTimeout(idle); if (!raf) raf = requestAnimationFrame(frame); }
+
+  const layers = [0, 1, 2, 3, 4].map(i => document.getElementById('L' + i));
+  const legend = document.getElementById('legend'), hint = document.getElementById('hint'), caption4 = document.getElementById('caption4');
+  const marks = [...document.querySelectorAll('.mark')].map(m => Object.assign(m, { ring: m.querySelector('.ring'), tag: m.querySelector('.tag') }));
+
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    if (!flight) cam = { ...KF[cur]() };
+    kick();
+  }
+  addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+
+  Promise.all([load('../assets/images/hero-plate.webp'), load('../assets/images/volvella-plate-1024.webp'), load('zoom-assets/studio-clean.png'), load('zoom-assets/cyclops-soft.png')])
+    .then(([p, v, s, c]) => {
+      plate = p; volvelle = v; studio = s; cyclops = c;
+      studioSoft = document.createElement('canvas'); studioSoft.width = s.width; studioSoft.height = s.height;
+      const sc = studioSoft.getContext('2d'); sc.drawImage(s, 0, 0);
+      sc.globalCompositeOperation = 'destination-in';
+      for (const [x0, y0, x1, y1] of [[0, 0, .16, 0], [1, 0, .84, 0], [0, 0, 0, .2], [0, 1, 0, .8]]) {
+        const gr = sc.createLinearGradient(x0 * s.width, y0 * s.height, x1 * s.width, y1 * s.height);
+        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+        sc.fillStyle = gr; sc.fillRect(0, 0, s.width, s.height);
+      }
+      const start = Math.max(0, NAMES.indexOf((location.hash || '').slice(1)));
+      cur = start; for (let i = 0; i < 5; i++) pres[i] = i === cur ? 1 : 0;
+      resize(); syncChrome();
+      // ?fly=a,b&t=0.5 freezes a flight from chapter a to b at progress t (for stills)
+      if (q.has('fly')) {
+        const [a, b] = q.get('fly').split(',').map(Number);
+        cur = a; for (let i = 0; i < 5; i++) pres[i] = i === a ? 1 : 0; cam = { ...KF[a]() };
+        fly(b); flight.dur = 1e9; flight.t0 = performance.now() - parseFloat(q.get('t') || '.5') * 1e9;
+      }
+      // the planets' shaders compile while nobody is flying, not in the middle of a dive
+      (window.requestIdleCallback || setTimeout)(() => planets().forEach(v => v.draw(0)));
+      window.__ready = true;
+    });
+})();
+</script>
+</body>
+</html>

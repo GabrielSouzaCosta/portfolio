@@ -1,0 +1,129 @@
+/* Persona v4b: a white page in blue ink, red only as accent, a gold sun that sets into Goiaba Lunar.
+   Loads after ponte's base style and css/contact.css; overrides only what the persona needs. */
+:root {
+  --gold: #E8B524; --gold-l: #FFE08A; --ink: #0E1850;
+  --serif2: "Instrument Serif", Georgia, serif; --cond: "Archivo", system-ui, sans-serif;
+  /* ponte-sol.js: t1 = the light pages (hero, manifesto, contact), t2 = the blue work field. */
+  --t1-bg: var(--white); --t1-fg: var(--blue); --t1-head: var(--blue);
+  --t2-bg: var(--blue); --t2-fg: #fff; --t2-head: #fff;
+}
+body { background: var(--blue); color: var(--ink); }
+.sun { display: none !important; }
+.b-day { font: 400 23px/34px var(--display); }
+.top .cta { background: var(--red); color: #fff; border-radius: 999px; padding: 11px 20px; }
+.top .cta:hover { background: #8f0a1b; }
+.top[data-tone="t2"] .cta { background: #fff; color: var(--red); }
+.top[data-tone="t1"].scrolled { box-shadow: 0 1px 0 rgba(27,47,166,.14); }
+
+.kick { font: 700 12px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; margin: 0 0 30px; color: var(--red); }
+[data-rv] { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+[data-rv].in { opacity: 1; transform: none; }
+/* The one red mark: a four-point star. */
+.rstar { display: inline-block; width: 14px; height: 14px; margin-right: 12px; vertical-align: -1px; background: var(--red);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
+/* ---------- I · Hero: Cetus in blue ink on a white page ---------- */
+.h-ceu { position: relative; min-height: 100svh; background: var(--white); color: var(--blue); overflow: hidden; padding: 0 var(--m) 30px; display: flex; flex-direction: column; justify-content: flex-end; }
+.h-cetus { position: absolute; margin: 0; right: -7vw; top: 64px; width: min(70vw, 128vh); pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 58% 60% at 58% 48%, #000 64%, transparent 100%); mask-image: radial-gradient(ellipse 58% 60% at 58% 48%, #000 64%, transparent 100%); }
+.h-cetus img { display: block; width: 100%; height: auto; opacity: 0; transform: scale(1.03); transition: opacity 1.6s ease, transform 2.4s cubic-bezier(.2,.7,.2,1); }
+.loaded .h-cetus img { opacity: 1; transform: none; }
+.h-col { position: relative; z-index: 2; max-width: 640px; padding-bottom: 7vh; }
+.h-kick { font: 700 12px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--red); margin: 0 0 30px; }
+.h-ceu h1 { margin: 0 0 30px; color: var(--blue); font: 400 clamp(72px, 9.4vw, 160px)/.86 var(--display); letter-spacing: -.035em; }
+.h-ceu h1 em { display: block; font: italic 400 1.05em/.9 var(--serif2); letter-spacing: -.015em; }
+.h-ceu .lede { font-size: 19px; line-height: 1.55; max-width: 430px; margin: 0 0 34px; color: var(--ink); }
+.acts { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.b-red { text-decoration: none; font: 700 16px var(--sans); color: #fff; background: var(--red); padding: 17px 28px; border-radius: 999px; transition: background-color .2s; }
+.b-red:hover { background: #8f0a1b; }
+.l-blue { font: 600 16px var(--sans); color: var(--blue); text-decoration: none; border-bottom: 1px solid rgba(27,47,166,.4); padding-bottom: 2px; }
+.l-blue:hover { border-bottom-color: var(--blue); }
+.h-foot { position: relative; z-index: 2; }
+.regua { height: 14px; margin-bottom: 14px; opacity: .55;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 1px, transparent 1px 120px) bottom / 100% 14px no-repeat,
+              repeating-linear-gradient(90deg, var(--blue) 0 1px, transparent 1px 24px) bottom / 100% 6px no-repeat; }
+.h-facts { list-style: none; display: flex; gap: 10px 48px; flex-wrap: wrap; padding: 0; margin: 0; font: 700 11px/1.3 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+.h-facts .cred { margin-left: auto; opacity: .55; }
+
+/* ---------- II · O que faço ---------- */
+.mf { position: relative; z-index: 2; background: var(--white); color: var(--blue); padding: 150px var(--m) 150px; }
+.mf-in { display: grid; grid-template-columns: 200px 1fr; gap: 40px; }
+.mf-in .kick { padding-top: 16px; }
+.mf-h { margin: 0; font: 800 clamp(38px, 5.3vw, 92px)/.92 var(--cond); font-stretch: 78%; letter-spacing: -.035em; text-transform: uppercase; color: var(--blue); }
+.mf-h .r { color: var(--red); }
+.mf-h .f { color: var(--blue); opacity: .34; }
+.pill { display: inline-block; width: 2.1em; height: .76em; border-radius: 999px; vertical-align: .02em; background: #E8EBF5 var(--img) var(--pos, center) / var(--z, 260%) auto no-repeat; box-shadow: inset 0 0 0 1.5px rgba(27,47,166,.35); }
+.mf-p { grid-column: 2; max-width: 520px; margin: 40px 0 0; color: var(--ink); font-size: 18px; line-height: 1.6; }
+.oficios { list-style: none; padding: 0; margin: 120px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(27,47,166,.25); }
+.oficios li { padding: 34px 40px 0 0; }
+.oficios li + li { padding-left: 40px; border-left: 1px solid rgba(27,47,166,.25); }
+.o-n { display: block; font: 700 12px var(--cond); letter-spacing: .2em; color: var(--red); margin-bottom: 40px; }
+.oficios h3 { font: 400 clamp(30px, 2.6vw, 40px)/1 var(--display); letter-spacing: -.02em; color: var(--blue); margin: 0 0 16px; }
+.oficios p { margin: 0; color: var(--ink); }
+.oficios .o-s { margin-top: 22px; font: 700 11px/1.4 var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--blue); opacity: .7; }
+
+/* ---------- III · Como trabalho, and the sun that sets into the moon ---------- */
+.sol-fx { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+.w-sol { position: relative; background: var(--blue); color: #fff; padding: 150px var(--m) 70vh; }
+.w-in { position: relative; z-index: 2; max-width: 1180px; }
+.w-sol .kick { color: var(--gold); }
+.w-sol h2 { font: 400 clamp(56px, 7.4vw, 124px)/.88 var(--display); letter-spacing: -.03em; margin: 0 0 30px; color: #fff; }
+.w-sol h2 em { font: italic 400 1.02em var(--serif2); color: var(--gold); letter-spacing: -.01em; }
+.w-sol .lede { max-width: 560px; font-size: 19px; margin: 0; }
+.passos { list-style: none; padding: 0; margin: 96px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(255,255,255,.35); }
+.passos li { padding: 38px 40px 0 0; }
+.passos li + li { padding-left: 40px; border-left: 1px solid rgba(255,255,255,.35); }
+.passos .n { display: block; font: 400 clamp(64px, 6vw, 96px)/.8 var(--display); color: var(--gold); margin-bottom: 26px; }
+.passos h3 { font: 400 42px/1 var(--display); margin: 0 0 14px; letter-spacing: -.02em; color: #fff; }
+.passos p { margin: 0; }
+.passos .get { margin-top: 20px; font-size: 15px; color: var(--gold-l); }
+.passos .get b { color: #fff; }
+.ponte-stage, .m-copy, .m-shots { z-index: 2; }
+
+/* ---------- IV · Contato: the cyclops, on the white page ---------- */
+#contato.contact-v4 { position: relative; z-index: 3;
+  --c-paper: #FBFAF7; --c-paper-hi: #ffffff; --c-ink: var(--ink); --c-sepia: #3c4a86; --c-rubric: var(--red); --c-gilt: var(--gold); --rubric: var(--red); }
+#contato .contact-inner { min-height: 100vh; padding-left: var(--m); padding-right: var(--m); padding-top: 120px; }
+#contato h2 { font-family: var(--display); color: var(--blue); }
+#contato h2 em { font-family: var(--serif2); font-style: italic; color: var(--red); }
+#contato .contact-invitation h3 { font-family: var(--display); color: var(--blue); }
+#contato .contact-folio i { font-family: var(--serif2); color: var(--blue); }
+#contato .contact-form { display: grid; gap: 18px; }
+#contato .contact-form label span { font-family: var(--cond); }
+#contato .contact-form input, #contato .contact-form textarea { border-bottom-color: rgba(27,47,166,.3); }
+#contato .contact-form ::placeholder { color: #7f88b8; }
+.button { display: inline-flex; align-items: center; justify-content: space-between; gap: 26px; padding: 7px 7px 7px 22px; min-height: 54px; border: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.button-icon { display: grid; place-items: center; width: 40px; height: 40px; border-left: 1px solid #ffffff35; }
+.button-icon svg { width: 18px; height: 18px; transition: transform .3s; }
+.button:hover .button-icon svg { transform: translate(3px, -3px); }
+.sr-only, .svg-defs { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.button-rubric { background: var(--red); color: #fff; font-family: var(--sans); cursor: pointer; border-radius: 999px !important; }
+.button-rubric:hover { background: #8f0a1b; }
+.button-icon svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+#contato .contact-footer { display: flex; justify-content: space-between; gap: 20px; font: 700 10px/1.4 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); border-top-color: rgba(27,47,166,.2); }
+#contato .contact-footer a { color: var(--red); text-decoration: none; }
+
+@media (max-width: 1099px) {
+  .h-cetus { width: 118vw; right: -30vw; top: 70px; }
+  .h-col { padding-bottom: 5vh; }
+  .h-facts .cred { margin-left: 0; }
+  .mf { padding-top: 110px; padding-bottom: 110px; }
+  .mf-in { grid-template-columns: 1fr; gap: 0; }
+  .mf-p { grid-column: 1; }
+  .oficios, .passos { grid-template-columns: 1fr; margin-top: 70px; }
+  .oficios li, .oficios li + li { padding: 30px 0; border-left: 0; border-bottom: 1px solid rgba(27,47,166,.25); }
+  .passos li, .passos li + li { padding: 34px 0; border-left: 0; border-bottom: 1px solid rgba(255,255,255,.35); }
+  .o-n { margin-bottom: 18px; }
+  #contato .contact-inner { padding-top: 96px; }
+}
+@media (max-width: 560px) {
+  .b-day { font-size: 16px; }
+  .top .cta { padding: 8px 12px; font-size: 13px; }
+  .h-ceu h1 { font-size: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] { opacity: 1; transform: none; transition: none; }
+  .h-cetus img { opacity: 1; transform: none; transition: none; }
+}
+/* The cyclops's page in the site's blue ink instead of sepia: rays, clouds and rock turn into blue engraving. */
+#contato.contact-v4 .contact-paper { filter: hue-rotate(195deg) saturate(.55) brightness(1.03); }

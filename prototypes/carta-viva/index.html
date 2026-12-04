@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carta Viva · Gabriel Souza Costa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<style>
+  :root { --night: #060A22; --ivory: #F3EAD7; --red: #D8452F; --red-d: #9E2A1E; --blue: #3557D6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ivory); }
+  body { font: 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px 48px; pointer-events: none; }
+  .brand { display: flex; align-items: center; gap: 12px; font: 22px "IM Fell English", serif; pointer-events: auto; }
+  .brand i { width: 34px; height: 34px; border: 1px solid var(--red); border-radius: 50%; display: grid; place-items: center; font: 18px "IM Fell English", serif; font-style: normal; color: var(--red); }
+  header nav { display: flex; gap: 34px; pointer-events: auto; }
+  header button { all: unset; cursor: pointer; font: 15px "IM Fell English SC", serif; letter-spacing: .06em; color: var(--ivory); opacity: .8; }
+  header button:hover, header button.on { opacity: 1; color: #FF8A70; }
+
+  .stage { position: fixed; left: 64px; bottom: 140px; max-width: 560px; pointer-events: none; transition: opacity .6s, transform .6s; }
+  .stage.off { opacity: 0; transform: translateY(14px); }
+  .stage::before { content: ""; position: absolute; inset: -140px -220px -90px -160px; z-index: -1; background: radial-gradient(closest-side, rgba(5,8,30,.78), rgba(5,8,30,.45) 55%, transparent); }
+  .kicker { font: 15px "IM Fell English SC", serif; letter-spacing: .12em; color: #FF8A70; margin: 0 0 10px; }
+  h1 { font: 400 clamp(48px, 6.4vw, 92px)/.95 "IM Fell English", serif; margin: 0 0 18px; text-shadow: 0 2px 30px rgba(4,6,24,.8); }
+  h1 em { color: #FF8A70; }
+  .lede { font-size: 18px; max-width: 470px; margin: 0; color: #E8DFCC; text-shadow: 0 1px 16px rgba(4,6,24,.9); }
+
+  .route { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 0; align-items: flex-start; }
+  .route button { all: unset; cursor: pointer; width: 112px; display: grid; justify-items: center; gap: 8px; font: 14px "IM Fell English SC", serif; letter-spacing: .05em; color: rgba(243,234,215,.7); position: relative; }
+  .route button::before { content: ""; width: 9px; height: 9px; border: 1px solid var(--red); transform: rotate(45deg); background: var(--night); }
+  .route button::after { content: ""; position: absolute; top: 5px; left: calc(50% + 10px); width: 92px; border-top: 1px dashed rgba(216,69,47,.5); }
+  .route button:last-child::after { display: none; }
+  .route button.on { color: var(--ivory); }
+  .route button.on::before { background: var(--red); box-shadow: 0 0 14px var(--red); }
+
+  .vig { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 180px 40px rgba(3,5,20,.75); }
+  .hint { position: fixed; right: 48px; bottom: 40px; font: italic 14px "IM Fell English", serif; color: rgba(243,234,215,.55); }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; font: italic 18px "IM Fell English", serif; color: rgba(243,234,215,.6); transition: opacity 1s; pointer-events: none; }
+  .ready .loading { opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vig"></div>
+<div class="loading">desenrolando a carta…</div>
+<header>
+  <div class="brand"><i>G</i> Gabriel Souza Costa</div>
+  <nav><button data-go="1">Como trabalho</button><button data-go="5">Goiaba Lunar</button><button data-go="6">Contato</button></nav>
+</header>
+<section class="stage" data-stop="0">
+  <p class="kicker">☞ Carta de navegação</p>
+  <h1>Gabriel <em>Souza</em> Costa</h1>
+  <p class="lede">Desenvolvedor de software. Crio produtos web e mobile de ponta a ponta: da ideia ao app no ar.</p>
+</section>
+<nav class="route" id="route"></nav>
+<p class="hint">role, use as setas ou clique no itinerário</p>
+<script src="../carta/geo.js"></script>
+<script type="module" src="viva.js"></script>
+</body>
+</html>

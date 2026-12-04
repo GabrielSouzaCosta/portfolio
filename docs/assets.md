@@ -11,6 +11,18 @@
 
 A belerofonte, os emblemas, o sol e as chamas foram feitos no redesign de dezembro de 2026 (Brilliant, Redesign3/Persona, pasta Assets/persona).
 
+Som (`../js/som.js`, desligado até o visitante ligar):
+
+- `../assets/audio/fogo.mp3`: o fogo do sol, 20 s em loop. Gerado por IA (ElevenLabs, eleven_text_to_sound_v3, "Deep roaring bonfire, steady low rumble of flames with soft crackles, close, continuous"), cortado em 1–21 s.
+- `../assets/audio/pagina.mp3`: a página que vira entre II e III. Mesmo modelo ("Single large parchment page turning in an old book, crisp dry paper rustle, close-mic"), cortado em 0,9–2,7 s.
+- `../assets/audio/gigante.mp3`: o ciclope acordando quando o olho abre; trechos dele também fazem o "Hm?" e o "mmm" depois de comer. Mesmo modelo ("Giant beast slowly waking, one deep slow breath in and a low rumbling groan, huge chest, close"), cortado em 0,3–7,3 s.
+- `../assets/audio/asas.mp3`: as asas do Pégaso quando a prancha II abre. Mesmo modelo ("Huge feathered wings beating slowly three times, deep heavy whooshes, close"), cortado em 0,3–4,4 s.
+- `../assets/audio/luta.mp3`: a música do mundo "???" (js/sinal.js). É a faixa que toca na luta do jogo em desenvolvimento (`~/Documents/gym-game`): "Carambola", do álbum *Carambola Amarelo* de cybersprocket (itch.io, comprado; licença de uso comercial e não comercial). Primeiros 24 compassos (0,45–48 s), fade de 4 s no fim, 112 kbps.
+
+Os quatro foram normalizados com `loudnorm` do ffmpeg e salvos em MP3 mono de 96 kbps. Os originais estão no fluxo "Portfolio · som" do ElevenLabs. O resto do som (chiptune da lua, caixinha de música, grilos, pássaros, clava, mordida, ronronar do Morfeu) é sintetizado em Web Audio.
+
+Os gatos: Juquinha dorme na lua (pixel art em `../js/ceu.js`); Goiabinha dorme no botão do Goiaba Lunar (SVG em `../index.html`); Morfeu é o cursor do Goiaba Lunar (`../js/morfeu-cursor.js`). Os três são feitos com a geometria do sprite do Morfeu.
+
 O Goiaba Lunar (lua de goiaba, gato, mundos em órbita, estrelas) e o céu do pôr do sol não usam imagens: são pixel art desenhada no shader de `../js/ceu.js`, com os planetas de `../js/pixel-planets.js`. O ciclope do contato é desenhado em canvas por `../js/contact-scene.js`.
 
 ## Versão anterior (não é mais servida)

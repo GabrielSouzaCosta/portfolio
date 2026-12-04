@@ -6,6 +6,8 @@
    CommissionMatch: a painter's giant, bands of pigment dragged by a brush, a paint-swirl storm, a paper ring.
    Mangue: a mangrove world whose channels branch like stories and glow after dark.
    Sparagmos: Olympus's arena world, terracotta and marble, a colosseum crater, storms with Zeus's lightning.
+   ??? (misterio): a world under a storm veil. Beneath it a dark river meets a golden one and a giant tree stands on
+   the bank, a light on in its roots. The veil lifts with uSinal (0..1), which js/sinal.js drives through ceu.js.
    window.PixelPlanets = { GLSL, RAMPS, KINDS, palette(), view(canvas, kind) }. */
 (() => {
   'use strict';
@@ -31,13 +33,15 @@
     STORM: ['#120d1c', '#1d1629', '#2a2136', '#3a2f46', '#4d4158', '#63566c', '#7c7084', '#968c9e'],
     ATM_PINK: ['#2a1640', '#4a2160', '#73307a', '#a04a8e', '#c86fa4', '#e59cbd', '#f6c6d8', '#fff0f6'],
     ATM_TEAL: ['#0d1f2e', '#12334a', '#1a4d63', '#24697a', '#358a8e', '#56aba0', '#8fcdb8', '#d2f0e0'],
+    ATM_GOLD: ['#2a1a10', '#4a2c14', '#73441a', '#a06224', '#c88838', '#e5b05a', '#f6d68e', '#fff3d0'],
   };
   const ROWS = Object.keys(RAMPS);
-  const KINDS = { cindra: 0, commissionmatch: 1, mangue: 2, sparagmos: 3 };
+  const KINDS = { cindra: 0, commissionmatch: 1, mangue: 2, sparagmos: 3, misterio: 4 };
 
   const GLSL = `
 ${ROWS.map((name, i) => `const int P_${name} = ${i};`).join('\n')}
 float pth;   // this pixel's Bayer threshold, set by the caller
+uniform float uSinal;   // how far the unknown world's veil has lifted, 0..1
 vec3 ppal(int row, int i) { return texelFetch(uPlanetPal, ivec2(clamp(i, 0, 7), row), 0).rgb; }
 vec3 pramp(int row, float v) {
   float f = clamp(v, 0., 1.) * 7.;
@@ -133,7 +137,7 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     // The atmosphere: a few pixels of light on the lit limb.
     float e = (r - 1.) / px;
     float toward = clamp(dot(normalize(d), normalize(L.xy + 1e-4)) * .7 + L.z * .5 + .25, 0., 1.);
-    int atm = kind == 2 ? P_ATM_TEAL : P_ATM_PINK;
+    int atm = kind == 2 ? P_ATM_TEAL : kind == 4 ? P_ATM_GOLD : P_ATM_PINK;
     if (e < 1.) return vec4(pramp(atm, .2 + .55 * toward), 1.);
     if (e < 3. && toward * (1. - (e - 1.) / 2.) > pth * .9) return vec4(pramp(atm, .1 + .3 * toward), 1.);
     return vec4(0.);
@@ -147,7 +151,8 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
   if (kind == 0) { tilt = .32; spinA = t * .05; }
   else if (kind == 1) { tilt = -.12; spinA = t * .07; }
   else if (kind == 2) { tilt = .18; spinA = t * .04 + 2.; }
-  else { tilt = -.26; spinA = t * .055 + 4.; }
+  else if (kind == 3) { tilt = -.26; spinA = t * .055 + 4.; }
+  else { tilt = .16; spinA = .87 + .3 * sin(t * .07); }   // it only sways, so the tree stays in view
   vec3 o = protY(protZ(N, -tilt), spinA);
   vec3 oc = protY(protZ(N, -tilt), spinA * 1.7 + 1.3);   // clouds turn faster than the ground
   float lon = atan(o.z, o.x), lat = asin(clamp(o.y, -1., 1.));
@@ -237,6 +242,84 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
       if (chan) col = pramp(P_GLOW, .44 + .28 * pnoise(vec3(lon * 5., lat * 5., t * .4)) + (r1 > 1. - cw ? .14 : 0.));
       else if (isLand && ph31(floor(vec3(lon * 30., lat * 30., floor(t * 1.5)))) > .986) col = pramp(P_GLOW, .9);
       if (fog) col = pramp(P_NIGHT, .42 + .18 * N.z);
+    }
+  } else if (kind == 4) {
+    // ---- ??? ----
+    // Past the meeting (lon CL) the dark and the golden river run on side by side without mixing.
+    const float CL = .5, LAT0 = .04;
+    float dl = mod(lon - CL + 3.14159, 6.28318) - 3.14159;
+    float c = LAT0 + .045 * sin(lon * 4. + 1.) + .08 * (pfbm(o * 2.6 + 21., 3) - .5);
+    float rw = .016 + px * .9;
+    int river = 0;   // 1 dark, 2 golden
+    if (dl < 0.) {
+      float k = -dl, w = rw * (1. - smoothstep(1.2, 2.7, k));   // thinner toward the springs
+      float da = abs(lat - (c + .3 * k)), db = abs(lat - (c - .3 * k));
+      if (min(da, db) < w) river = da < db ? 1 : 2;
+    } else {
+      float e = lat - c, w = 2. * rw * (1. - smoothstep(2., 3.3, dl));
+      if (abs(e) < w) river = e > 0. ? 1 : 2;
+    }
+    // The tree on the north bank, so big its crown shows from orbit; its floors ring round the trunk.
+    float tl = CL + .22, tb = LAT0 + .25;
+    vec3 tc = vec3(cos(tb) * cos(tl), sin(tb), cos(tb) * sin(tl));
+    vec3 te = normalize(cross(vec3(0., 1., 0.), tc)), tn = cross(tc, te);
+    float ta = acos(clamp(dot(o, tc), -1., 1.));
+    float tang = atan(dot(o, tn), dot(o, te));
+    float TR = .21 * (1. + .07 * sin(tang * 7.) + .1 * (pnoise(vec3(cos(tang) * 2., sin(tang) * 2., 5.)) - .5));
+    float ts = ta / TR;
+    bool crown = ts < 1.;
+    vec3 Lo = protY(protZ(L, -tilt), spinA);
+    bool tshade = !crown && acos(clamp(dot(o, normalize(tc - .16 * Lo)), -1., 1.)) < TR;
+    bool roots = abs(tang + 1.5708) < .3 && abs(ts - 1.03) < .1;   // the light at its foot, toward the river
+    float h = pfbm(o * 2.2 + 3., 4);
+    // The veil: storm clouds that open first around the tree as the signal plays.
+    vec3 sw = oc * 1.6 + .55 * vec3(pfbm(oc * 2.4 + vec3(t * .03, 0., 0.), 3), pfbm(oc * 2.4 + 9., 3), pfbm(oc * 2.4 + vec3(0., t * .02, 17.), 3));
+    float mist = pfbm(sw * 1.5, 4);
+    float band = floor(smoothstep(.22, .78, mist) * 4.) / 4.;   // the storm's bands, swirled
+    float th = mix(.2, .76, clamp(uSinal * (3. - 2. * smoothstep(0., 1.3, ta)), 0., 1.));
+    bool veil = mist > th;
+    float beat = pow(max(0., 1. - fract(t * .55) * 3.), 2.);
+    if (day) {
+      float lit = plit(1., lam) * limb;
+      if (crown) {
+        // Clumps of leaves, each a little dome lit from the light's side, dark gaps between them.
+        vec2 q = vec2(dot(o - tc, te), dot(o - tc, tn)) / TR * 3.2;
+        vec2 lq = normalize(vec2(dot(Lo, te), dot(Lo, tn)) + 1e-4);
+        float d1 = 9., d2 = 9.; vec2 rel = vec2(0.);
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec2 cc = floor(q) + vec2(x, y);
+          vec2 ctr = cc + .5 + .38 * (vec2(ph31(vec3(cc, 41.)), ph31(vec3(cc, 43.))) - .5);
+          float dd = length(q - ctr);
+          if (dd < d1) { d2 = d1; d1 = dd; rel = q - ctr; } else if (dd < d2) d2 = dd;
+        }
+        float v = .6 + .2 * (1. - ts) + .22 * dot(rel, lq);
+        if (d2 - d1 < .09) v -= .2;
+        if (ts > .88) v = .16;
+        col = pramp(P_CANOPY, v * lit + .04);
+      } else if (river == 1) {
+        float spec = pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.), 18.);
+        col = pramp(P_OCHRE, .06 + .1 * lit + spec * .5);
+      } else if (river == 2) col = pramp(P_GOLD, .42 + .3 * lit);
+      else col = pramp(P_CANOPY, (.3 + .07 * floor((h - .38) / .06)) * lit - (tshade ? .18 : 0.));
+      if (roots) col = pramp(P_GOLD, .62 + .2 * lit);
+      if (veil) col = pramp(P_STORM, (.3 + .62 * band + .3 * uSinal) * lit + .04 + (mist < th + .04 ? .1 : 0.));
+    } else {
+      col = pramp(P_NIGHT, .16 + .18 * N.z);
+      if (river == 2) col = pramp(P_GOLD, .2 + .06 * pnoise(vec3(lon * 9., lat * 9., t * .3)));
+      if (crown) {
+        col = pramp(P_NIGHT, .3 + .14 * (1. - ts));
+        // Lit windows, floor above floor.
+        float ring = fract(ts * 3.6);
+        float hv = ph31(floor(vec3(tang * 7., ts * 3.6, 2.)));
+        if (ts > .2 && ts < .9 && ring < .22 && hv > .45) col = pramp(P_GOLD, fract(t * .2 + hv * 9.) < .9 ? .8 : .58);
+      } else if (ta < TR * 2.4 && ph31(floor(vec3(lon * 70., lat * 70., floor(t * 2.)))) > .993) col = pramp(P_GOLD, .86);   // fireflies
+      if (roots) col = pramp(P_GOLD, .92);
+      if (veil) col = pramp(P_NIGHT, .26 + .14 * N.z + .16 * band);
+    }
+    if (veil) {
+      // Gold shows through where the storm is thinnest, and the light in the roots beats under it.
+      if (river == 2 && mist < .36) col = pramp(P_GOLD, day ? .4 : .26);
+      if (beat > .04 && ta < .1 + .12 * beat) col = pramp(P_GOLD, .2 + .5 * beat * (1. - ta / .22));
     }
   } else {
     // ---- Sparagmos ----

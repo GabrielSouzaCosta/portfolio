@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F3F0EA">
+<link rel="icon" href="../../assets/favicon.svg?v=ink-2" type="image/svg+xml">
+<title>Gabriel Souza Costa · Desenvolvedor de software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Gloock&family=VT323&display=swap" rel="stylesheet">
+<script>{ const f = new URLSearchParams(location.search).get('f'); if (f) document.documentElement.dataset.f = f; }</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/morfeu-cursor.css">
+<style>
+  :root {
+    --red: #B10D22; --red-d: #870818; --blue: #1B2FA6; --blue-d: #14237F; --navy: #0E1850; --white: #FBFAF7; --mist: #E8EBF5;
+    --night: #0B0920; --cream: #FFF4DC; --body-n: #EEE6F6; --pink: #EFABC3; --pink-d: #8A2F6B; --lav: #CCA7F1; --gold: #E2DB84;
+    --display: "Gloock", Georgia, serif; --sans: "Manrope", system-ui, sans-serif; --pixel: "VT323", ui-monospace, monospace;
+    --m: clamp(22px, 6.6vw, 96px);
+    /* A blue day sky, a blood-red afternoon, white type. */
+    --t1-bg: var(--blue); --t1-fg: #fff; --t1-head: #fff;
+    --t2-bg: var(--red); --t2-fg: #fff; --t2-head: #fff; --t2-num: var(--navy);
+    --btn-bg: #fff; --btn-fg: var(--red); --btn-hover: #F3E6E8; --link: #fff; --mark: #fff;
+    --field-bg: rgba(255, 255, 255, .1); --field-line: rgba(255, 255, 255, .45); --field-focus: #fff;
+  }
+  [data-f="sans"] { --display: "Archivo", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--t2-bg); color: var(--t1-fg); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  #estudio :focus-visible, .is-night .top :focus-visible { outline-color: var(--pink); }
+  #sky { position: fixed; left: 0; top: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
+  main { position: relative; z-index: 1; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 12px; z-index: 30; background: #fff; color: var(--navy); padding: 8px 12px; }
+
+  /* The sun: the persona's mark. It sets behind the afternoon and rises again by the form. */
+  .sun { position: fixed; left: 0; top: 0; z-index: 1; border-radius: 50%; background: var(--red); pointer-events: none; will-change: transform; }
+
+  /* Header: takes the colours of whatever is under it; the studio's by night. */
+  .top { position: fixed; z-index: 10; inset: 0 0 auto; height: 80px; padding: 0 var(--m); display: flex; align-items: center; gap: 40px; color: var(--hfg, var(--t1-fg)); transition: background-color .3s, color .3s; }
+  .top[data-tone="t1"] { --hbg: var(--t1-bg); --hfg: var(--t1-fg); }
+  .top[data-tone="t2"] { --hbg: var(--t2-bg); --hfg: var(--t2-fg); }
+  body:not(.is-night) .top.scrolled { background: var(--hbg); }
+  .is-night .top.scrolled { background: linear-gradient(#08061a 62%, rgba(8, 6, 26, 0)); }
+  .brand { position: relative; text-decoration: none; height: 34px; min-width: 260px; display: block; }
+  .brand span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity .45s, transform .45s; }
+  .b-day { font: 700 21px/34px var(--display); letter-spacing: -.01em; }
+  .b-night { font: 32px/34px var(--pixel); color: var(--cream); opacity: 0; transform: translateY(6px); }
+  .b-night i { font-style: normal; color: var(--pink); }
+  .is-night .b-day { opacity: 0; transform: translateY(-6px); }
+  .is-night .b-night { opacity: 1; transform: none; }
+  .navs { position: relative; flex: 1; height: 34px; }
+  .navs nav { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 32px; transition: opacity .45s, visibility .45s; }
+  .nav-day a { font: 500 15px var(--sans); text-decoration: none; opacity: .82; }
+  .nav-day a:hover { opacity: 1; }
+  .nav-night { opacity: 0; visibility: hidden; }
+  .nav-night a { font: 24px var(--pixel); text-decoration: none; color: #D6CCE8; }
+  .nav-night a.on, .nav-night a:hover { color: var(--cream); }
+  .nav-night a.on::before { content: "▸ "; color: var(--pink); }
+  .is-night .nav-day { opacity: 0; visibility: hidden; }
+  .is-night .nav-night { opacity: 1; visibility: visible; }
+  .cta { flex: none; text-decoration: none; font: 600 15px var(--sans); color: var(--btn-fg); background: var(--btn-bg); padding: 11px 20px; border-radius: 2px; transition: background-color .3s, color .3s, box-shadow .3s; }
+  .cta:hover { background: var(--btn-hover); }
+  .is-night .cta { font: 24px/1 var(--pixel); color: #2A1238; background: var(--pink); box-shadow: 0 5px 0 var(--pink-d); padding: 9px 16px 10px; border-radius: 0; }
+
+  /* Persona. */
+  .hero { position: relative; min-height: 100svh; padding: 150px var(--m) 80px; display: flex; align-items: center; background: var(--t1-bg); color: var(--t1-fg); }
+  .hero .col, .work > *, .contact > * { position: relative; z-index: 2; }
+  .col { width: min(660px, 100%); }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -.01em; }
+  [data-f="sans"] h1, [data-f="sans"] h2, [data-f="sans"] h3 { font-weight: 800; font-stretch: 82%; letter-spacing: -.02em; }
+  h1 { font-size: clamp(66px, 8.8vw, 146px); line-height: .92; margin: 0 0 36px; color: var(--t1-head); }
+  [data-f="sans"] h1 { text-transform: uppercase; line-height: .86; }
+  .lede { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; max-width: 520px; margin: 0; }
+  .acts { display: flex; align-items: center; gap: 30px; margin-top: 40px; flex-wrap: wrap; }
+  .btn { text-decoration: none; font: 600 17px var(--sans); color: var(--btn-fg); background: var(--btn-bg); padding: 16px 28px; border-radius: 2px; }
+  .btn:hover { background: var(--btn-hover); }
+  .link { font: 600 17px var(--sans); color: var(--link); text-decoration: none; }
+  .link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .facts { list-style: none; padding: 0; margin: 56px 0 0; display: flex; gap: 12px 36px; flex-wrap: wrap; font-size: 15px; opacity: .88; }
+  .facts li::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--mark); margin-right: 10px; vertical-align: 1px; }
+
+  .work { position: relative; z-index: 3; padding: 140px var(--m) 150px; background: var(--t2-bg); color: var(--t2-fg); }
+  h2 { font-size: clamp(48px, 5.6vw, 92px); line-height: .92; margin: 0 0 28px; color: var(--t2-head); }
+  .work .lede { max-width: 600px; }
+  .steps { list-style: none; padding: 0; margin: 88px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+  .work .col { width: min(1180px, 100%); }
+  .work h2, .work .lede { max-width: 640px; }
+  .steps .n { display: block; font: 400 clamp(72px, 7vw, 112px)/.8 var(--display); color: var(--t2-num); margin-bottom: 26px; }
+  .steps h3 { font-size: 40px; line-height: 1; margin: 0 0 14px; color: var(--t2-head); }
+  .steps p { margin: 0; }
+  .steps .get { margin-top: 18px; padding-top: 16px; border-top: 2px solid currentColor; font-size: 15px; }
+  .steps .get b { display: block; font-weight: 700; }
+  .stack { margin: 88px 0 0; font-size: 15px; opacity: .85; }
+
+  /* The bridge: the day line fades, the night falls, the studio arrives. */
+  .ponte { position: relative; height: 300vh; color: var(--t2-fg); }
+  .anchor { position: absolute; left: 0; top: 112vh; }
+  .ponte-stage { position: sticky; top: 0; height: 100vh; padding: 0 var(--m); display: flex; align-items: center; --day: 1; --night: 0; }
+  .ponte-dia { position: absolute; left: var(--m); width: min(640px, calc(100% - 2 * var(--m))); font: 400 clamp(44px, 5vw, 80px)/.95 var(--display); letter-spacing: -.01em; color: var(--t2-head); margin: 0; opacity: var(--day); transform: translateY(calc((1 - var(--day)) * -24px)); }
+  .ponte-noite { width: min(560px, 100%); color: var(--body-n); opacity: var(--night); transform: translateY(calc((1 - var(--night)) * 24px)); visibility: hidden; }
+  .ponte-noite.vis { visibility: visible; }
+  .pn-kick { font: 34px/1.1 var(--pixel); color: var(--lav); margin: 0 0 14px; }
+  .pn-title { font: 400 clamp(84px, 10vw, 156px)/.82 var(--pixel); color: var(--cream); margin: 0 0 26px; letter-spacing: 0; }
+  .pn-title span { color: var(--pink); }
+  .pn-sub { font-size: 19px; line-height: 1.6; max-width: 470px; margin: 0 0 36px; }
+
+  .px-btn { display: inline-block; text-decoration: none; font: 28px/1 var(--pixel); color: #2A1238; background: var(--pink); padding: 12px 22px 13px; box-shadow: 0 6px 0 var(--pink-d); transition: transform .12s, box-shadow .12s; }
+  .px-btn:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--pink-d); }
+  .px-link { font: 28px var(--pixel); color: var(--cream); text-decoration: none; }
+  .px-link:hover { color: var(--pink); }
+
+  /* The worlds: one chapter each, the planet drawn by the sky. */
+  .mundo { position: relative; min-height: 112vh; padding: 140px var(--m) 26vh; display: flex; align-items: center; color: var(--body-n); }
+  .m-copy { width: min(540px, 100%); }
+  .m-idx { font: 26px/1 var(--pixel); letter-spacing: 2px; color: var(--lav); margin: 0 0 6px; }
+  .m-name { font: 400 clamp(84px, 8.4vw, 124px)/.9 var(--pixel); color: var(--cream); margin: 0 0 12px; letter-spacing: 0; }
+  .m-st { font: 26px/1 var(--pixel); letter-spacing: 2px; margin: 0 0 22px; text-transform: uppercase; }
+  .st-live { color: var(--gold); } .st-prev { color: var(--pink); } .st-soon { color: var(--lav); }
+  .m-tag { font: 44px/1 var(--pixel); color: var(--cream); margin: 0 0 16px; }
+  .m-desc { margin: 0 0 14px; max-width: 480px; }
+  .m-feat { margin: 0 0 32px; font-size: 15px; color: #BFB3D6; }
+  .m-act { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+  .m-shots { position: absolute; right: var(--m); bottom: 24vh; display: flex; align-items: flex-end; gap: 18px; }
+  .shot { margin: 0; background: #120D2E; border: 3px solid var(--lav); padding: 6px 6px 0; box-shadow: 6px 6px 0 #05040f; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { font: 20px/30px var(--pixel); color: #D6CCE8; padding: 0 2px; }
+  .shot.pt { width: 172px; } .shot.pt + .shot.pt { width: 150px; margin-bottom: 44px; }
+  .shot.ls { width: 400px; } .shot.ls + .shot.ls { width: 300px; margin-bottom: 52px; } .shot.ls + .shot.pt { width: 150px; margin-bottom: 40px; }
+
+  /* Morning again: the sun rises beside the form. */
+  .contact { position: relative; z-index: 3; min-height: 100vh; padding: 170px var(--m) 40px; display: flex; flex-direction: column; justify-content: space-between; background: var(--t1-bg); color: var(--t1-fg); overflow: hidden; }
+  .contact h2 { color: var(--t1-head); margin-bottom: 26px; }
+  .sun-am { position: absolute; z-index: 1; width: min(36vw, 56vh); aspect-ratio: 1; right: 7vw; top: 50%; transform: translateY(-46%); border-radius: 50%; background: var(--red); }
+  .form { display: grid; gap: 14px; margin-top: 44px; max-width: 520px; }
+  .form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  .form input, .form textarea { font: 17px var(--sans); color: inherit; background: var(--field-bg); border: 0; border-bottom: 2px solid var(--field-line); padding: 14px 14px; border-radius: 2px 2px 0 0; }
+  .form textarea { min-height: 120px; resize: vertical; }
+  .form input:focus, .form textarea:focus { outline: none; border-bottom-color: var(--field-focus); }
+  .form .btn { justify-self: start; border: 0; cursor: pointer; margin-top: 8px; }
+  .sent { font-size: 15px; min-height: 24px; margin: 0; }
+  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 14px; margin-top: 120px; opacity: .88; }
+  .foot a { color: var(--link); text-decoration: none; font-weight: 600; }
+
+  .no-gl #estudio { background: var(--night); }
+
+  @media (max-width: 1099px) {
+    .top { height: 64px; gap: 16px; }
+    .brand { min-width: 0; flex: 1; }
+    .b-day { font-size: 18px; } .b-night { font-size: 28px; }
+    .navs { display: none; }
+    .hero { align-items: flex-end; padding-top: 52vh; }
+    .work { padding-top: 96px; }
+    .steps { grid-template-columns: 1fr; gap: 48px; margin-top: 56px; }
+    .ponte-stage { align-items: flex-end; padding-bottom: 9vh; }
+    .ponte-dia { bottom: 16vh; }
+    .mundo { align-items: flex-start; flex-direction: column; padding-top: 58vh; padding-bottom: 20vh; }
+    .m-shots { position: static; margin-top: 36px; }
+    .shot.pt { width: 46%; } .shot.pt + .shot.pt { width: 40%; }
+    .shot.ls { width: 58%; } .shot.ls + .shot.ls { width: 38%; } .shot.ls + .shot.pt { width: 30%; }
+    .contact { padding-top: calc(64px + 48vw); }
+    .sun-am { width: 40vw; right: 8vw; top: calc(64px + 4vw); transform: none; }
+  }
+  @media (max-width: 560px) {
+    .cta { font-size: 14px; padding: 9px 14px; }
+    .is-night .cta { font-size: 21px; }
+    .m-tag { font-size: 36px; }
+    .pn-title { font-size: 62px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="cat-cursor" aria-hidden="true">
+    <svg class="morfeu-pointer" viewBox="0 0 12 12" width="12" height="12"><path d="M6 1 7 4 11 6 7 7 6 11 4 7 1 6 4 4Z" fill="#fff5df" stroke="#493426" stroke-width="1"/></svg>
+    <div class="morfeu-position"><div class="morfeu-lean"><div class="morfeu-bounce">
+      <svg class="morfeu-sprite" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 104" width="80" height="87" shape-rendering="crispEdges" focusable="false">
+        <g class="morfeu-facing">
+        <g class="morfeu-tail">
+          <path fill="#493426" d="M58 88H68V84H74V76H78V56H82V50H90V54H94V72H90V82H86V90H78V94H62Z"/>
+          <path fill="#ed973f" d="M62 88H72V84H78V76H82V56H86V54H90V70H86V80H82V88H76V90H62Z"/>
+          <path fill="#fff4dc" d="M82 56H86V54H90V64H82Z"/>
+          <path fill="#bd622e" d="M82 70H90V74H82ZM76 82H84V86H76Z"/>
+        </g>
+        <g class="morfeu-body morfeu-seated">
+          <path fill="#493426" d="M28 54H58V58H64V64H68V76H72V90H66V96H28V92H24V68H28Z"/>
+          <path fill="#ed973f" d="M32 58H56V62H60V66H64V80H68V88H62V92H30V88H28V70H32Z"/>
+          <path fill="#bd622e" d="M58 68H64V72H58ZM62 78H68V82H62Z"/>
+          <path fill="#fff4dc" d="M32 58H52V62H56V76H52V82H48V88H32V84H28V70H32Z"/>
+          <path fill="#e8d5af" d="M28 76H32V84H36V90H30V86H28ZM48 78H52V86H48Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-back morfeu-seated">
+          <path fill="#493426" d="M54 84H64V88H70V96H52V92H50V88H54Z"/>
+          <path fill="#fff4dc" d="M56 88H62V90H66V93H54V90H56Z"/>
+          <path fill="#d89487" d="M58 91H60V94H58ZM63 91H65V94H63Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-left morfeu-seated">
+          <path fill="#493426" d="M28 78H38V88H40V96H24V90H26V84H28Z"/>
+          <path fill="#fff4dc" d="M30 80H34V90H36V93H28V90H30Z"/>
+          <path fill="#d89487" d="M29 91H31V94H29ZM34 91H36V94H34Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-right morfeu-seated">
+          <path fill="#493426" d="M44 72H54V84H52V96H38V90H40V82H44Z"/>
+          <path fill="#fff4dc" d="M46 74H50V82H48V92H42V90H44V82H46Z"/>
+          <path fill="#d89487" d="M42 91H44V94H42ZM47 91H49V94H47Z"/>
+        </g>
+        <!-- Walking has its own level, four-legged silhouette; the seated portrait stays intact. -->
+        <g class="morfeu-walk">
+          <g class="morfeu-walk-leg morfeu-walk-hind-far">
+            <path fill="#493426" d="M60 73H74V82H70V90H74V96H56V90H60V84H58V78H60Z"/>
+            <path fill="#c17b3c" d="M62 76H70V82H68V91H70V93H60V90H62V82H60V78H62Z"/>
+            <path fill="#e8d5af" d="M60 89H68V91H70V93H60Z"/>
+          </g>
+          <g class="morfeu-walk-leg morfeu-walk-front-far">
+            <path fill="#493426" d="M38 72H50V88H48V92H50V96H32V92H36V84H38Z"/>
+            <path fill="#e8d5af" d="M40 75H46V87H44V93H36V91H38V84H40Z"/>
+          </g>
+          <path fill="#493426" d="M30 60H40V56H64V58H74V62H80V68H82V78H78V84H70V88H46V86H34V82H28V76H26V68H30Z"/>
+          <path fill="#ed973f" d="M32 64H42V60H64V62H72V66H76V70H78V76H74V82H68V84H46V82H36V78H32V74H30V68H32Z"/>
+          <path fill="#fff4dc" d="M32 64H42V68H46V76H52V80H64V84H46V82H36V78H32V74H30V68H32Z"/>
+          <path fill="#bd622e" d="M52 62H56V70H52ZM62 64H66V72H62ZM72 68H76V72H72Z"/>
+          <g class="morfeu-walk-leg morfeu-walk-hind-near">
+            <path fill="#493426" d="M64 72H78V80H74V84H72V90H74V96H56V92H60V86H62V80H60V76H64Z"/>
+            <path fill="#ed973f" d="M66 74H74V80H70V84H68V92H70V93H60V91H62V86H64V80H62V77H66Z"/>
+            <path fill="#fff4dc" d="M62 88H70V92H70V93H60V91H62Z"/>
+          </g>
+          <g class="morfeu-walk-leg morfeu-walk-front-near">
+            <path fill="#493426" d="M30 72H44V80H42V88H40V92H42V96H24V92H28V84H30Z"/>
+            <path fill="#fff4dc" d="M32 74H40V80H38V88H36V93H28V91H30V84H32Z"/>
+            <path fill="#d89487" d="M30 92H32V94H30ZM35 92H37V94H35Z"/>
+          </g>
+        </g>
+        <g class="morfeu-head-look"><g class="morfeu-head">
+          <g class="morfeu-ear morfeu-ear-left">
+            <path fill="#493426" d="M10 30V6H14V2H18V6H22V10H26V14H30V28Z"/>
+            <path fill="#ed973f" d="M14 26V8H18V12H22V16H26V26Z"/>
+            <path fill="#eba392" d="M16 24V14H20V18H24V26Z"/>
+          </g>
+          <g class="morfeu-ear morfeu-ear-right">
+            <path fill="#493426" d="M54 28V14H58V10H62V6H66V2H70V6H74V30Z"/>
+            <path fill="#ed973f" d="M58 26V16H62V12H66V8H70V26Z"/>
+            <path fill="#eba392" d="M60 26V18H64V14H68V24Z"/>
+          </g>
+          <path fill="#493426" d="M26 14H58V18H66V22H72V28H76V46H72V52H66V58H58V62H26V58H18V54H12V48H8V30H12V24H18V18H26Z"/>
+          <path fill="#f1a34b" d="M28 18H56V22H64V26H68V30H72V44H68V50H62V54H56V58H28V54H20V50H16V46H12V32H16V28H20V22H28Z"/>
+          <path fill="#fff4dc" d="M36 18H44V26H48V30H56V34H68V42H72V44H68V50H62V54H56V58H28V54H20V50H16V46H12V38H20V34H28V30H32V26H36Z"/>
+          <path fill="#bd622e" d="M26 20H30V28H26ZM48 20H52V28H48ZM54 22H58V28H54ZM12 32H20V36H12ZM64 30H72V34H64Z"/>
+          <path fill="#ffd185" d="M20 24H24V28H20ZM60 26H64V30H60Z"/>
+          <g class="morfeu-blink">
+            <path fill="#493426" d="M22 28H34V30H38V34H40V44H36V48H22V46H18V32H22ZM50 28H62V30H66V34H68V44H64V48H50V46H46V32H50Z"/>
+            <path fill="#d9a84e" d="M22 32H34V34H36V42H32V46H24V44H20V34H22ZM50 32H62V34H64V42H60V46H52V44H48V34H50Z"/>
+            <g class="morfeu-pupils">
+              <path fill="#241c18" d="M24 30H32V32H36V42H32V44H24V42H22V32H24ZM52 30H60V32H64V42H60V44H52V42H50V32H52Z"/>
+              <path fill="#fffaf0" d="M24 31H30V37H24ZM52 31H58V37H52ZM32 40H34V42H32ZM60 40H62V42H60Z"/>
+            </g>
+          </g>
+          <path fill="#e9a091" d="M18 46H24V50H18ZM62 46H68V50H62ZM38 46H46V48H44V50H40V48H38Z"/>
+          <path fill="#694334" d="M40 50H44V52H48V50H50V54H44V52H40V54H34V50H36V52H40Z"/>
+          <path fill="#493426" d="M4 42H14V44H4ZM6 50H16V52H6ZM70 42H80V44H70ZM68 50H78V52H68Z"/>
+        </g></g>
+        </g>
+        <g class="morfeu-love" fill="#efa8bc"><path d="M74 30V24H78V22H82V24H86V22H90V24H94V30H90V34H86V38H82V34H78V30Z"/></g>
+        <g class="morfeu-sleep" fill="#fff4dc"><path d="M73 33H83V35H81V37H79V39H83V41H73V39H75V37H77V35H73Z"/><path d="M82 13H94V16H91V19H88V22H94V25H82V22H85V19H88V16H82Z"/></g>
+      </svg>
+    </div></div></div>
+  </div>
+
+<header class="top" data-tone="t1">
+  <a class="brand" href="#inicio" aria-label="Gabriel Souza Costa, início"><span class="b-day">Gabriel Souza Costa</span><span class="b-night" aria-hidden="true">Goiaba <i>Lunar</i></span></a>
+  <div class="navs">
+    <nav class="nav-day" aria-label="Seções"><a href="#trabalho">Como trabalho</a><a href="#goiaba-lunar">Goiaba Lunar</a><a href="#contato">Contato</a></nav>
+    <nav class="nav-night" aria-label="Mundos do Goiaba Lunar"><a href="#cindra">Cindra</a><a href="#commissionmatch">CommissionMatch</a><a href="#mangue">Mangue</a><a href="#sparagmos">Sparagmos</a></nav>
+  </div>
+  <a class="cta" href="#contato">Conte sua ideia</a>
+</header>
+
+<main id="conteudo">
+  <div class="sun" aria-hidden="true"></div>
+  <section id="inicio" class="hero" aria-labelledby="t-hero">
+    <div class="col">
+      <h1 id="t-hero">Gabriel<br>Souza Costa</h1>
+      <p class="lede">Desenvolvedor de software. Crio produtos web e mobile de ponta a ponta, do primeiro rascunho ao app no ar.</p>
+      <div class="acts"><a class="btn" href="#contato">Conte sua ideia</a><a class="link" href="#trabalho">Como eu trabalho ↓</a></div>
+      <ul class="facts"><li>Front-end na Pátio Mobile desde 2022</li><li>Quatro produtos próprios no Goiaba Lunar</li></ul>
+    </div>
+  </section>
+
+  <section id="trabalho" class="work" aria-labelledby="t-work">
+    <div class="col">
+      <h2 id="t-work">Enxergar longe.<br>Construir com direção.</h2>
+      <p class="lede">Todo projeto passa por três etapas, sempre nesta ordem. Uma pessoa cuidando de produto, design e código, e você acompanhando cada uma.</p>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">I</span><h3>Visão</h3><p>Antes do código, a pergunta certa. Entendo o problema, as pessoas e o negócio, e enxergo o produto antes que ele exista.</p><p class="get"><b>Você recebe</b> o escopo da primeira versão.</p></li>
+        <li><span class="n" aria-hidden="true">II</span><h3>Direção</h3><p>Produto, design e arquitetura decididos juntos. Escolho o que construir primeiro, o que deixar para depois e a tecnologia que aguenta o caminho.</p><p class="get"><b>Você recebe</b> as telas e um protótipo.</p></li>
+        <li><span class="n" aria-hidden="true">III</span><h3>Execução</h3><p>Web e mobile de ponta a ponta, do banco de dados à interface, com agentes de IA acelerando cada etapa. Entrego, meço e ajusto.</p><p class="get"><b>Você recebe</b> o produto no ar.</p></li>
+      </ol>
+      <p class="stack">TypeScript · SvelteKit · React Native &amp; Expo · PostgreSQL &amp; Drizzle · Docker · Agentes de IA &amp; MCP</p>
+    </div>
+  </section>
+
+  <div id="estudio">
+    <section id="ponte" class="ponte" aria-labelledby="t-gl">
+      <span id="goiaba-lunar" class="anchor"></span>
+      <div class="ponte-stage">
+        <p class="ponte-dia" aria-hidden="true">De dia, construo produtos para outras pessoas.</p>
+        <div class="ponte-noite">
+          <p class="pn-kick">À noite, construo os meus.</p>
+          <h2 id="t-gl" class="pn-title">Goiaba <span>Lunar</span></h2>
+          <p class="pn-sub">Meu estúdio. Quatro mundos em órbita, que eu crio, desenho e mantenho.</p>
+          <a class="px-btn" href="#cindra">Ver os mundos ▾</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mundo" id="cindra" aria-labelledby="t-m0">
+      <div class="m-copy">
+        <p class="m-idx">01 / 04 · em órbita</p>
+        <h3 id="t-m0" class="m-name">Cindra</h3>
+        <p class="m-st st-live">■ No ar · cindra.app</p>
+        <p class="m-tag">Um lugar para organizar a vida.</p>
+        <p class="m-desc">Agenda, tarefas, metas, finanças e compras num só lugar. Cada canto da vida tem um cuidador: Ember e oito espíritos de pixel tomam conta do Vale dos Cantinhos.</p>
+        <p class="m-feat">Agenda · Tarefas · Metas · Finanças · Compras</p>
+        <div class="m-act"><a class="px-btn" href="https://cindra.app" target="_blank" rel="noopener">Visitar cindra.app ↗</a><a class="px-link" href="#commissionmatch">Próximo mundo ▸</a></div>
+      </div>
+      <div class="m-shots"><figure class="shot pt"><img src="../../assets/images/work/cindra-inicio.webp" alt="Tela inicial do Cindra" loading="lazy"><figcaption>início</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/cindra-agenda.webp" alt="Agenda do Cindra" loading="lazy"><figcaption>agenda</figcaption></figure></div>
+    </section>
+
+    <section class="mundo" id="commissionmatch" aria-labelledby="t-m1">
+      <div class="m-copy">
+        <p class="m-idx">02 / 04 · em órbita</p>
+        <h3 id="t-m1" class="m-name">Commission<br>Match</h3>
+        <p class="m-st st-prev">■ Prévia · commissionmatch.art</p>
+        <p class="m-tag">O encontro entre ideias e artistas.</p>
+        <p class="m-desc">Um catálogo de artistas por estilo e por orçamento. Quem encomenda encontra o traço que cabe no bolso; quem desenha monta a sua banca, com serviços, preços e um link para receber pedidos.</p>
+        <p class="m-feat">Estilos · Orçamento · Banca do artista · Pedidos</p>
+        <div class="m-act"><a class="px-btn" href="https://commissionmatch.art" target="_blank" rel="noopener">Visitar commissionmatch.art ↗</a><a class="px-link" href="#mangue">Próximo mundo ▸</a></div>
+      </div>
+      <div class="m-shots"><figure class="shot pt"><img src="../../assets/images/work/cm-inicio.webp" alt="Tela inicial do CommissionMatch" loading="lazy"><figcaption>início</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/cm-artista.webp" alt="Banca de um artista no CommissionMatch" loading="lazy"><figcaption>banca</figcaption></figure></div>
+    </section>
+
+    <section class="mundo" id="mangue" aria-labelledby="t-m2">
+      <div class="m-copy">
+        <p class="m-idx">03 / 04 · em órbita</p>
+        <h3 id="t-m2" class="m-name">Mangue</h3>
+        <p class="m-st st-soon">■ Em criação · mangue.cindra.app</p>
+        <p class="m-tag">Histórias que crescem a cada escolha.</p>
+        <p class="m-desc">Um editor de histórias ramificadas. Você escreve as cenas, liga as escolhas do leitor e acompanha num mapa todos os caminhos, do primeiro rascunho à história pronta para jogar.</p>
+        <p class="m-feat">Escrita · Escolhas · Mapa da história · Leitura</p>
+        <div class="m-act"><a class="px-btn" href="https://mangue.cindra.app" target="_blank" rel="noopener">Visitar mangue.cindra.app ↗</a><a class="px-link" href="#sparagmos">Próximo mundo ▸</a></div>
+      </div>
+      <div class="m-shots"><figure class="shot ls"><img src="../../assets/images/work/mangue-editor.webp" alt="Editor de cenas do Mangue" loading="lazy"><figcaption>editor</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/mangue-mapa.webp" alt="Mapa de caminhos do Mangue" loading="lazy"><figcaption>mapa</figcaption></figure></div>
+    </section>
+
+    <section class="mundo" id="sparagmos" aria-labelledby="t-m3">
+      <div class="m-copy">
+        <p class="m-idx">04 / 04 · em órbita</p>
+        <h3 id="t-m3" class="m-name">Sparagmos</h3>
+        <p class="m-st st-soon">■ Em criação · itch.io</p>
+        <p class="m-tag">Seis campeões. Seis deuses.</p>
+        <p class="m-desc">Um jogo de luta em pixel art no Olimpo. Cada campeão luta por um deus, com golpes e estilo próprios: leia o rival, espere a brecha e suba até o topo.</p>
+        <p class="m-feat">Luta 2D · Pixel art · Seis campeões · Contra a CPU</p>
+        <div class="m-act"><a class="px-btn" href="https://gabrielszco.itch.io/sparagmos" target="_blank" rel="noopener">Jogar no itch.io ↗</a><a class="px-link" href="#contato">Voltar para o dia ▸</a></div>
+      </div>
+      <div class="m-shots"><figure class="shot ls"><img src="../../assets/images/work/sparagmos-luta.webp" alt="Luta no Sparagmos" loading="lazy"><figcaption>luta</figcaption></figure><figure class="shot ls"><img src="../../assets/images/work/sparagmos-campeoes.webp" alt="Seleção de campeões do Sparagmos" loading="lazy"><figcaption>campeões</figcaption></figure></div>
+    </section>
+  </div>
+
+  <section id="contato" class="contact" aria-labelledby="t-contact">
+    <div class="sun-am" aria-hidden="true"></div>
+    <div class="col">
+      <h2 id="t-contact">Vamos dar forma<br>à sua ideia.</h2>
+      <p class="lede">Projeto, produto ou oportunidade: me conte em poucas linhas.</p>
+      <form class="form" id="form">
+        <label>Seu nome<input name="nome" autocomplete="name" required></label>
+        <label>Seu e-mail<input name="email" type="email" autocomplete="email" required></label>
+        <label>Sua ideia<textarea name="ideia" required></textarea></label>
+        <button class="btn" type="submit">Enviar mensagem</button>
+        <p class="sent" role="status"></p>
+      </form>
+    </div>
+    <footer class="foot"><span>Gabriel Souza Costa · Desenvolvedor de software</span><a href="https://goiabalunar.tech" target="_blank" rel="noopener">Goiaba Lunar ↗</a></footer>
+  </section>
+</main>
+
+<script src="../../js/pixel-planets.js"></script>
+<script src="ponte.js"></script>
+<script src="../../js/morfeu-cursor.js"></script>
+<script>
+  // Prototype only: the form does not send.
+  document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); e.target.querySelector('.sent').textContent = 'Protótipo: a mensagem não foi enviada.'; });
+  const hdr = document.querySelector(".top"), noite = document.querySelector('.ponte-noite');
+  const sync = () => { hdr.classList.toggle("scrolled", scrollY > 20); };
+  addEventListener('scroll', sync, { passive: true }); sync();
+  // The night text is only reachable once it is visible.
+  new MutationObserver(() => noite.classList.toggle('vis', parseFloat(getComputedStyle(noite.parentElement).getPropertyValue('--night')) > .02))
+    .observe(noite.parentElement, { attributes: true, attributeFilter: ['style'] });
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@
   const POINTER = { w: 220, h: 1451, px: 109, py: 1392, length: 1.0 };
   const POINTER_LAND = 2.7;
   const READY_AT = 2.8;
+  const INTRO_SPEED = 2; // the whole drop-in plays in ~1.5 s; the copy never waits for it
   const D = 2000; // camera distance, css px
   const LAMP_Z = 560;
 
@@ -531,7 +532,7 @@
       if (frozenAt === null && !pace.ready(now)) { raf = requestAnimationFrame(draw); return; }
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (frozenAt !== null) { time = frozenAt; if (introStart === null) introStart = 0; } else time += dt;
-      const t = introStart === null ? -10 : reduced ? time + 4 : time - introStart;
+      const t = introStart === null ? -10 : reduced ? time + 4 : (time - introStart) * INTRO_SPEED;
       const stepDt = frozenAt !== null ? 0 : dt;
 
       // lamp follows the cursor, else drifts above-left of the wheel
@@ -721,7 +722,7 @@
     function sync() {
       if (isActive()) {
         // the discs drop in when the visitor arrives, after the page slide settles
-        if (introStart === null && frozenAt === null) introStart = time + (reduced ? 0 : 0.45);
+        if (introStart === null && frozenAt === null) introStart = time + (reduced ? 0 : 0.15);
         kick();
       } else {
         keepUntil = performance.now() + 1100;

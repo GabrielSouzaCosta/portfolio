@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goiaba Lunar · planetas</title>
+<style>
+  html, body { margin: 0; background: #07061a; color: #f6f0fa; font: 16px/1.4 system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; padding: 12px; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+  canvas { width: 384px; height: 384px; image-rendering: pixelated; display: block; }
+  figcaption { font-family: ui-monospace, monospace; color: #cca7f1; }
+</style>
+</head>
+<body>
+<main id="grid"></main>
+<script src="../js/pixel-planets.js"></script>
+<script>
+  // ?at=<s> freezes time; ?size=<art px>; ?only=<name>; ?zoom=<css px per art px>
+  const q = new URLSearchParams(location.search);
+  const at = q.has('at') ? +q.get('at') : null;
+  const size = +(q.get("size") || 128), zoom = +(q.get("zoom") || 3), rad = +(q.get("r") || .3);
+  const names = q.has('only') ? q.get('only').split(',') : Object.keys(PixelPlanets.KINDS);
+  const grid = document.getElementById('grid');
+  const views = names.map((name) => {
+    const fig = document.createElement('figure');
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    c.style.width = c.style.height = size * zoom + 'px';
+    fig.append(c, Object.assign(document.createElement('figcaption'), { textContent: name }));
+    grid.append(fig);
+    const light = q.has('light') ? q.get('light').split(',').map(Number) : undefined;
+    return PixelPlanets.view(c, name, { radius: /commission|sparagmos/.test(name) ? rad * .72 : rad, bg: q.get('bg') === 'none' ? [-1, 0, 0] : undefined, keep: true, light });
+  });
+  const t0 = performance.now();
+  (function frame(now) {
+    const t = at ?? (now - t0) / 1000;
+    views.forEach((v) => v.draw(t));
+    if (at === null) requestAnimationFrame(frame); else window.__done = true;
+  })(performance.now());
+</script>
+</body>
+</html>

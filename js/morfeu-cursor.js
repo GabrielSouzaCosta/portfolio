@@ -1,13 +1,15 @@
-/* Morfeu is decorative: native targets receive every pointer and keyboard event. */
+/* Morfeu, the cursor of the night: in Goiaba Lunar a pixel cat follows the mouse, and a click pets him.
+   On touch screens he sits on the studio's button instead, next to his sleeping brother Goiabinha.
+   He is decorative: native targets receive every pointer and keyboard event. */
 (() => {
   'use strict';
   const cursor = document.querySelector('.cat-cursor');
-  const studio = document.querySelector('#estudio');
+  const studio = document.querySelector('#goiaba-lunar');
   if (!cursor || !studio) return;
 
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const cta = studio.querySelector('.studio-cta');
+  const cta = studio.querySelector('.gl-cta');
   const companion = cta ? cursor.cloneNode(true) : null;
   let companionTimer = 0;
   let companionVisible = false;
@@ -20,8 +22,7 @@
 
   function syncCompanion() {
     if (!companion) return;
-    const visible = !fine.matches && !document.hidden && ctaVisible &&
-      document.body.dataset.section === 'estudio';
+    const visible = !fine.matches && !document.hidden && ctaVisible && document.body.dataset.section !== 'contato';
     if (visible === companionVisible) return;
     companionVisible = visible;
     clearTimeout(companionTimer);
@@ -119,8 +120,7 @@
 
   function canShow(event) {
     return event.pointerType === 'mouse' && fine.matches && !reduced.matches &&
-      !document.hidden && document.body.dataset.section === 'estudio' &&
-      event.target instanceof Element && Boolean(event.target.closest('#estudio, #galaxia'));
+      !document.hidden && event.target instanceof Element && Boolean(event.target.closest('#goiaba-lunar'));
   }
 
   function follow(event) {
@@ -164,6 +164,7 @@
     cursor.classList.remove('is-moving');
     clearReactions();
     cursor.classList.add('is-petting');
+    document.dispatchEvent(new Event('morfeu:carinho'));   // js/som.js: he purrs
     // A contented slow blink and a soft, slightly staggered ear wiggle.
     // Suspend the ambient eye/ear loops until this gesture has settled.
     ears.forEach((ear, index) => {

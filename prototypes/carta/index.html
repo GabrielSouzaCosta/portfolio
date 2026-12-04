@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriel Souza Costa · Carta de navegação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Instrument+Sans:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0A0E2C; --ivory: #F3EAD7; --gold: #E2BD72; --rubric: #9A3322; --ink: #2A2118; --pink: #EFABC3;
+    --fell: "IM Fell English", Georgia, serif; --sc: "IM Fell English SC", Georgia, serif;
+    --sans: "Instrument Sans", system-ui, sans-serif; --px: "VT323", ui-monospace, monospace;
+    --ease: cubic-bezier(.2, .7, .1, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ivory); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  canvas#sea, canvas#ink { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #ink { cursor: grab; touch-action: none; }
+  body.dragging #ink { cursor: grabbing; }
+  #places { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .place { position: absolute; left: 0; top: 0; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; pointer-events: auto; }
+  .place:focus-visible { outline: 1px dashed var(--gold); outline-offset: 4px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+  /* the header and the itinerary sit on soft night scrims, so they read over land too */
+  .band { position: fixed; left: 0; right: 0; z-index: 6; background: rgba(9,12,38,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .band::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  header.top { top: 0; height: 66px; display: flex; justify-content: space-between; align-items: center; padding: 0 4.6vw; border-bottom: 1px solid rgba(226,189,114,.34); }
+  header.top::after { bottom: -5px; border-bottom: 1px solid rgba(226,189,114,.16); }
+  .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 95% at 55% 50%, rgba(10,14,44,0) 55%, rgba(10,14,44,.42)); }
+  .brand { display: flex; align-items: center; gap: 12px; font: 22px var(--fell); color: var(--ivory); text-decoration: none; }
+  .seal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font: 19px var(--fell); }
+  header nav { display: flex; gap: 30px; }
+  header nav a { font: 16px var(--sc); letter-spacing: .05em; color: rgba(243,234,215,.8); text-decoration: none; padding: 6px 0; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+  header nav a:hover, header nav a.on { color: var(--gold); border-color: rgba(226,189,114,.6); }
+
+  /* chapters */
+  .panel { position: fixed; z-index: 4; left: 4.6vw; top: calc(50% - 9px); width: min(470px, 37vw); transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  .panel.on { opacity: var(--po, 1); visibility: visible; transition: opacity .45s; }
+  .panel.box { padding: 36px 40px 34px; background: #0B0F2C; box-shadow: 0 0 0 1px rgba(226,189,114,.5), 0 30px 80px -20px rgba(4,6,20,.75); }
+  .panel.box::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(226,189,114,.22); pointer-events: none; }
+  .panel.box::after { content: "✦"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); padding: 0 10px; font-size: 13px; line-height: 18px; color: var(--gold); background: #0b0f2c; }
+  .panel.right { left: auto; right: 4.6vw; }
+  .panel > * { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .8s var(--ease); }
+  .panel.on > * { opacity: 1; transform: none; }
+  .panel.on > :nth-child(2) { transition-delay: .06s; } .panel.on > :nth-child(3) { transition-delay: .12s; }
+  .panel.on > :nth-child(4) { transition-delay: .18s; } .panel.on > :nth-child(5) { transition-delay: .24s; } .panel.on > :nth-child(6) { transition-delay: .3s; }
+  .eyebrow { margin: 0 0 14px; font: 17px var(--sc); letter-spacing: .07em; color: var(--gold); }
+  .eyebrow .num { color: #E58A6F; margin-right: .35em; }
+  h1, h2 { font-family: var(--fell); font-weight: 400; margin: 0 0 18px; }
+  h1 { font-size: clamp(52px, 5.2vw, 76px); line-height: .96; letter-spacing: -.01em; }
+  h2 { font-size: clamp(40px, 3.7vw, 56px); line-height: 1.02; }
+  h2 em, h1 em { color: var(--gold); }
+  .lede { margin: 0 0 22px; max-width: 34ch; font-size: 18px; color: rgba(243,234,215,.9); }
+  .gets { margin: 0 0 30px; font: italic 20px/1.35 var(--fell); color: var(--gold); }
+  .gets b { font-style: normal; font-weight: 400; margin-right: .3em; }
+  .proof { margin: 0 0 30px; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 15px var(--sc); letter-spacing: .04em; color: rgba(243,234,215,.72); }
+  .proof span + span::before { content: "✦"; color: var(--gold); margin-right: 14px; font-size: 10px; vertical-align: 2px; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+  .btn { --n: 12px; display: inline-flex; align-items: center; gap: 12px; padding: 15px 26px; border: 0; cursor: pointer; text-decoration: none;
+    font: 17px var(--sc); letter-spacing: .05em; color: var(--night); background: linear-gradient(#F0D08E, var(--gold));
+    clip-path: polygon(var(--n) 0, calc(100% - var(--n)) 0, 100% 50%, calc(100% - var(--n)) 100%, var(--n) 100%, 0 50%); transition: filter .2s, transform .2s var(--ease); }
+  .btn:hover { filter: brightness(1.08); transform: translateX(2px); }
+  .btn .hand { font-family: var(--fell); font-size: 20px; line-height: 1; }
+  .link { font: 16px var(--sc); letter-spacing: .05em; color: var(--ivory); text-decoration: none; padding: 4px 0; border-bottom: 1px solid rgba(226,189,114,.55); cursor: pointer; background: none; border-top: 0; border-left: 0; border-right: 0; }
+  .link:hover { color: var(--gold); }
+  .note { margin: 22px 0 0; font: italic 16px var(--fell); color: rgba(243,234,215,.6); }
+
+  /* the studio speaks its own dialect */
+  .panel.studio { width: min(600px, 44vw); box-shadow: 0 0 0 1px rgba(239,171,195,.45), 0 30px 80px -20px rgba(4,6,20,.75); }
+  .panel.studio::before { border-color: rgba(239,171,195,.18); } .panel.studio::after { content: "◆"; color: var(--pink); font-size: 11px; }
+  .studio .eyebrow { font: 22px var(--px); letter-spacing: .04em; color: var(--pink); }
+  .cards { display: grid; gap: 8px; margin: 0 0 24px; }
+  .cards + .acts { margin-top: 4px; }
+  .card { display: grid; grid-template-columns: 58px 1fr auto; grid-template-areas: "pl name st" "pl desc go"; align-items: baseline; column-gap: 16px; padding: 9px 18px 9px 10px; text-decoration: none; color: var(--ivory);
+    background: rgba(17,12,46,.82); border: 1px solid rgba(239,171,195,.2); transition: border-color .2s, background .2s, transform .3s var(--ease); }
+  .card:hover, .card:focus-visible { border-color: rgba(239,171,195,.7); background: rgba(30,18,64,.9); transform: translateY(-2px); }
+  .card canvas { grid-area: pl; width: 58px; height: 58px; image-rendering: pixelated; align-self: center; }
+  .card b { grid-area: name; font: 400 24px/1.15 var(--fell); }
+  .card .st { grid-area: st; justify-self: end; font: 17px var(--px); letter-spacing: .04em; }
+  .card p { grid-area: desc; margin: 0; font-size: 14px; line-height: 1.4; color: rgba(243,234,215,.8); }
+  .card .go { grid-area: go; justify-self: end; font: 17px var(--px); color: var(--pink); white-space: nowrap; }
+
+  /* contact */
+  form { display: grid; gap: 14px; margin: 0 0 8px; }
+  label { display: grid; gap: 4px; font: 15px var(--sc); letter-spacing: .05em; color: rgba(243,234,215,.75); }
+  input, textarea { font: 17px var(--sans); color: var(--ivory); background: rgba(243,234,215,.05); border: 0; border-bottom: 1px solid rgba(226,189,114,.55); padding: 10px 12px; outline: none; resize: none; }
+  input:focus, textarea:focus { background: rgba(243,234,215,.09); border-color: var(--gold); }
+  form .sent-msg { display: none; font: italic 20px var(--fell); color: var(--gold); margin: 6px 0 0; }
+  form.sent .sent-msg { display: block; }
+  form.sent label, form.sent .btn { opacity: .35; pointer-events: none; }
+
+  /* the itinerary */
+  .itinerary { bottom: 0; height: 86px; display: flex; justify-content: center; align-items: center; padding-top: 14px; border-top: 1px solid rgba(226,189,114,.34); }
+  .itinerary::after { top: -5px; border-top: 1px solid rgba(226,189,114,.16); }
+  #route { position: relative; display: flex; align-items: flex-start; }
+  #route::before { content: ""; position: absolute; left: 44px; right: 44px; top: 9px; border-top: 1px dashed rgba(226,189,114,.45); }
+  #route button { position: relative; width: 98px; display: grid; justify-items: center; gap: 8px; padding: 0; background: none; border: 0; cursor: pointer; font: 14px var(--sc); letter-spacing: .05em; color: rgba(243,234,215,.62); transition: color .2s; }
+  #route button i { width: 11px; height: 11px; margin-top: 4px; border-radius: 50%; border: 1px solid var(--gold); background: var(--night); transition: background .3s, box-shadow .3s; }
+  #route button.seen i { background: rgba(226,189,114,.45); }
+  #route button.cur { color: var(--gold); }
+  #route button.cur i { background: var(--gold); box-shadow: 0 0 12px 2px rgba(226,189,114,.55); }
+  #route button:hover { color: var(--ivory); }
+  #route button[data-go="5"] { font: 17px var(--px); letter-spacing: .03em; }
+  #route button[data-go="5"].cur { color: var(--pink); }
+  #route .group { position: absolute; top: -22px; left: 98px; width: 392px; text-align: center; font: italic 13px var(--fell); color: rgba(226,189,114,.7); pointer-events: none; }
+  #route .group::before { content: ""; position: absolute; left: 30px; right: 30px; top: 10px; height: 8px; border: 1px solid rgba(226,189,114,.35); border-bottom: 0; z-index: -1; }
+  #route .group span { background: transparent; padding: 0 8px; position: relative; top: -2px; text-shadow: 0 0 8px var(--night), 0 0 4px var(--night); }
+  #route .marker { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: none; }
+  #route .marker::after { content: "✦"; position: absolute; left: -9px; top: -6px; font-size: 18px; color: #FFE7B0; text-shadow: 0 0 10px rgba(255,214,140,.9); }
+  .hint { position: fixed; z-index: 7; right: 4.6vw; bottom: 33px; margin: 0; font: italic 15px var(--fell); color: rgba(243,234,215,.55); pointer-events: none; }
+
+  @media (max-width: 760px) {
+    header nav { display: none; }
+    .panel, .panel.right, .panel.studio, .panel.box { left: 10px; right: 10px; top: auto; bottom: 96px; width: auto; transform: none; padding: 24px 22px; max-height: 56vh; overflow: auto; }
+    .panel:not(.box) { background: linear-gradient(rgba(9,12,38,0), rgba(9,12,38,.92) 40px); }
+    h1 { font-size: 48px; } h2 { font-size: 34px; } .lede { font-size: 16px; }
+    .card { grid-template-columns: 48px 1fr; grid-template-areas: "pl name" "pl st" "pl desc" "pl go"; }
+    .card canvas { width: 48px; height: 48px; } .card .st, .card .go { justify-self: start; }
+    #route button { width: 44px; font-size: 0; } #route button span { display: none; }
+    #route .group { left: 44px; width: 176px; } #route::before { left: 22px; right: 22px; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel > * { transition: opacity .2s; transform: none; } }
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="places"></div>
+
+<div class="vignette" aria-hidden="true"></div>
+<header class="top band">
+  <a class="brand" href="#inicio" data-go="0"><span class="seal">G</span>Gabriel Souza Costa</a>
+  <nav aria-label="Seções">
+    <a href="#visao" data-go="1">Como trabalho</a>
+    <a href="#goiaba-lunar" data-go="5">Goiaba Lunar</a>
+    <a href="#contato" data-go="6">Contato</a>
+  </nav>
+</header>
+
+<main>
+  <section class="panel" data-stop="0" id="p-inicio" aria-label="Início">
+    <p class="eyebrow">☞ Carta de navegação</p>
+    <h1>Gabriel<br>Souza Costa</h1>
+    <p class="lede">Desenvolvedor de software. Crio produtos web e mobile de ponta a ponta: da ideia ao app no ar.</p>
+    <p class="proof"><span>Front-end na Pátio Mobile desde 2022</span><span>Quatro produtos próprios</span></p>
+    <div class="acts"><button class="btn" data-go="1">Começar a viagem <span class="hand">☞</span></button><button class="link" data-go="6">Falar comigo</button></div>
+    <p class="note">Role, use as setas ou toque num lugar do mapa.</p>
+  </section>
+
+  <section class="panel box" data-stop="1" aria-label="Visão">
+    <p class="eyebrow"><span class="num">I</span>Mirante da Visão</p>
+    <h2>Antes do código, o&nbsp;horizonte.</h2>
+    <p class="lede">Entendo o problema, as pessoas e o negócio antes de escrever qualquer linha.</p>
+    <p class="gets"><b>☞</b>Você recebe o escopo da primeira versão.</p>
+    <div class="acts"><button class="btn" data-go="2">Seguir para a Encruzilhada <span class="hand">☞</span></button></div>
+  </section>
+
+  <section class="panel box" data-stop="2" aria-label="Direção">
+    <p class="eyebrow"><span class="num">II</span>Encruzilhada da Direção</p>
+    <h2>O caminho, escolhido&nbsp;junto.</h2>
+    <p class="lede">Produto, design e arquitetura decididos lado a lado, com protótipos em vez de suposições.</p>
+    <p class="gets"><b>☞</b>Você recebe as telas e um protótipo navegável.</p>
+    <div class="acts"><button class="btn" data-go="3">Seguir para a Forja <span class="hand">☞</span></button></div>
+  </section>
+
+  <section class="panel box" data-stop="3" aria-label="Execução">
+    <p class="eyebrow"><span class="num">III</span>Forja da Execução</p>
+    <h2>Web e mobile, do banco à&nbsp;interface.</h2>
+    <p class="lede">Construo de ponta a ponta, acelerado por agentes de IA, e você acompanha cada entrega.</p>
+    <p class="gets"><b>☞</b>Você recebe o produto pronto e testado.</p>
+    <div class="acts"><button class="btn" data-go="4">Seguir para o Farol <span class="hand">☞</span></button></div>
+  </section>
+
+  <section class="panel box" data-stop="4" aria-label="Lançamento">
+    <p class="eyebrow">Farol do Lançamento</p>
+    <h2>O app no ar, e o farol&nbsp;aceso.</h2>
+    <p class="lede">Publico, meço e ajusto. Depois do lançamento, o produto continua sendo cuidado.</p>
+    <p class="gets"><b>☞</b>Você recebe métricas e uma rota de evolução.</p>
+    <div class="acts"><button class="btn" data-go="6">Começar um projeto <span class="hand">☞</span></button><button class="link" data-go="5">Atravessar o Mar Lunar</button></div>
+  </section>
+
+  <section class="panel box studio" data-stop="5" aria-label="Goiaba Lunar">
+    <p class="eyebrow">&gt; do outro lado do Mar Lunar</p>
+    <h2>Goiaba Lunar, meu&nbsp;estúdio.</h2>
+    <p class="lede">Além dos projetos de clientes, crio e mantenho meus próprios produtos. Cada um mora num canto da ilha.</p>
+    <div class="cards">
+      <a class="card" data-i="0" href="https://cindra.app" target="_blank" rel="noopener"><canvas data-planet="cindra" width="72" height="72"></canvas><b>Cindra</b><span class="st" style="color:#E2DB84">■ NO AR</span><p>Agenda, tarefas, metas e finanças, cuidadas por espíritos de pixel.</p><span class="go">visitar cindra.app ↗</span></a>
+      <a class="card" data-i="1" href="#"><canvas data-planet="commissionmatch" width="72" height="72"></canvas><b>CommissionMatch</b><span class="st" style="color:var(--pink)">■ PRÉVIA</span><p>Comissões de arte por estilo e por orçamento.</p><span class="go">ver prévia ↗</span></a>
+      <a class="card" data-i="2" href="#"><canvas data-planet="mangue" width="72" height="72"></canvas><b>Mangue</b><span class="st" style="color:#CCA7F1">■ EM CRIAÇÃO</span><p>Histórias que crescem a cada escolha do leitor.</p><span class="go">acompanhar ↗</span></a>
+      <a class="card" data-i="3" href="#"><canvas data-planet="sparagmos" width="72" height="72"></canvas><b>Sparagmos</b><span class="st" style="color:#CCA7F1">■ EM CRIAÇÃO</span><p>Luta em pixel art pelos deuses do Olimpo.</p><span class="go">jogar no itch.io ↗</span></a>
+    </div>
+    <div class="acts"><button class="btn" data-go="6">Voltar ao porto e conversar <span class="hand">☞</span></button></div>
+  </section>
+
+  <section class="panel box right" data-stop="6" aria-label="Contato">
+    <p class="eyebrow">Porto das Ideias</p>
+    <h2>Tem uma ideia <em>gigante?</em></h2>
+    <p class="lede">Conte o que você quer construir. Eu leio e respondo pessoalmente.</p>
+    <form id="contact-form">
+      <label>Seu nome<input name="nome" required autocomplete="name"></label>
+      <label>Seu e-mail<input name="email" type="email" required autocomplete="email"></label>
+      <label>A ideia<textarea name="msg" rows="3" required></textarea></label>
+      <div class="acts"><button class="btn" type="submit">Zarpar mensagem <span class="hand">☞</span></button></div>
+      <p class="sent-msg" role="status">☞ Mensagem a caminho. Logo eu respondo.</p>
+    </form>
+  </section>
+</main>
+
+<nav class="itinerary band" aria-label="Itinerário">
+  <div id="route">
+    <span class="group" aria-hidden="true"><span>como trabalho</span></span>
+    <button data-go="0"><i></i><span>Início</span></button>
+    <button data-go="1"><i></i><span>Visão</span></button>
+    <button data-go="2"><i></i><span>Direção</span></button>
+    <button data-go="3"><i></i><span>Execução</span></button>
+    <button data-go="4"><i></i><span>Farol</span></button>
+    <button data-go="5"><i></i><span>Goiaba Lunar</span></button>
+    <button data-go="6"><i></i><span>Contato</span></button>
+    <span class="marker" aria-hidden="true"></span>
+  </div>
+</nav>
+<p class="hint">arraste para explorar o mapa</p>
+
+<script src="../../js/pixel-planets.js"></script>
+<script src="geo.js"></script>
+<script src="carta.js"></script>
+</body>
+</html>

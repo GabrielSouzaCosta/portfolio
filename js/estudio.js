@@ -42,14 +42,15 @@
   }, { passive: false });
 
   addEventListener('keydown', (e) => {
-    if (!holding() || e.target.closest('input, textarea')) return;
+    if (!holding() || e.target.closest('input, textarea, select')) return;
     if (e.key === 'ArrowRight') { go(state.index + 1); e.preventDefault(); }
     if (e.key === 'ArrowLeft') { go(state.index - 1); e.preventDefault(); }
   });
 
   // Touch: a sideways swipe changes slide; an up or down swipe scrolls the page as usual.
   let t0 = null;
-  sec.addEventListener('touchstart', (e) => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY }; }, { passive: true });
+  // A drag that starts on a control (the wall's budget slider) is the control's, not a slide change.
+  sec.addEventListener('touchstart', (e) => { const p = e.touches[0]; t0 = e.target.closest('input, select') ? null : { x: p.clientX, y: p.clientY }; }, { passive: true });
   sec.addEventListener('touchend', (e) => {
     if (!t0) return;
     const p = e.changedTouches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y;

@@ -18,7 +18,6 @@
     { mode: 5, x: 1360, y: 780, rx: 190, ry: 110, la: 'Civitas', pt: 'a aurora' },
   ];
   const NIGHT = new Set([1, 2, 3]); // modes that darken the page under the copy
-  const TOUR = [1, 2, 3, 5, 4, 0];
 
   const params = new URLSearchParams(location.search);
   const frozenAt = params.has('at') ? parseFloat(params.get('at')) : null;
@@ -436,7 +435,7 @@
     // js/hero-sound.js may score the change; pan follows where the front starts.
     const [sx] = toScreen(origin[0], origin[1]);
     document.dispatchEvent(new CustomEvent('hero:world', { detail: {
-      mode, from: wave.from, pan: Math.max(-1, Math.min(1, sx / innerWidth * 2 - 1)), auto: auto || !introDone,
+      mode, from: wave.from, pan: Math.max(-1, Math.min(1, sx / innerWidth * 2 - 1)), auto: !introDone,
     } }));
   }
 
@@ -450,7 +449,6 @@
   function spotAt(px, py) {
     return SPOTS.find(s => ((px - s.x) / s.rx) ** 2 + ((py - s.y) / s.ry) ** 2 < 1);
   }
-  let auto = false;
   function showTag(s, cx, cy) {
     if (!s) { tag.classList.remove('is-on'); return; }
     tag.innerHTML = `<i>${s.la}</i><span>${s.pt}</span>`;
@@ -462,34 +460,14 @@
   let img = { complete: false }, live = false;
   // Runs only while the hero chapter is on screen and the tab is visible.
   const isActive = () => document.body.dataset.section === 'inicio' && !document.hidden;
-  let raf = 0, introDone = false, touring = 0, idleTimer = 0;
-  function stopTour() { clearInterval(touring); touring = 0; clearTimeout(idleTimer); }
-  function startTourSoon() {
-    stopTour();
-    if (reduced || frozenAt !== null || !isActive()) return;
-    idleTimer = setTimeout(() => {
-      let i = 0;
-      const next = () => {
-        if (!isActive()) { stopTour(); return; }
-        const mode = TOUR[i++ % TOUR.length];
-        const s = SPOTS.find(sp => sp.mode === mode);
-        desired = mode;
-        auto = true;
-        go(mode, s ? [s.x, s.y] : [SAFE_X + 300, 560]);
-        if (s) { const [cx, cy] = toScreen(s.x, s.y); showTag(s, cx, cy); } else showTag(null);
-      };
-      next();
-      touring = setInterval(next, 4200);
-    }, 7000);
-  }
+  // No idle tour: the plate changes world only when someone rests on a creature.
+  let raf = 0, introDone = false;
   function sync() {
     if (isActive()) {
       if (!raf && live) { pace.reset(); raf = requestAnimationFrame(frame); }
-      if (introDone && !touring) startTourSoon();
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
-      stopTour();
       showTag(null);
     }
   }
@@ -498,8 +476,6 @@
 
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || !introDone || !isActive()) return;
-    auto = false;
-    startTourSoon();
     if (e.target.closest('.hero-contents')) return;   // the contents rows light their own worlds
     const r = canvas.getBoundingClientRect();
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -508,22 +484,19 @@
     const s = inside && !e.target.closest('a, button, .sidebar') ? spotAt(px, py) : null;
     hero.classList.toggle('is-pointing', !!s);
     showTag(s, e.clientX, e.clientY);
-    if (s) want(s.mode, [px, py], 90);
-    else want(0, [px, py], 380);
+    if (s) want(s.mode, [px, py], 420);
+    else want(0, [px, py], 900);
   }, { passive: true });
   // The contents page: pointing at a chapter lights its world in the plate.
   copy.querySelectorAll('.hero-contents a[data-world]').forEach(link => link.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse' || !introDone || !isActive()) return;
     const s = SPOTS.find(sp => sp.mode === +link.dataset.world);
-    auto = false;
     want(s.mode, [s.x, s.y], 60);
     const [cx, cy] = toScreen(s.x, s.y);
     showTag({ la: link.querySelector('span').textContent, pt: link.querySelector('small').textContent }, cx, cy);
   }));
   hero.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' || !introDone || e.target.closest('a, button')) return;
-    auto = false;
-    stopTour();
     const [px, py] = toPlate(e.clientX, e.clientY);
     mouse[0] = px; mouse[1] = py;
     const s = e.target === canvas ? spotAt(px, py) : null;
@@ -621,7 +594,7 @@
         // rest of that beat, and for the canvas to finish fading in.
         const hold = sketchedAt ? Math.max(FADE, 900 - (performance.now() - sketchedAt)) : 900;
         setTimeout(() => { desired = 0; go(0, [1000, 640]); }, hold);
-        setTimeout(() => { introDone = true; startTourSoon(); }, hold + 1000);
+        setTimeout(() => { introDone = true; }, hold + 1000);
       } else {
         cur = desired = 0; introDone = true;
       }

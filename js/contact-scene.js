@@ -1,12 +1,13 @@
 /* Contato — fol. iv, "Tem uma ideia gigante?"
    The portfolio's bodyguard: a cyclops drawn in sepia ink with hand-coloured washes on the
    hero's parchment. He watches the cursor (a little head) and, when it comes into reach,
-   winds up and bonks it with his olivewood club. His club arm is a real joint chain
+   winds up and bonks it with his olivewood club. Near his mouth it makes him hungry, and in his mouth it gets
+   eaten: sucked in, chomped, chewed, swallowed, and a new one pops up. His club arm is a real joint chain
    (shoulder, elbow, wrist), so the swing travels in an arc and the fist keeps its grip.
    Canvas 2D only: .contact-paper holds the page, .contact-ink (above the copy) the giant.
    Debug: ?c-at=<s> freezes time, &c-mx=&c-my= place the cursor (CSS px in the section),
    &c-strike=<s> freezes a strike that many seconds in, &c-mood=calm|cheer, &c-bumps=<n>,
-   &c-intro=<s> freezes the arrival. */
+   &c-intro=<s> freezes the arrival, &c-eat=<s> freezes a meal that many seconds in (the head flies from c-mx, c-my). */
 (() => {
   'use strict';
   const section = document.querySelector('#contato');
@@ -28,6 +29,7 @@
   const frozenAt = num('c-at');
   const frozenStrike = num('c-strike');
   const frozenIntro = num('c-intro');
+  const frozenEat = num('c-eat');
   const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   let reduced = reducedQ.matches;
@@ -425,9 +427,14 @@
   let hit = null;                                       // the last blow: where, which way, landed or not
   let bait = null;                                      // a tapped head: { x, y, until }
   let speech = null;
+  let eat = null;                                       // a meal: { at, from }, from the gape to the new head
+  let hungry = false, jawX = 0, shake = [0, 0];
   let blinkAt = time + 2;
   let gaze = [0, 0], gazeNext = 0, calmGaze = [.8, .3];
   const T_WIND = .4, T_SWING = .47, T_IMPACT = .59, T_HOLD = .97, T_END = 1.5;
+  // A meal, in seconds: the jaw drops, the head is sucked in (to .5), the jaw slams, he chews, swallows ("Glup."),
+  // licks his lips, and a new head pops up.
+  const EAT = { gape: .16, suck: .5, chew: .56, gulp: 1.74, yum: 2, back: 2.55, end: 3.1 };
   const LEAN_HIT = .06;
   const body = { ...REST, lean: 0, tilt: 0, bob: 0, armL: 0 };
   const FACES = {
@@ -439,6 +446,12 @@
     miss: { frown: -.8, lift: 6, open: 1.12, squint: 0, pupil: .6, jaw: 12, curve: -8, grit: 0, smug: 0, blush: .2, happy: 0 },
     calm: { frown: -.5, lift: 3, open: .78, squint: .28, pupil: 1.08, jaw: 0, curve: 6, grit: 0, smug: 0, blush: .6, happy: 0 },
     cheer: { frown: -.8, lift: 6, open: 1, squint: 0, pupil: 1, jaw: 22, curve: 9, grit: 0, smug: 0, blush: .85, happy: 1 },
+    fome: { frown: -.5, lift: 4, open: 1.1, squint: 0, pupil: 1.22, jaw: 4, curve: 4, grit: 0, smug: 0, blush: .45, happy: 0 },
+    gape: { frown: -.6, lift: 8, open: 1.2, squint: 0, pupil: 1.25, jaw: 34, curve: -6, grit: 0, smug: 0, blush: .3, happy: 0 },
+    chomp: { frown: .3, lift: 0, open: .9, squint: .2, pupil: 1, jaw: 0, curve: 0, grit: 1, smug: 0, blush: .5, happy: 0 },
+    chew: { frown: -.4, lift: 3, open: .55, squint: .45, pupil: 1.1, jaw: 0, curve: 5, grit: 0, smug: .3, blush: .9, happy: 0 },
+    gulp: { frown: -.2, lift: 7, open: 1.22, squint: 0, pupil: .62, jaw: 0, curve: -2, grit: 0, smug: 0, blush: .7, happy: 0 },
+    yum: { frown: -.8, lift: 6, open: 1, squint: 0, pupil: 1, jaw: 0, curve: 9, grit: 0, smug: 0, blush: 1, happy: 1 },
   };
   const face = { ...FACES.idle, lookX: 0, lookY: 0, blink: 0 };
 
@@ -546,7 +559,10 @@
   }
   function head() {
     g.save();
-    g.translate(NECK[0], NECK[1]); g.rotate(body.tilt); g.translate(-NECK[0], -NECK[1]);
+    const ea = eat ? time - eat.at : 99;
+    const squash = ea >= EAT.suck ? .05 * (1 - smooth((ea - EAT.suck) / .14)) : 0;     // the chomp
+    const kick = -.07 * Math.sin(Math.PI * clamp((ea - EAT.gulp) / .26, 0, 1));      // the gulp tips his head back
+    g.translate(NECK[0], NECK[1]); g.rotate(body.tilt + kick); g.scale(1, 1 - squash); g.translate(-NECK[0], -NECK[1]);
     inked(GIANT.ears, wash(SKIN), 3);
     hatchIn(GIANT.earsHatch);
     lines(GIANT.earLines, 1.4);
@@ -625,12 +641,23 @@
   }
   function mouth() {
     const f = face, j = Math.max(0, f.jaw), c = f.curve, sm = f.smug;
+    g.save(); g.translate(jawX, 0);
     const L = [219, 223 - c * .9 + sm * 4], R = [289, 219 - c * .9 - sm * 7];
     const p = new Path2D();
     p.moveTo(L[0], L[1]);
     p.bezierCurveTo(238, 233 + f.jaw * .25 - c * .3, 266, 234 + f.jaw * .25 - c * .3 - sm * 3, R[0], R[1]);
     p.bezierCurveTo(283, 237 + j, 246, 245 + j * 1.15, L[0] + 5, L[1] + 8);
     p.closePath();
+    // Wide open, the jaw drops with its chin: a band of flesh and an ink edge under the mouth.
+    const chin = smooth((j - 8) / 12);
+    if (chin > 0) {
+      const lo = new Path2D();
+      lo.moveTo(R[0], R[1]); lo.bezierCurveTo(283, 237 + j, 246, 245 + j * 1.15, L[0] + 5, L[1] + 8);
+      g.save(); g.globalAlpha = chin; g.lineCap = 'round';
+      g.lineWidth = 16; g.strokeStyle = wash(SKIN); g.stroke(lo);
+      g.translate(0, 8); g.lineWidth = 2.8; g.strokeStyle = INK; g.stroke(lo);
+      g.restore();
+    }
     g.fillStyle = plate ? INK : '#3b1712'; g.fill(p);
     if (j > 6) {
       g.save(); g.clip(p);
@@ -638,6 +665,7 @@
       g.beginPath(); g.ellipse(254, 242 + j, 20, 10, 0, 0, TAU); g.fill();
       g.restore();
     }
+    inMouth(p);
     if (f.grit > .3) {
       // Clenched: a band of teeth along the upper lip.
       g.save(); g.clip(p);
@@ -647,10 +675,49 @@
       g.restore();
     }
     g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(p);
+    lick(L, R, f, c, j, sm);
     // The tusks ride on the jaw.
     g.save(); g.translate(0, j * .9 + sm * 1); inked(GIANT.tuskL, wash(WHITE), 1.8); g.restore();
     g.save(); g.translate(0, j * .8 - sm * 5); inked(GIANT.tuskR, wash(WHITE), 1.8); g.restore();
+    g.restore();
   }
+  // The eaten head, inside his mouth: clipped to it, and darker the deeper it goes.
+  function inMouth(p) {
+    const h = eat && eatHead(time - eat.at);
+    if (!h || !h.inside) return;
+    g.save(); g.clip(p);
+    visitor(h.x + shake[0], h.y + shake[1], h.scale, h.spin);
+    g.fillStyle = `rgba(40,14,10,${(.75 * h.depth).toFixed(3)})`; g.fill(p);
+    g.restore();
+  }
+  // He licks his lips: the tongue comes out of the middle of his mouth, its tip rides over the upper lip from left
+  // to right, and it goes back in. After a meal, and every so often while he is hungry.
+  function lick(L, R, f, c, j, sm) {
+    const q = eat ? clamp((time - eat.at - EAT.yum - .1) / .7, 0, 1) : hungry ? clamp((time % 2.2) / .75, 0, 1) : 0;
+    if (q <= 0 || q >= 1) return;
+    const out = smooth(q / .22) * (1 - smooth((q - .78) / .22));
+    const P1 = [238, 233 + f.jaw * .25 - c * .3], P2 = [266, 234 + f.jaw * .25 - c * .3 - sm * 3];
+    const lip = (t) => { const u = 1 - t; return [0, 1].map((i) => u ** 3 * L[i] + 3 * u * u * t * P1[i] + 3 * u * t * t * P2[i] + t ** 3 * R[i]); };
+    const top = lip(.5)[1], bottom = (R[1] + 3 * (237 + j) + 3 * (245 + j * 1.15) + L[1] + 8) / 8;
+    const T = lip(mix(.2, .8, smooth((q - .12) / .76))); T[1] -= 2.5;               // its tip, just over the upper lip
+    const B = [mix(254, T[0], .45), Math.min(bottom - 2, top + 5)];                  // its root, inside the mouth, following
+    const tip = [mix(B[0], T[0], out), mix(B[1], T[1], out)];
+    // Only what is above the lower lip shows: the root stays inside the mouth.
+    const above = new Path2D();
+    above.moveTo(R[0] + 40, R[1]); above.lineTo(R[0], R[1]);
+    above.bezierCurveTo(283, 237 + j, 246, 245 + j * 1.15, L[0] + 5, L[1] + 8);
+    above.lineTo(L[0] - 40, L[1] + 8); above.lineTo(L[0] - 40, 150); above.lineTo(R[0] + 40, 150); above.closePath();
+    g.save(); g.clip(above); g.lineCap = 'round';
+    const stroke = (w, color) => { g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(tip[0], tip[1]); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
+    stroke(19.6, INK);
+    stroke(17, wash('#d2685c'));
+    // The groove down its middle, and a glint near the tip.
+    g.beginPath(); g.moveTo(mix(B[0], tip[0], .25), mix(B[1], tip[1], .25)); g.lineTo(mix(B[0], tip[0], .8), mix(B[1], tip[1], .8));
+    g.lineWidth = 1.2; g.strokeStyle = 'rgba(120,32,26,.55)'; g.stroke();
+    g.beginPath(); g.ellipse(tip[0] - 2, tip[1] - 2, 2.4, 1.5, -.5, 0, TAU); g.fillStyle = 'rgba(255,236,226,.6)'; g.fill();
+    g.restore();
+  }
+
 
   // ---- drawing: the club's travel -----------------------------------------------------------
   function smear() {
@@ -690,11 +757,14 @@
 
   // ---- drawing: the visitor's head ----------------------------------------------------------
   const headR = () => Math.max(16, 25 * world.s);
-  function visitor(x, y) {
-    const k = headR() / 17, since = hit && !hit.missed ? time - hit.at : 99;
-    const worried = (strike && time - strike.start < T_IMPACT) || (!strike && dwellSince !== null);
+  function visitor(x, y, scale = 1, spin = 0, stretch = 0, dir = 0) {
+    const k = headR() / 17 * scale, since = hit && !hit.missed ? time - hit.at : 99;
+    const worried = (strike && time - strike.start < T_IMPACT) || (!strike && dwellSince !== null) || (!!eat && time - eat.at < EAT.suck);
     g.save();
     g.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * y);
+    // Stretched along its flight into his mouth, and spinning.
+    if (stretch) { g.rotate(dir); g.scale(1 + stretch, 1 - stretch * .45); g.rotate(-dir); }
+    if (spin) g.rotate(spin);
     // Squashed along the blow, then springing back.
     if (since < .7) {
       const e = since / .7;
@@ -884,7 +954,9 @@
     const q = smooth((age - T_IMPACT - .3) / (T_END - T_IMPACT - .3));
     return { lean: mix(LEAN_HIT, 0, q), tilt: mix(.08, 0, q), armL: mix(.1, 0, q) };
   }
-  function speak(text, hold = 1.2, rubric = false) { speech = { text, at: time, hold, rubric }; }
+  // His lines, also told to the page (js/som.js gives them a voice).
+  const tell = (detail) => document.dispatchEvent(new CustomEvent('ciclope', { detail }));
+  function speak(text, hold = 1.2, rubric = false) { speech = { text, at: time, hold, rubric }; tell(text); }
   function setHint(text) { if (hint.textContent !== text) hint.textContent = text; }
   const restingHint = () => (bumps >= 3 ? 'Três galos. Que tal o formulário?' : 'Cuidado. Ele leva o espaço pessoal a sério.');
   function setMood(m) {
@@ -921,6 +993,7 @@
     const hp = headPos(), R = headR();
     const landed = st.bait || !!(hp && Math.hypot(hp[0] - st.target.x, hp[1] - st.target.y) < R * 1.35);
     st.hit = landed;
+    tell(landed ? 'pof' : 'errou');
     const n = st.target.n;
     hit = { at: st.start + T_IMPACT, n, missed: !landed, seed: Math.floor(st.start * 10) % 97, spin: hash(st.start) * .6 - .3,
       x: st.target.x - n[0] * R * .55, y: st.target.y - n[1] * R * .55 };
@@ -936,6 +1009,47 @@
     lastStrike = { end: st.start + T_END, x: st.target.x, y: st.target.y, hit: landed };
   }
 
+  // The head's flight into his mouth: it lifts a little and dives to the middle of it, shrinking (drawn on top);
+  // then it is swallowed, smaller and darker, inside (drawn by inMouth).
+  function eatHead(a) {
+    const q = clamp((a - .06) / (EAT.suck - .06), 0, 1);
+    if (q >= 1) return null;
+    const IN = .65, f = Math.min(1, q / IN), k = smooth(f), mp = mouthPos(face.jaw * .55), tx = mp[0], ty = mp[1];
+    return {
+      q: f, x: mix(eat.from[0], tx, k), y: mix(eat.from[1], ty, k) - Math.sin(f * Math.PI) * 14 * world.s,
+      dir: Math.atan2(ty - eat.from[1], tx - eat.from[0]), spin: (tx < eat.from[0] ? -1 : 1) * 1.1 * k, stretch: .35 * Math.sin(f * Math.PI),
+      scale: q < IN ? mix(1, .55, k) : mix(.55, .15, (q - IN) / (1 - IN)), inside: q >= IN, depth: smooth((q - IN) / (1 - IN)),
+    };
+  }
+  function speedLines(h) {
+    const R = headR() * h.scale, c = Math.cos(h.dir), s = Math.sin(h.dir);
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.strokeStyle = INK; g.lineCap = 'round'; g.globalAlpha = .7 * Math.sin(h.q * Math.PI);
+    for (const off of [-.55, 0, .55]) {
+      const x = h.x - s * off * R - c * R * 1.2, y = h.y + c * off * R - s * R * 1.2, len = R * (1.1 - Math.abs(off) * .6) * (1 + h.q);
+      g.lineWidth = off ? 1.2 : 1.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - c * len, y - s * len); g.stroke();
+    }
+    g.restore();
+  }
+  // A new head pops up: a ring of ink dashes bursts round it.
+  function popRing(x, y, a) {
+    const R = headR();
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.strokeStyle = INK; g.lineCap = 'round'; g.lineWidth = 1.4; g.globalAlpha = 1 - a;
+    for (let i = 0; i < 7; i++) {
+      const t = i / 7 * TAU + .3, r0 = R * (1.05 + .5 * a), r1 = r0 + R * .35 * (1 - a * .5);
+      g.beginPath(); g.moveTo(x + Math.cos(t) * r0, y + Math.sin(t) * r0); g.lineTo(x + Math.cos(t) * r1, y + Math.sin(t) * r1); g.stroke();
+    }
+    g.restore();
+  }
+
+  // His mouth on screen: the head turns about the neck, the upper body leans and bobs about the waist.
+  function mouthPos(down = 0) {
+    const dx = 254 - NECK[0], dy = 232 + down - NECK[1], c = Math.cos(body.tilt), s = Math.sin(body.tilt);
+    return toScreen(...fromBody(NECK[0] + dx * c - dy * s, NECK[1] + dx * s + dy * c, body.lean, body.bob));
+  }
+
   function step(dt) {
     const k = frozenAt !== null ? 1 : 1 - Math.exp(-dt * 9);
     const kf = frozenAt !== null ? 1 : 1 - Math.exp(-dt * 14);
@@ -944,10 +1058,28 @@
     const hp = headPos();
     const R = headR() / world.s;
     const local = hp ? toLocal(hp[0], hp[1]) : null;
-    const inZone = !!(local && zone(local[0], local[1], R)) && !reduced;
+    const inZone = !eat && !!(local && zone(local[0], local[1], R)) && !reduced;
+
+    // Near his mouth he gets hungry; in it, he eats the little head. If the new one lingers there he eats that too.
+    if (eat && time - eat.at > EAT.end) eat = null;
+    const mp = mouthPos(), toMouth = hp && !bait ? Math.hypot(hp[0] - mp[0], hp[1] - mp[1]) : 1e9, bite = 40 * world.s + headR() * .4;
+    const canEat = !eat && !strike && introDone && mood === 'idle' && !reduced;
+    hungry = canEat && toMouth < bite * 2.6;
+    if (eat) {
+      const a = time - eat.at;
+      if (!eat.glup && a >= EAT.gulp) { eat.glup = true; speak('Glup.', .7); }
+      if (!eat.back && a >= EAT.back) { eat.back = true; tell('volta'); }
+    }
+    if (canEat && toMouth < bite && frozenAt === null) {
+      eat = { at: time, from: hp, glup: false, back: false };
+      dwellSince = null;
+      speak('Nham!', 1.1, true);
+      setHint('Nham. Ele estava com fome.');
+      kick();
+    }
 
     // He decides.
-    if (!strike && introDone && mood === 'idle' && !reduced && hp && !bait) {
+    if (!strike && !eat && introDone && mood === 'idle' && !reduced && hp && !bait) {
       if (inZone) {
         if (dwellSince === null) {
           dwellSince = time;
@@ -987,12 +1119,18 @@
     // His face.
     let want = 'idle';
     if (strike) { const age = time - strike.start; want = age < T_SWING ? 'windup' : age < T_IMPACT + .12 || strike.hit === null ? 'strike' : strike.hit ? 'smug' : 'miss'; }
+    else if (eat) { const a = time - eat.at; want = a < EAT.suck ? 'gape' : a < EAT.chew ? 'chomp' : a < EAT.gulp ? 'chew' : a < EAT.yum ? 'gulp' : 'yum'; }
     else if (time - lastStrike.end < 1.3) want = lastStrike.hit ? 'smug' : 'miss';
     else if (mood === 'cheer') want = 'cheer';
     else if (mood === 'calm') want = 'calm';
     else if (inZone) want = 'watch';
+    else if (hungry) want = 'fome';
     const F = FACES[want];
     for (const key in F) face[key] = key === 'happy' || key === 'grit' ? F[key] : mix(face[key], F[key], kf);
+    jawX = 0;
+    if (want === 'gape') face.jaw = 34 * easeOut((time - eat.at) / EAT.gape);                 // the jaw drops at once
+    if (want === 'chomp') face.jaw = 34 * (1 - easeOut((time - eat.at - EAT.suck) / .05));   // and slams shut
+    if (want === 'chew') { const w = Math.sin((time - eat.at - EAT.chew) * 8); face.jaw = 9 * Math.abs(w); jawX = 3 * w; }   // side to side
     // Blinks.
     if (time > blinkAt) blinkAt = time + 2.4 + hash(time) * 3.6;
     const bp = 1 - (blinkAt - time) / .16;
@@ -1022,6 +1160,11 @@
       const a = time - hit.at;
       if (a > 0 && a < .26) { const s = (1 - a / .26) * 5 * world.s; ox = (hash(a * 97) - .5) * 2 * s; oy = (hash(a * 61 + 3) - .5) * 2 * s; }
     }
+    if (eat) {
+      const a = time - eat.at - EAT.suck;                                    // the chomp shakes him a little
+      if (a > 0 && a < .16) { const s = (1 - a / .16) * 3 * world.s; ox = (hash(a * 89) - .5) * 2 * s; oy = (hash(a * 53 + 7) - .5) * 2 * s; }
+    }
+    shake = [ox, oy];
     const ip = introStart === null ? 0 : clamp((time - introStart) / 1.5, 0, 1);
     if (ip <= 0) return;
     toGiant(g, ox, oy);
@@ -1040,8 +1183,17 @@
     toGiant(g, ox, oy);
     smear();
     burst();
-    const hp = headPos();
-    if (hp && !reduced) visitor(hp[0] + ox, hp[1] + oy);
+    const hp = headPos(), ea = eat ? time - eat.at : 99, h = eat && eatHead(ea);
+    if (hp && !reduced) {
+      // In flight to his mouth (inside it, mouth() draws it); gone while he chews; then a new one pops up.
+      if (h) { if (!h.inside) { speedLines(h); visitor(h.x + ox, h.y + oy, h.scale, h.spin, h.stretch, h.dir); } }
+      else if (!eat) visitor(hp[0] + ox, hp[1] + oy);
+      else if (ea >= EAT.back) {
+        const a = (ea - EAT.back) / .3;
+        visitor(hp[0] + ox, hp[1] + oy, a < 1 ? Math.max(.01, backOut(a)) : 1);
+        if (a < 1) popRing(hp[0], hp[1], a);
+      }
+    }
     burstWord();
     banderole();
     window.__contactFrame = (window.__contactFrame || 0) + 1;
@@ -1068,7 +1220,7 @@
     if (!reduced) setTimeout(() => { if (isActive() && !strike && !speech) { speak('Hm?', 1); lastHm = time; } }, 2100);
   }
   function resetPlay() {
-    strike = null; dwellSince = null; bait = null;
+    strike = null; dwellSince = null; bait = null; eat = null;
     pointer.inside = false;
     document.body.classList.remove('giant-head');
     if (mood !== 'calm') setHint(restingHint());
@@ -1091,7 +1243,7 @@
   }, { passive: true });
   section.addEventListener('pointerleave', () => { pointer.inside = false; document.body.classList.remove('giant-head'); });
   section.addEventListener('pointerdown', (event) => {
-    if (event.target.closest(SAFE) || reduced || strike || introStart === null) return;
+    if (event.target.closest(SAFE) || reduced || strike || eat || introStart === null) return;
     box = inner.getBoundingClientRect();
     const x = event.clientX - box.left, y = event.clientY - box.top;
     if (event.pointerType === 'mouse' && fine.matches) {
@@ -1142,6 +1294,7 @@
     document.fonts?.load('italic 30px "Instrument Serif"').then(() => invalidate());
     if (frozenAt !== null) {
       introStart = frozenIntro !== null ? time - frozenIntro : time - 9;
+      if (frozenEat !== null) eat = { at: time - frozenEat, from: [pointer.x, pointer.y], glup: true, back: true };
       if (frozenStrike !== null) {
         // Replay the strike's decisions up to the frozen moment.
         strike = { start: time - frozenStrike, from: { ...READY }, lean: 0, tilt: 0, armL: 0, to: READY, imp: null, target: null, hit: null, bait: false };

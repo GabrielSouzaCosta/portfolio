@@ -10,7 +10,9 @@ Construído com HTML, CSS e JavaScript, sem framework de interface. A página in
 
 - Em telas largas, as cenas ficam presas no card e a rolagem do navegador só avança a história ([`js/cenas.js`](js/cenas.js)). Cada passagem é própria: o sol do carro se acende e abre a prancha, a prancha vira como página, o sol se põe e vira a lua de goiaba em pixel art, e o olho do ciclope se abre no contato. Celulares e telas baixas rolam a página normalmente.
 - A rolagem nunca é presa: quando ela para entre duas cenas, a página desliza até a próxima na direção em que se rolava.
-- A prancha de Belerofonte se move em WebGL ([`js/detalhes.js`](js/detalhes.js)); o céu, o sol e a lua de goiaba são desenhados em pixel art num shader WebGL2 ([`js/ceu.js`](js/ceu.js)); o ciclope do contato é desenhado em canvas ([`js/contact-scene.js`](js/contact-scene.js)).
+- A prancha de Belerofonte se move em WebGL ([`js/detalhes.js`](js/detalhes.js)); o céu, o sol e a lua de goiaba são desenhados em pixel art num shader WebGL2 ([`js/ceu.js`](js/ceu.js)); o ciclope do contato é desenhado em canvas ([`js/contact-scene.js`](js/contact-scene.js)) e come a cabecinha do cursor se ela chega perto da boca.
+- No Goiaba Lunar, o cursor vira o gato Morfeu ([`js/morfeu-cursor.js`](js/morfeu-cursor.js)) e o irmão dele, Goiabinha, dorme no botão.
+- Som opcional, desligado até o visitante ligar ([`js/som.js`](js/som.js)): o fogo do sol, uma deixa para cada passagem, chiptune no Goiaba Lunar, as falas e a clava do ciclope e o ronronar do Morfeu. Quatro efeitos são gravados (`assets/audio/`); o resto é sintetizado em Web Audio.
 - Suporte à preferência de movimento reduzido (`prefers-reduced-motion`) e à navegação por teclado.
 - Fontes hospedadas localmente e imagens otimizadas em WebP.
 - Build de produção com esbuild e publicação na Vercel.

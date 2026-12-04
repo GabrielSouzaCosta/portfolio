@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriel Souza Costa · Desenvolvedor de software</title>
+<meta name="description" content="Gabriel Souza Costa, desenvolvedor de software. Sites e apps para web e celular, e o Goiaba Lunar, seu estúdio.">
+<link rel="icon" href="../../assets/favicon.svg?v=ink-2" type="image/svg+xml">
+<!-- Prototype v5 (Brilliant: Redesign3/Persona, A8). White plate, blue ink, red accents, gold only on the sun.
+     The studio (guava moon, Juquinha, the worlds) comes from prototypes/ponte, now sideways. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/fonts.css">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --ink: #141110; --grey: #5A5450; --line: #E4E1DE; --blue: #1B2FA6; --red: #B10D22; --red-hi: #D41F33;
+    --night: #0B0920; --cream: #FFF4DC; --body-n: #EEE6F6; --pink: #EFABC3; --pink-d: #8A2F6B; --lav: #CCA7F1; --gold: #E2DB84;
+    --tight: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --sans: "Manrope", system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif; --pixel: "VT323", ui-monospace, monospace;
+    --gap: clamp(8px, 1.1vw, 16px); --raio: clamp(18px, 2vw, 30px);
+    --m: calc(var(--gap) + clamp(16px, 3.2vw, 46px)); --borda: calc(var(--gap) + clamp(16px, 2.2vw, 32px));
+  }
+  /* The backdrop takes the colour of the scene in the card (cenas.js sets --amb). */
+  @property --amb { syntax: '<color>'; inherits: true; initial-value: #B10D22; }
+  html { --amb: #B10D22; transition: --amb 1.4s ease; }
+  * { box-sizing: border-box; }
+  /* The browser's own scroll, never held: when it stops between two scenes, cenas.js glides on to the next one in
+     the direction you were going. On phones a gentle CSS snap does the same. */
+  html { overflow-x: clip; scroll-behavior: smooth; }
+  @media (max-width: 1099px) { html { scroll-snap-type: y proximity; } [data-cena] { scroll-snap-align: start; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  /* Paper: a fine grain over the whole page, so the white is a sheet and the night has tooth. */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: .14; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .07 0 0 0 0 .07 0 0 0 2.4 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { display: block; }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  #goiaba-lunar :focus-visible { outline-color: var(--pink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 12px; z-index: 50; background: #fff; padding: 8px 12px; }
+  #sky { position: fixed; left: 0; top: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
+  main { position: relative; z-index: 1; }
+  /* The persona's sun: one engraved gold sun that travels the whole day (ceu.js). */
+  .sol-disco { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; visibility: hidden; will-change: transform; }
+
+  /* ---- The card: the whole landing sits in one rounded card. The frame is drawn over the page, so every scene
+     (and the fixed sky and sun) is cut by the same rounded edge; the backdrop shows only in the thin margin. ---- */
+  .moldura { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .moldura::before { content: ""; position: absolute; inset: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .9 0 0 0 1.6 -.82'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(-45deg, rgba(255, 240, 236, .04) 0 1px, transparent 1px 4px),
+      radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, var(--amb) 30%, #0C0809), #0C0809 70%);
+    mask:
+      linear-gradient(#000 0 0) top / 100% var(--gap) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--gap) no-repeat,
+      linear-gradient(#000 0 0) left / var(--gap) 100% no-repeat, linear-gradient(#000 0 0) right / var(--gap) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent calc(var(--raio) - .6px), #000 var(--raio)) left var(--gap) top var(--gap) / var(--raio) var(--raio) no-repeat,
+      radial-gradient(circle at 0 100%, transparent calc(var(--raio) - .6px), #000 var(--raio)) right var(--gap) top var(--gap) / var(--raio) var(--raio) no-repeat,
+      radial-gradient(circle at 100% 0, transparent calc(var(--raio) - .6px), #000 var(--raio)) left var(--gap) bottom var(--gap) / var(--raio) var(--raio) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--raio) - .6px), #000 var(--raio)) right var(--gap) bottom var(--gap) / var(--raio) var(--raio) no-repeat; }
+  /* The card's edge: a hairline, its shadow on the backdrop and the scene's colour spilling round it. */
+  .moldura i { position: absolute; inset: var(--gap); border-radius: var(--raio);
+    box-shadow: 0 0 0 1px rgba(255, 240, 236, .1), 0 18px 46px -8px rgba(0, 0, 0, .85), 0 0 calc(var(--gap) * 2.4) color-mix(in srgb, var(--amb) 55%, transparent); }
+
+  h1, h2, h3, p { margin: 0; }
+  .marca { display: grid; gap: 13px; font: 700 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; }
+  .marca::before { content: ""; width: 40px; height: 3px; background: var(--red); }
+  .titulo { font: 600 clamp(42px, 4.2vw, 60px)/.98 var(--tight); letter-spacing: -.04em; }
+  .titulo em { font-style: normal; color: var(--blue); }
+
+  /* The red flame button: sharp, small, engraved flames that move under the cursor. */
+  .fogo { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 34px; min-width: 240px; padding: 17px 22px 17px 22px; border: 0; cursor: pointer;
+    background: var(--red) url(img/chamas.webp) 0 50% / 300px auto; color: #fff; text-decoration: none; font: 800 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase;
+    transition: background-position 1.6s cubic-bezier(.2, .7, .2, 1), filter .3s; }
+  .fogo::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(246, 213, 217, .7); pointer-events: none; }
+  .fogo svg { width: 26px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .3s; }
+  .fogo:hover { background-position: -180px 50%; filter: brightness(1.12) saturate(1.1); }
+  .fogo:hover svg { transform: translateX(4px); }
+
+  /* I · Persona: the engraved plate in blood red. */
+  .heroi-card { position: relative; height: max(620px, 100svh); overflow: hidden; background: #0A0304; color: #fff; }
+  .h-arte { position: absolute; inset: 0; }
+  .h-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 22% 50%; } /* keeps the sun in frame on narrow screens */
+  .heroi-card::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(10, 3, 4, .2), rgba(10, 3, 4, 0) 40%, rgba(10, 3, 4, .55)); }
+  /* --t1: the forge passage (cenas.js) fades the copy while the sun flares. */
+  .heroi-card > :not(.h-arte) { position: absolute; z-index: 2; filter: opacity(calc(1 - var(--t1, 0))); }
+  .h-top { inset: var(--borda) var(--borda) auto; display: flex; align-items: center; gap: 40px; }
+  .h-mark { font: 30px/1 var(--serif); text-decoration: none; margin-right: auto; }
+  .h-top nav { display: flex; gap: 30px; font: 600 11px/1 var(--sans); letter-spacing: .15em; }
+  .h-top nav a { text-decoration: none; opacity: .9; } .h-top nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .pill { background: #fff; color: #0A0304; text-decoration: none; font: 700 11px/1 var(--sans); letter-spacing: .13em; padding: 14px 30px; border-radius: 999px; }
+  .h-nome { right: var(--borda); top: 18%; }
+  .h-nome h1 { font: 600 clamp(64px, 7.5vw, 108px)/.9 var(--tight); letter-spacing: -.045em; text-transform: uppercase; }
+  .h-nome p { margin: 28px 0 0; width: 390px; max-width: 100%; font-size: 13px; line-height: 1.5; color: #EAD9DB; }
+  .h-nome p b { color: #fff; }
+  .h-cards { left: var(--borda); bottom: var(--borda); display: flex; gap: 14px; }
+  .h-cards a { width: 200px; height: 150px; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
+  .h-cards .c1 { background: #fff; color: #0A0304; font: 700 10px/1.3 var(--sans); letter-spacing: .06em; }
+  .h-cards .c1 b { font: 600 44px/1 var(--tight); letter-spacing: -.045em; }
+  .h-cards .c2 { width: 170px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .3); font: 600 15px/1.2 var(--sans); transition: background-color .3s; }
+  .h-cards .c2:hover { background: rgba(255, 255, 255, .2); }
+  .h-cards .c2 span { font-size: 11px; font-weight: 400; line-height: 1.4; color: #E6D3D5; }
+  .h-tags { right: var(--borda); bottom: var(--borda); display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; font: 700 9px/1 var(--sans); letter-spacing: .13em; }
+  .h-tags li { border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 7px 12px; }
+  .h-tags li:last-child { background: var(--red); border-color: var(--red); }
+
+  /* II · O que eu faço: the white plate, Bellerophon in blue ink. */
+  .servicos { position: relative; background: #fff; min-height: 100svh; align-content: center; padding: clamp(40px, 6svh, 90px) var(--m); display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 50px); }
+  .s-col .titulo { margin-top: 26px; }
+  .s-intro { margin-top: 26px; max-width: 500px; color: var(--grey); }
+  .servico { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 18px; padding: 22px 0 26px; }
+  .servico::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); transform-origin: left; }
+  .servicos ul { list-style: none; padding: 0; margin: 40px 0 0; }
+  .servico img { width: 76px; height: 76px; object-fit: contain; }
+  .servico h3 { font: 600 26px/1.1 var(--tight); letter-spacing: -.03em; }
+  .servico p { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--grey); }
+  .servico small { display: block; margin-top: 10px; font: 700 9px/1.4 var(--sans); letter-spacing: .16em; color: var(--blue); }
+  .s-fig { position: relative; margin: 0; align-self: start; }
+  .s-fig img { width: 100%; height: auto; }
+  .tinta { position: relative; }
+  .tinta canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .s-fig.viva .tinta img { visibility: hidden; }
+  .legenda { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin: 6px 4% 0 10%; padding-top: 8px; border-top: 1px solid var(--line); font: 9px/1 var(--sans); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); }
+  .legenda i { font: italic 15px/1 var(--serif); letter-spacing: 0; text-transform: none; color: var(--blue); }
+  .sol-ancora { position: absolute; right: 1%; top: 3%; width: 44px; height: 44px; }
+  .s-pe { grid-column: 1 / -1; display: flex; align-items: center; gap: 24px 40px; flex-wrap: wrap; margin-top: 36px; font-size: 14px; color: var(--grey); }
+  .s-pe b { color: var(--ink); }
+  .s-pe .chama { margin-left: auto; display: flex; align-items: center; gap: 30px; font-size: 13px; }
+
+  /* III · The sun comes in from the right and burns the text. */
+  /* Transparent: the dusk the sky draws above the studio shows through. The text keeps a white box, so the burn
+     (mix-blend-mode: lighten) can only colour the ink. */
+  .sol { position: relative; height: 100svh; min-height: 560px; }
+  .sol-texto { position: absolute; left: var(--m); top: 50%; transform: translateY(-50%); width: min(620px, 44vw); font: 600 clamp(44px, 5.2vw, 76px)/.98 var(--tight); letter-spacing: -.045em; background: #fff; }
+  .queima { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: lighten; pointer-events: none; }
+
+  /* Goiaba Lunar: the night, one world per slide, sideways. */
+  #goiaba-lunar { position: relative; height: 100svh; min-height: 600px; color: var(--body-n); overflow-x: clip; touch-action: pan-y; }
+  .gl-trilho { display: flex; height: 100%; will-change: transform; }
+  .gl-slide { position: relative; flex: 0 0 100vw; height: 100%; padding: 0 var(--m) 90px; display: flex; align-items: center; }
+  .gl-copy { width: min(540px, 100%); }
+  .pn-kick { font: 34px/1.1 var(--pixel); color: var(--lav); margin: 0 0 14px; }
+  .pn-title { font: 400 clamp(84px, 10vw, 156px)/.82 var(--pixel); color: var(--cream); margin: 0 0 26px; }
+  .pn-title span { color: var(--pink); }
+  .pn-sub { font-size: 19px; line-height: 1.6; max-width: 470px; margin: 0 0 36px; }
+  .px-btn { display: inline-block; border: 0; cursor: pointer; text-decoration: none; font: 28px/1 var(--pixel); color: #2A1238; background: var(--pink); padding: 12px 22px 13px; box-shadow: 0 6px 0 var(--pink-d); transition: transform .12s, box-shadow .12s; }
+  .px-btn:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--pink-d); }
+  .px-link { font: 28px var(--pixel); color: var(--cream); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  .px-link:hover { color: var(--pink); }
+  .m-idx { font: 26px/1 var(--pixel); letter-spacing: 2px; color: var(--lav); margin: 0 0 6px; }
+  .m-name { font: 400 clamp(84px, 8.4vw, 124px)/.9 var(--pixel); color: var(--cream); margin: 0 0 12px; }
+  .m-st { font: 26px/1 var(--pixel); letter-spacing: 2px; margin: 0 0 22px; text-transform: uppercase; }
+  .st-live { color: var(--gold); } .st-prev { color: var(--pink); } .st-soon { color: var(--lav); }
+  .m-tag { font: 44px/1 var(--pixel); color: var(--cream); margin: 0 0 16px; }
+  .m-desc { margin: 0 0 14px; max-width: 480px; font-size: 17px; }
+  .m-feat { margin: 0 0 32px; font-size: 15px; color: #BFB3D6; }
+  .m-act { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+  .m-shots { position: absolute; right: var(--m); bottom: 120px; display: flex; align-items: flex-end; gap: 18px; }
+  .shot { margin: 0; background: #120D2E; border: 3px solid var(--lav); padding: 6px 6px 0; box-shadow: 6px 6px 0 #05040f; }
+  .shot img { width: 100%; height: auto; }
+  .shot figcaption { font: 20px/30px var(--pixel); color: #D6CCE8; padding: 0 2px; }
+  .shot.pt { width: 150px; } .shot.pt + .shot.pt { width: 130px; margin-bottom: 40px; }
+  .shot.ls { width: 340px; } .shot.ls + .shot.ls { width: 260px; margin-bottom: 46px; } .shot.ls + .shot.pt { width: 130px; margin-bottom: 36px; }
+  .gl-nav { position: absolute; left: var(--m); right: var(--m); bottom: calc(var(--gap) + 20px); display: flex; align-items: center; gap: 22px; font: 24px/1 var(--pixel); }
+  .gl-nav button { font: inherit; color: #D6CCE8; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+  .gl-nav button:hover, .gl-nav [aria-current="true"] { color: var(--cream); }
+  .gl-nav [aria-current="true"]::before { content: "▸ "; color: var(--pink); }
+  .gl-nav .seta { font-size: 30px; color: var(--pink); }
+  .gl-nav .seta:disabled { opacity: .3; cursor: default; }
+  .gl-dica { font-size: 20px; color: #8F80B0; }
+  .gl-nav ol { display: flex; gap: 18px; list-style: none; margin: 0 auto 0 0; padding: 0; }
+  .no-gl #goiaba-lunar { background: var(--night); }
+
+  /* IV · Contato: the original cyclops, on white. contact-scene.js draws him in .contact-ink. */
+  #contato { --c-paper: #FFFFFF; --c-paper-hi: #FFFFFF; position: relative; background: #fff; }
+  #contato .contact-inner { position: relative; isolation: isolate; min-height: 100svh; padding: clamp(60px, 7vw, 100px) var(--m) calc(var(--gap) + 22px); display: flex; flex-direction: column; }
+  #contato .contact-paper { display: none; }
+  #contato .contact-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  .c-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 40px clamp(30px, 6vw, 120px); flex: 1; }
+  .c-grid h2 { margin-top: 26px; }
+  .c-grid h2 em { color: var(--red); }
+  .c-intro { margin-top: 26px; max-width: 480px; color: var(--grey); }
+  .c-form { display: grid; gap: 26px; margin-top: 44px; }
+  .c-form label { display: grid; gap: 4px; font: 700 10px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+  .c-form input, .c-form textarea { font: 16px var(--sans); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 12px 0; border-radius: 0; resize: vertical; }
+  .c-form textarea { min-height: 46px; }
+  .c-form input:focus, .c-form textarea:focus { outline: none; border-bottom: 2px solid var(--red); padding-bottom: 11px; }
+  .c-form .fogo { justify-self: start; margin-top: 8px; }
+  .form-status { min-height: 22px; font-size: 14px; color: var(--grey); }
+  .giant-scene { order: -1; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+  .giant-slot { height: clamp(320px, 72svh, 700px); }
+  .giant-caption { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 14px; min-height: 28px; }
+  .giant-hint { font: italic 18px/1.3 var(--serif); color: var(--grey); }
+  .giant-provoke { font: 700 10px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--red); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+  .giant-provoke:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .giant-provoke[hidden], #contato:not(.has-giant) .giant-provoke { display: none; }
+  .c-pe { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 12px; color: var(--grey); }
+  .c-pe a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .giant-thump #contato h2 { animation: giant-thump 280ms steps(6) 1; }
+  @keyframes giant-thump { 0%, 100% { transform: none; } 20% { transform: translate(-3px, 2px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-2px, 1px); } 80% { transform: translate(1px, 0); } }
+  @media (hover: hover) and (pointer: fine) { body.giant-head #contato .contact-inner { cursor: none; } }
+
+  /* ---- Plates: each white scene is a printed plate, with a hairline frame, registration crosses and its number. ---- */
+  .placa { position: absolute; inset: calc(var(--gap) + 12px); pointer-events: none; border: 1px solid rgba(20, 17, 16, .1); z-index: 0; }
+  .placa i { position: absolute; width: 13px; height: 13px; }
+  .placa i::before, .placa i::after { content: ""; position: absolute; background: var(--red); }
+  .placa i::before { left: 6px; top: 0; width: 1px; height: 13px; } .placa i::after { left: 0; top: 6px; width: 13px; height: 1px; }
+  .placa i:nth-child(1) { left: -7px; top: -7px; } .placa i:nth-child(2) { right: -7px; top: -7px; }
+  .placa i:nth-child(3) { left: -7px; bottom: -7px; } .placa i:nth-child(4) { right: -7px; bottom: -7px; }
+  .placa b { position: absolute; right: 22px; bottom: -5px; padding: 0 8px; background: #fff; font: 700 9px/1 var(--sans); letter-spacing: .26em; color: var(--grey); }
+  .placa s { position: absolute; left: 22px; top: -5px; padding: 0 8px; background: #fff; text-decoration: none; font: italic 13px/1 var(--serif); color: var(--grey); top: -7px; }
+  .js .placa { transition: opacity 1.4s ease .2s, inset 1.4s cubic-bezier(.16, 1, .3, 1) .2s; }
+  .js [data-cena]:not(.ativa) .placa { opacity: 0; inset: calc(var(--gap) + 28px); }
+  .servicos > :not(.placa), .c-grid, .c-pe { position: relative; z-index: 1; }
+  @media (max-width: 1099px) { .placa { inset: calc(var(--gap) + 6px); } .placa s { display: none; } }
+
+  /* ---- Motion: each scene plays its entrance once, when cenas.js marks it .ativa. ---- */
+  .l { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
+  .l > span { display: block; transition: transform 1.15s cubic-bezier(.16, 1, .3, 1) calc(var(--d, .2s) + var(--i, 0) * .09s); }
+  .h-nome .l > span { transition-delay: calc(.55s + var(--i) * .1s); }
+  .rv { transition: opacity .9s ease var(--d, 0s), transform 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s); }
+  .js [data-cena]:not(.ativa) .l > span { transform: translateY(112%); }
+  .js [data-cena]:not(.ativa) .rv { opacity: 0; transform: translateY(18px); }
+  /* The hero plate opens from a smaller window while the engraving settles. */
+  .js .heroi-card { clip-path: inset(9% 7% round var(--raio)); transition: clip-path 1.6s cubic-bezier(.76, 0, .24, 1); }
+  .js .ativa .heroi-card { clip-path: inset(0 round var(--raio)); }
+  .h-arte img { scale: 1.02; transition: scale 3s cubic-bezier(.16, 1, .3, 1); }
+  .js [data-cena]:not(.ativa) .h-arte img { scale: 1.2; }
+  /* Section II: the red rule draws, the hairlines draw, the emblems turn in, Bellerophon is inked left to right. */
+  .marca::before { transform-origin: left; transition: transform .9s cubic-bezier(.16, 1, .3, 1) .1s; }
+  .js [data-cena]:not(.ativa) .marca::before { transform: scaleX(0); }
+  .servico::before { transition: transform 1.3s cubic-bezier(.16, 1, .3, 1) var(--d); }
+  .js [data-cena]:not(.ativa) .servico::before { transform: scaleX(0); }
+  .servico img { transition: rotate 1s cubic-bezier(.34, 1.56, .64, 1) var(--d), scale 1s cubic-bezier(.34, 1.56, .64, 1) var(--d), opacity .6s var(--d); }
+  .js [data-cena]:not(.ativa) .servico img { opacity: 0; scale: .4; rotate: -24deg; }
+  .servico > div { transition: opacity .8s ease calc(var(--d) + .15s), transform 1s cubic-bezier(.16, 1, .3, 1) calc(var(--d) + .15s); }
+  .js [data-cena]:not(.ativa) .servico > div { opacity: 0; transform: translateX(-14px); }
+  .s-fig { will-change: transform; }
+  .tinta { transition: clip-path 1.9s cubic-bezier(.76, 0, .24, 1) .25s, scale 2.6s cubic-bezier(.16, 1, .3, 1) .25s; animation: flutua 7s ease-in-out 2.4s infinite alternate; }
+  .js [data-cena]:not(.ativa) .tinta { clip-path: inset(0 100% 0 0); scale: 1.08; }
+  .legenda { transition: opacity 1s ease 1.6s; } .js [data-cena]:not(.ativa) .legenda { opacity: 0; }
+  @keyframes flutua { from { translate: 0 0; } to { translate: 0 -10px; } }
+  .fogo { transition: background-position 1.6s cubic-bezier(.2, .7, .2, 1), filter .3s, transform .3s; }
+  .fogo:active { transform: translateY(1px); }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-cena] .l > span, .js [data-cena] .rv, .js [data-cena] .servico > div { transform: none !important; opacity: 1 !important; transition: none; }
+    .js .heroi-card, .js [data-cena] .tinta { clip-path: none !important; animation: none; }
+    .js [data-cena] .marca::before, .js [data-cena] .servico::before { transform: none !important; }
+    .js [data-cena] .servico img { opacity: 1 !important; scale: 1 !important; rotate: 0deg !important; }
+  }
+
+  /* ---- The palco (wide screens, cenas.js): every scene is pinned in the card and the scroll only moves the story,
+     so each pair of scenes gets its own passage. The overlays below draw them. ---- */
+  .palco [data-cena], .palco #goiaba-lunar, .palco #contato { position: fixed; inset: 0; width: auto; height: auto; min-height: 0; }
+  .palco .heroi-card { height: 100%; }
+  /* On the palco the contact page must fit one screen: a tighter top and a giant sized to what is left. */
+  .palco #contato .contact-inner { min-height: var(--H, 100svh); padding-top: clamp(40px, 7svh, 84px); }
+  .palco .giant-slot { height: clamp(280px, calc(var(--H, 100svh) - 350px), 640px); }
+  .palco .c-pe { margin-top: 24px; }
+  /* II lies above III: it is the page that turns away. */
+  .palco #inicio { z-index: 1; } .palco #sol { z-index: 2; } .palco #servicos { z-index: 3; } .palco #goiaba-lunar { z-index: 4; } .palco #contato { z-index: 5; }
+  .passagem { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; visibility: hidden; }
+  .dobra { z-index: 7; filter: drop-shadow(-14px 6px 24px rgba(20, 17, 16, .3)); }
+  .dobra i { position: absolute; inset: 0; }
+  .olho { z-index: 8; }
+  .olho path { fill: none; stroke: var(--cream); stroke-linecap: round; stroke-width: 3; }
+  .olho .palpebra { stroke-width: 5; } .olho .baixa { stroke-width: 2.5; }
+
+  @media (max-width: 1099px) {
+    .h-top nav { display: none; }
+    .h-nome { left: var(--borda); right: var(--borda); top: auto; bottom: calc(var(--borda) + 150px); }
+    .h-nome p { width: auto; max-width: 420px; }
+    .h-cards { left: var(--borda); bottom: var(--borda); } .h-cards a { width: 150px; height: 130px; } .h-cards .c2 { width: 150px; }
+    .h-tags { display: none; }
+    .servicos { grid-template-columns: 1fr; }
+    .s-fig { order: -1; margin: 0 -2vw 30px; }
+    .s-pe .chama { margin-left: 0; }
+    .sol-texto { top: auto; bottom: 12svh; transform: none; width: auto; right: var(--m); }
+    .gl-slide { align-items: flex-end; padding-bottom: 110px; }
+    .gl-slide .m-shots { display: none; }
+    .gl-nav ol { display: none; }
+    .gl-nav { justify-content: space-between; }
+    .c-grid { grid-template-columns: 1fr; }
+    .giant-scene { order: 0; }
+    .giant-slot { height: clamp(260px, 44svh, 380px); }
+  }
+  @media (max-width: 560px) {
+    .h-top { inset: var(--borda) var(--borda) auto; } .pill { padding: 12px 18px; }
+    .pn-title { font-size: 66px; } .m-tag { font-size: 34px; } .m-name { font-size: 70px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas class="sol-disco" aria-hidden="true"></canvas>
+<main id="conteudo">
+  <section id="inicio" class="heroi" data-cena aria-labelledby="t-nome">
+    <div class="heroi-card">
+      <div class="h-arte"><img src="img/carro-sol.webp" alt="" width="1280" height="720" data-sol=".254 .219" fetchpriority="high"></div>
+      <div class="h-top rv" style="--d:.9s">
+        <a class="h-mark" href="#inicio" aria-label="Início">G·S·C</a>
+        <nav aria-label="Seções"><a href="#servicos">SERVIÇOS</a><a href="#goiaba-lunar">GOIABA LUNAR</a></nav>
+        <a class="pill" href="#contato">CONTATO</a>
+      </div>
+      <div class="h-nome">
+        <h1 id="t-nome"><span class="l" style="--i:0"><span>Gabriel</span></span><span class="l" style="--i:1"><span>Souza</span></span><span class="l" style="--i:2"><span>Costa</span></span></h1>
+        <p class="rv" style="--d:1.2s">Desenvolvedor de software. Desenho e programo produtos digitais inteiros, <b>para web e celular.</b></p>
+      </div>
+      <div class="h-cards rv" style="--d:1.3s">
+        <a class="c1" href="#goiaba-lunar">PRODUTOS PRÓPRIOS<br>NA GOIABA LUNAR<b>04</b></a>
+        <a class="c2" href="#contato">Conte sua ideia<span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="h-tags" aria-label="O que eu faço"><li class="rv" style="--d:1.4s">WEB</li><li class="rv" style="--d:1.47s">MOBILE</li><li class="rv" style="--d:1.54s">LANDING PAGES</li><li class="rv" style="--d:1.61s">DESIGN + CÓDIGO</li></ul>
+    </div>
+  </section>
+
+  <section id="servicos" class="servicos" data-cena aria-labelledby="t-servicos">
+    <span class="placa" aria-hidden="true"><i></i><i></i><i></i><i></i><s>fol. ii</s><b>PR. II · OFÍCIO</b></span>
+    <div class="s-col">
+      <p class="marca">II · O que eu faço</p>
+      <h2 id="t-servicos" class="titulo"><span class="l" style="--i:0"><span>Do primeiro esboço</span></span><span class="l" style="--i:1"><span><em>ao app na loja.</em></span></span></h2>
+      <p class="s-intro rv" style="--d:.45s">Desenho e programo produtos web e mobile, para quem quer tirar uma ideia do papel e para times que precisam de alguém da interface ao banco de dados.</p>
+      <ul>
+        <li class="servico" style="--d:.6s"><img src="img/emblema-sandalia.webp" alt="" width="200" height="198"><div><h3>Apps web e mobile</h3><p>Um código para iPhone, Android e web, do protótipo ao app publicado nas lojas.</p><small>REACT NATIVE · EXPO · SVELTEKIT · POSTGRESQL</small></div></li>
+        <li class="servico" style="--d:.8s"><img src="img/emblema-torre.webp" alt="" width="200" height="212"><div><h3>Sites e landing pages</h3><p>Rápidos, acessíveis e fáceis de editar, com o desenho pensado junto com o código.</p><small>DESIGN + CÓDIGO · SEO · ACESSIBILIDADE</small></div></li>
+      </ul>
+    </div>
+    <figure class="s-fig">
+      <div class="tinta"><img src="img/belerofonte.webp" alt="Gravura em tinta azul: Belerofonte, montado no Pégaso, enfrenta a Quimera." width="879" height="705"><canvas class="tinta-viva" aria-hidden="true"></canvas><canvas class="fumaca" aria-hidden="true"></canvas></div>
+      <figcaption class="legenda" aria-hidden="true"><i>Belerofonte e a Quimera</i><span>Pr. II</span></figcaption>
+      <span class="sol-ancora" aria-hidden="true"></span>
+    </figure>
+    <div class="s-pe rv" style="--d:1.1s">
+      <p>Front-end na <b>Pátio Mobile</b> desde 2022 · <b>4 produtos próprios</b> na Goiaba Lunar, logo abaixo.</p>
+      <div class="chama"><a class="fogo" href="#contato">Conte sua ideia<svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M18 1l6 5-6 5"/></svg></a></div>
+    </div>
+  </section>
+
+  <!-- The line the sun burns: Gabriel's own, from the live site's hero (index.html). Empty = the sun crosses alone. -->
+  <section id="sol" class="sol" data-cena aria-label="Transição para o Goiaba Lunar">
+    <span class="placa" aria-hidden="true"><i></i><i></i><i></i><i></i><s>fol. iii</s><b>PR. III · O SOL</b></span>
+    <p class="sol-texto">Produtos web e mobile, do primeiro rascunho ao app no ar.<canvas class="queima" aria-hidden="true"></canvas></p>
+  </section>
+
+  <section id="goiaba-lunar" data-cena aria-roledescription="carrossel" aria-labelledby="t-gl">
+    <div class="gl-trilho">
+      <div class="gl-slide" aria-roledescription="slide" aria-label="Goiaba Lunar">
+        <div class="gl-copy">
+          <h2 id="t-gl" class="pn-title">Goiaba <span>Lunar</span></h2>
+          <p class="pn-sub">Meu estúdio. Quatro mundos em órbita, que eu crio, desenho e mantenho.</p>
+          <button class="px-btn" type="button" data-ir="1">Ver os mundos ▸</button>
+        </div>
+      </div>
+      <div class="gl-slide mundo" aria-roledescription="slide" id="cindra" aria-labelledby="t-m0">
+        <div class="gl-copy m-copy">
+          <p class="m-idx">01 / 04 · em órbita</p>
+          <h3 id="t-m0" class="m-name">Cindra</h3>
+          <p class="m-st st-live">■ No ar · cindra.app</p>
+          <p class="m-tag">Um lugar para organizar a vida.</p>
+          <p class="m-desc">Agenda, tarefas, metas, finanças e compras num só lugar. Cada canto da vida tem um cuidador: Ember e oito espíritos de pixel tomam conta do Vale dos Cantinhos.</p>
+          <p class="m-feat">Agenda · Tarefas · Metas · Finanças · Compras</p>
+          <div class="m-act"><a class="px-btn" href="https://cindra.app" target="_blank" rel="noopener">Visitar cindra.app ↗</a><button class="px-link" type="button" data-ir="2">Próximo mundo ▸</button></div>
+        </div>
+        <div class="m-shots"><figure class="shot pt"><img src="../../assets/images/work/cindra-inicio.webp" alt="Tela inicial do Cindra" loading="lazy"><figcaption>início</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/cindra-agenda.webp" alt="Agenda do Cindra" loading="lazy"><figcaption>agenda</figcaption></figure></div>
+      </div>
+      <div class="gl-slide mundo" aria-roledescription="slide" id="commissionmatch" aria-labelledby="t-m1">
+        <div class="gl-copy m-copy">
+          <p class="m-idx">02 / 04 · em órbita</p>
+          <h3 id="t-m1" class="m-name">Commission<br>Match</h3>
+          <p class="m-st st-prev">■ Prévia · commissionmatch.art</p>
+          <p class="m-tag">O encontro entre ideias e artistas.</p>
+          <p class="m-desc">Um catálogo de artistas por estilo e por orçamento. Quem encomenda encontra o traço que cabe no bolso; quem desenha monta a sua banca, com serviços, preços e um link para receber pedidos.</p>
+          <p class="m-feat">Estilos · Orçamento · Banca do artista · Pedidos</p>
+          <div class="m-act"><a class="px-btn" href="https://commissionmatch.art" target="_blank" rel="noopener">Visitar commissionmatch.art ↗</a><button class="px-link" type="button" data-ir="3">Próximo mundo ▸</button></div>
+        </div>
+        <div class="m-shots"><figure class="shot pt"><img src="../../assets/images/work/cm-inicio.webp" alt="Tela inicial do CommissionMatch" loading="lazy"><figcaption>início</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/cm-artista.webp" alt="Banca de um artista no CommissionMatch" loading="lazy"><figcaption>banca</figcaption></figure></div>
+      </div>
+      <div class="gl-slide mundo" aria-roledescription="slide" id="mangue" aria-labelledby="t-m2">
+        <div class="gl-copy m-copy">
+          <p class="m-idx">03 / 04 · em órbita</p>
+          <h3 id="t-m2" class="m-name">Mangue</h3>
+          <p class="m-st st-soon">■ Em criação · mangue.cindra.app</p>
+          <p class="m-tag">Histórias que crescem a cada escolha.</p>
+          <p class="m-desc">Um editor de histórias ramificadas. Você escreve as cenas, liga as escolhas do leitor e acompanha num mapa todos os caminhos, do primeiro rascunho à história pronta para jogar.</p>
+          <p class="m-feat">Escrita · Escolhas · Mapa da história · Leitura</p>
+          <div class="m-act"><a class="px-btn" href="https://mangue.cindra.app" target="_blank" rel="noopener">Visitar mangue.cindra.app ↗</a><button class="px-link" type="button" data-ir="4">Próximo mundo ▸</button></div>
+        </div>
+        <div class="m-shots"><figure class="shot ls"><img src="../../assets/images/work/mangue-editor.webp" alt="Editor de cenas do Mangue" loading="lazy"><figcaption>editor</figcaption></figure><figure class="shot pt"><img src="../../assets/images/work/mangue-mapa.webp" alt="Mapa de caminhos do Mangue" loading="lazy"><figcaption>mapa</figcaption></figure></div>
+      </div>
+      <div class="gl-slide mundo" aria-roledescription="slide" id="sparagmos" aria-labelledby="t-m3">
+        <div class="gl-copy m-copy">
+          <p class="m-idx">04 / 04 · em órbita</p>
+          <h3 id="t-m3" class="m-name">Sparagmos</h3>
+          <p class="m-st st-soon">■ Em criação · itch.io</p>
+          <p class="m-tag">Seis campeões. Seis deuses.</p>
+          <p class="m-desc">Um jogo de luta em pixel art no Olimpo. Cada campeão luta por um deus, com golpes e estilo próprios: leia o rival, espere a brecha e suba até o topo.</p>
+          <p class="m-feat">Luta 2D · Pixel art · Seis campeões · Contra a CPU</p>
+          <div class="m-act"><a class="px-btn" href="https://gabrielszco.itch.io/sparagmos" target="_blank" rel="noopener">Jogar no itch.io ↗</a><a class="px-link" href="#contato">Voltar para o dia ▾</a></div>
+        </div>
+        <div class="m-shots"><figure class="shot ls"><img src="../../assets/images/work/sparagmos-luta.webp" alt="Luta no Sparagmos" loading="lazy"><figcaption>luta</figcaption></figure><figure class="shot ls"><img src="../../assets/images/work/sparagmos-campeoes.webp" alt="Seleção de campeões do Sparagmos" loading="lazy"><figcaption>campeões</figcaption></figure></div>
+      </div>
+    </div>
+    <nav class="gl-nav" aria-label="Mundos do Goiaba Lunar">
+      <button class="seta" type="button" data-passo="-1" aria-label="Anterior">◂</button>
+      <ol>
+        <li><button type="button" data-ir="0">Goiaba Lunar</button></li>
+        <li><button type="button" data-ir="1">Cindra</button></li>
+        <li><button type="button" data-ir="2">CommissionMatch</button></li>
+        <li><button type="button" data-ir="3">Mangue</button></li>
+        <li><button type="button" data-ir="4">Sparagmos</button></li>
+      </ol>
+      <button class="seta" type="button" data-passo="1" aria-label="Próximo">▸</button>
+      <span class="gl-dica" aria-hidden="true">deslize para o lado</span>
+    </nav>
+  </section>
+
+  <section id="contato" data-cena aria-labelledby="contact-title">
+    <div class="contato-rolo"><div class="contact-inner">
+      <span class="placa" aria-hidden="true"><i></i><i></i><i></i><i></i><s>fol. iv</s><b>PR. IV · CONTATO</b></span>
+      <canvas class="contact-paper" aria-hidden="true"></canvas>
+      <div class="c-grid">
+        <div>
+          <p class="marca">IV · Contato</p>
+          <h2 id="contact-title" class="titulo" tabindex="-1">Tem uma ideia<br><em>gigante?</em></h2>
+          <p class="c-intro">Pode contar. Eu sou mais tranquilo que o meu segurança. Vamos conversar sobre seu projeto ou oportunidade.</p>
+          <form id="contact-form" class="c-form">
+            <label>Seu nome<input name="name" autocomplete="name" required maxlength="100"></label>
+            <label>Seu e-mail<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+            <label>Sua ideia<textarea name="message" rows="2" required maxlength="5000"></textarea></label>
+            <button class="fogo" type="submit">Enviar mensagem<svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M18 1l6 5-6 5"/></svg></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <figure class="giant-scene">
+          <div class="giant-slot" aria-hidden="true"></div>
+          <figcaption class="giant-caption"><span class="giant-hint">Cuidado. Ele leva o espaço pessoal a sério.</span><button class="giant-provoke" type="button" hidden aria-describedby="giant-keyboard">Provocar o ciclope →</button></figcaption>
+          <span class="sr-only" id="giant-keyboard">Clique, toque ou pressione Enter para provocar o ciclope. A brincadeira é opcional; o formulário está sempre disponível.</span>
+          <p class="sr-only giant-status" role="status" aria-live="polite"></p>
+        </figure>
+      </div>
+      <footer class="c-pe"><span>Gabriel Souza Costa · Desenvolvedor de software</span><a href="#inicio">De volta ao início ↑</a></footer>
+      <canvas class="contact-ink" aria-hidden="true"></canvas>
+    </div></div>
+  </section>
+
+  <!-- The passages between scenes (cenas.js): the forge's hot rim, the turning page, the giant's eye. -->
+  <div class="passagem brasa" aria-hidden="true"></div>
+  <div class="passagem sombra" aria-hidden="true"></div>
+  <div class="passagem dobra" aria-hidden="true"><i></i></div>
+  <svg class="passagem olho" aria-hidden="true"><path class="palpebra"/><path class="baixa"/><path class="cilios"/></svg>
+</main>
+<div class="moldura" aria-hidden="true"><i></i></div>
+<script src="../../js/pixel-planets.js"></script>
+<script src="estudio.js"></script>
+<script src="cenas.js"></script>
+<script src="detalhes.js"></script>
+<script src="ceu.js"></script>
+<script src="../../js/contact-scene.js"></script>
+<script>
+  // Debug: ?y=<viewport heights> scrolls there on load, &slide=<n> opens a studio slide.
+  { const q = new URLSearchParams(location.search);
+    if (q.has('slide')) window.__estudio.go(+q.get('slide'));
+    if (q.has('y')) { document.documentElement.style.scrollSnapType = 'none'; addEventListener('load', () => scrollTo(0, +q.get('y') * innerHeight)); } }
+  // Prototype only: the form does not send.
+  const form = document.getElementById('contact-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.querySelector('.form-status').textContent = 'Protótipo: a mensagem não foi enviada.';
+    form.dispatchEvent(new Event('contact:sent'));
+  });
+</script>
+</body>
+</html>

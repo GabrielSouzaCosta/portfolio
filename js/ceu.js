@@ -135,6 +135,8 @@ const int Z5[5] = int[5](31, 2, 4, 8, 31);
 const float CW = ${CAT_W}., CH = ${CAT_H}.;
 float th;
 ${window.PixelPlanets ? PixelPlanets.GLSL : ''}
+// Each world slide's planet kind, from its id (pixel-planets.js KINDS).
+const int PK[4] = int[4](${[0, 1, 2, 3].map((i) => window.PixelPlanets?.KINDS[el.slides[i + 1]?.id] ?? i).join(', ')});
 
 float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float noise(vec2 p) {
@@ -212,7 +214,7 @@ void planet(int i, vec2 c, inout vec4 col) {
   if (P.w <= 0. || P.z < 1. || (P.w < 1. && th > P.w)) return;
   vec2 d = (c - P.xy) / P.z;
   if (dot(d, d) > 4.4) return;
-  vec4 pc = pixelPlanet(i, d, P.z, uTime + float(i) * 11., normalize(uPL[i]));
+  vec4 pc = pixelPlanet(PK[i], d, P.z, uTime + float(i) * 11., normalize(uPL[i]));
   if (pc.a > 0.) col = vec4(pc.rgb, 1.);
 }
 
@@ -354,7 +356,7 @@ void main() {
     const pp = PixelPlanets.palette();
     tex(1, pp.width, pp.height, pp.data);
     tex(2, CAT_W, CAT_H, catFrame(false, false));
-    const names = ['uRes', 'uTime', 'uFront', 'uFront2', 'uBand', 'uBand2', 'uMoon', 'uL', 'uCat', 'uP', 'uPF', 'uPL', 'uCopy', 'uPar', 'uPal', 'uPlanetPal', 'uCatTex'];
+    const names = ['uRes', 'uTime', 'uFront', 'uFront2', 'uBand', 'uBand2', 'uMoon', 'uL', 'uCat', 'uP', 'uPF', 'uPL', 'uCopy', 'uPar', 'uPal', 'uPlanetPal', 'uCatTex', 'uSinal'];
     U = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)]));
     gl.uniform1i(U.uPal, 0); gl.uniform1i(U.uPlanetPal, 1); gl.uniform1i(U.uCatTex, 2);
   }
@@ -448,7 +450,7 @@ void main() {
 
   const L0 = [-.62, .42, .66];
   const pL = ORB.map(() => [...L0]);
-  let mL = null, last = 0, catState = '', g = 0, s = 0, nE = 0;
+  let mL = null, last = 0, catState = '', g = 0, s = 0, nE = 0, veu = 0;
   const state = {};
   window.__ceu = state;
 
@@ -523,6 +525,8 @@ void main() {
     const morning = rC.top < .9 * H;
     const moonA = morning ? 0 : ss(.8, .95, n);
     const S = wide ? { x: .71 * W, y: rG.top + .44 * H, r: Math.min(.24 * W, .33 * H) } : { x: .5 * W, y: rG.top + .26 * H, r: .33 * W };
+    // The worlds that show their product (mundos.js) rise behind its window, top right, so both read.
+    const SD = wide ? { x: .86 * W, y: rG.top + .17 * H, r: Math.min(.2 * W, .3 * H) } : S;
     let Lt = norm([.18, .22, 1]);
     if (ptr) {
       const dx = ptr.x - M.x, dy = M.y - ptr.y, l = Math.hypot(dx, dy) || 1, k = Math.hypot(Lt[0], Lt[1]);
@@ -530,7 +534,8 @@ void main() {
     }
     mL = mL ? norm(mL.map((v, i) => mix(v, Lt[i], ease))) : Lt;
     const planets = ORB.map((o, i) => {
-      const x = S.x + (i + 1 - s) * W, y = S.y, r = S.r;
+      // A demo world's planet travels farther than its slide, so a neighbour's ring never crosses the copy.
+      const d = el.slides[i + 1]?.querySelector('.demo-k'), q = d ? SD : S, x = q.x + (i + 1 - s) * W * (d ? 1.45 : 1), y = q.y, r = q.r;
       const on = n > .9 && x + 2 * r > 0 && x - 2 * r < W && y - 2 * r < rC.top ? 1 : 0;
       const tgt = ptr ? norm([(ptr.x - x) / r, (y - ptr.y) / r, 1.3]) : L0;
       pL[i] = norm(pL[i].map((v, k) => mix(v, tgt[k], ease)));
@@ -568,6 +573,9 @@ void main() {
     gl.uniform4fv(U.uP, planets.flatMap((p) => [ax(p.x), ay(p.y), p.r / P, p.on]));
     gl.uniform4f(U.uPF, 0, 0, 0, 0);
     gl.uniform3fv(U.uPL, pL.flat());
+    // The unknown world's veil lifts with the signal (sinal.js), slowly, and stays lifted.
+    veu += ((window.__sinal?.alvo ?? 0) - veu) * (1 - Math.exp(-dt * .9));
+    gl.uniform1f(U.uSinal, veu);
     if (copy) {
       const r = copy.getBoundingClientRect();
       gl.uniform4f(U.uCopy, ax(r.left), ay(r.bottom), ax(r.right), ay(r.top));
