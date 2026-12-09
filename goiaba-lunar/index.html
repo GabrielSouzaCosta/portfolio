@@ -1,138 +1,253 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#091016">
-  <meta name="description" content="Goiaba Lunar. Um pequeno estúdio de grandes ideias. Explore Cindra, CommissionMatch e Mangue em uma viagem com Morfeu.">
-  <meta property="og:title" content="Goiaba Lunar — ideias fora de órbita">
-  <meta property="og:description" content="Três projetos, três destinos. Escolha um caminho e venha explorar com Morfeu.">
-  <meta property="og:type" content="website">
-  <title>Goiaba Lunar — ideias fora de órbita</title>
-  <link rel="icon" href="assets/brand/goiaba-lunar.webp" type="image/webp">
-  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="drawn.css">
-  <link rel="stylesheet" href="commission.css">
-  <link rel="stylesheet" href="cindra.css">
-  <link rel="stylesheet" href="mangue.css">
-  <link rel="stylesheet" href="hero.css">
-  <script defer src="js/studio.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goiaba Lunar · estúdio de apps</title>
+<meta name="description" content="Goiaba Lunar é um pequeno estúdio brasileiro de apps. Fazemos o Cindra e o Mangue. Suporte, privacidade e contato.">
+<meta name="theme-color" content="#0b0920">
+<link rel="canonical" href="https://goiabalunar.tech/">
+<link rel="alternate" hreflang="pt-BR" href="https://goiabalunar.tech/">
+<link rel="alternate" hreflang="en" href="https://goiabalunar.tech/en/">
+<meta property="og:title" content="Goiaba Lunar · estúdio de apps">
+<meta property="og:description" content="Goiaba Lunar é um pequeno estúdio brasileiro de apps. Fazemos o Cindra e o Mangue. Suporte, privacidade e contato.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://goiabalunar.tech/">
+<link rel="icon" href="/assets/brand/lua.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/morfeu.css">
+<script type="module" src="/js/site.js"></script>
+<script type="module" src="/js/lua.js"></script>
+<script defer src="/js/morfeu.js"></script>
 </head>
-<body data-world="galaxy">
-  <a class="skip-link" href="#main-content">Pular para a experiência</a>
-  <div class="space-backdrop" aria-hidden="true"></div>
-  <div class="world-color" aria-hidden="true"></div>
-  <canvas id="space-canvas" aria-hidden="true"></canvas>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Goiaba Lunar, início"><img src="/assets/brand/lua.png" width="43" height="48" alt="">Goiaba Lunar</a>
+  <nav aria-label="Principal">
+    <a class="app-link" href="/#cindra"><img src="/assets/apps/cindra-icon.webp" width="28" height="28" alt=""><span>Cindra</span></a>
+    <a class="app-link" href="/#mangue"><img src="/assets/apps/mangue-icon.webp" width="28" height="28" alt=""><span>Mangue</span></a>
+    <a href="/suporte/">Suporte</a>
+    <a class="so-largo" href="/privacidade/">Privacidade</a>
+    <a href="/en/" lang="en" hreflang="en" aria-label="English">EN</a>
+  </nav>
+</header>
+<main id="conteudo">
+<section class="hero" data-morfeu aria-labelledby="titulo">
+  <canvas class="lua" data-layout="home" aria-hidden="true"></canvas>
+  <img class="lua-fallback" src="/assets/brand/lua.png" width="85" height="96" alt="">
+  <div class="hero-copy">
+    <h1 id="titulo">Goiaba Lunar</h1>
+    <p>Um pequeno estúdio brasileiro de apps.</p>
+    <ul class="hero-apps">
+      <li><a href="#cindra"><img src="/assets/apps/cindra-icon.webp" width="192" height="192" alt=""><b>Cindra<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></b><span>Organize a vida só falando.</span></a></li>
+      <li><a href="#mangue"><img src="/assets/apps/mangue-icon.webp" width="192" height="192" alt=""><b>Mangue<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></b><span>Histórias que se ramificam, sem perder o fio.</span></a></li>
+    </ul>
+  </div>
+</section>
+<section class="app" id="cindra" aria-labelledby="cindra-h">
+    <div class="app-intro">
+      <div class="app-head" data-sobe><img src="/assets/apps/cindra-icon.webp" width="192" height="192" alt=""><h2 id="cindra-h">Cindra</h2></div>
+      <p class="lead" data-sobe style="--i:1">Organize a vida só falando.</p>
+      <p data-sobe style="--i:2">Conte qualquer coisa para a Ember, uma chaminha em pixel art, e ela põe cada coisa no lugar: agenda, tarefas, hábitos, finanças e objetivos. Cada área tem um cuidador próprio, e o seu quadro fica igual no celular e na web.</p>
+      <dl class="fatos" data-sobe style="--i:3">
+        <dt>Onde</dt><dd>Android e web. iPhone em breve.</dd>
+        <dt>Preço</dt><dd>7 dias grátis, depois R$ 14,90/mês ou R$ 119/ano.</dd>
+        <dt>Idiomas</dt><dd>Português e inglês.</dd>
+      </dl>
+      <div class="acoes" data-sobe style="--i:4"><a class="btn" href="https://play.google.com/store/apps/details?id=app.cindra">Baixar no Google Play<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://cindra.app/">cindra.app ↗</a></div>
+    </div>
+    <ol class="app-telas">
+      <li data-sobe style="--i:0"><div class="tela"><img src="/assets/apps/cindra-home.webp" width="782" height="1688" alt="Tela inicial do Cindra: a Ember dá bom dia e lista o que há para hoje." loading="lazy"></div><h3><img src="/assets/apps/cindra-ember.webp" width="96" height="96" alt="">Início</h3><p>A Ember dá bom dia e lembra o que importa hoje. O resto espera a vez.</p></li>
+      <li data-sobe style="--i:1"><div class="tela"><img src="/assets/apps/cindra-tasks.webp" width="782" height="1688" alt="Tela de tarefas e hábitos do Cindra, com o Pip." loading="lazy"></div><h3><img src="/assets/apps/cindra-pip.webp" width="96" height="96" alt="">Tarefas e hábitos</h3><p>O Pip cuida das tarefas e dos hábitos e mostra quanto falta para fechar o dia.</p></li>
+      <li data-sobe style="--i:2"><div class="tela"><img src="/assets/apps/cindra-finance.webp" width="782" height="1688" alt="Tela de finanças do Cindra, com R$ 400 disponíveis em dezembro." loading="lazy"></div><h3><img src="/assets/apps/cindra-fern.webp" width="96" height="96" alt="">Finanças</h3><p>A Fern guarda o orçamento do mês e diz quanto ainda dá para gastar.</p></li>
+    </ol>
+  </section>
+<section class="app" id="mangue" aria-labelledby="mangue-h">
+    <div class="app-intro">
+      <div class="app-head" data-sobe><img src="/assets/apps/mangue-icon.webp" width="192" height="192" alt=""><h2 id="mangue-h">Mangue</h2></div>
+      <p class="lead" data-sobe style="--i:1">Histórias que se ramificam, sem perder o fio.</p>
+      <p data-sobe style="--i:2">Um estúdio de escrita para ficção interativa, visual novels e diálogos de jogos. Você escreve numa página, como num livro, e o Mangue guarda cada caminho, escolha e consequência em ordem.</p>
+      <dl class="fatos" data-sobe style="--i:3">
+        <dt>Onde</dt><dd>Web, em mangue.ink. Android e iPhone em breve.</dd>
+        <dt>Preço</dt><dd>Grátis para a primeira história.</dd>
+        <dt>Idiomas</dt><dd>Português e inglês.</dd>
+      </dl>
+      <div class="acoes" data-sobe style="--i:4"><a class="btn" href="https://mangue.ink/">Abrir o Mangue<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://mangue.ink/">mangue.ink ↗</a></div>
+    </div>
+    <ol class="app-telas">
+      <li data-sobe style="--i:0"><div class="tela"><img src="/assets/apps/mangue-map.webp" width="782" height="1688" alt="Mapa de cenas de uma história no Mangue." loading="lazy"></div><h3>O mapa</h3><p>Cada cena vira um cartão, e cada escolha, um caminho até a próxima.</p></li>
+      <li data-sobe style="--i:1"><div class="tela"><img src="/assets/apps/mangue-play.webp" width="782" height="1688" alt="Uma cena no Mangue, com duas escolhas para quem lê." loading="lazy"></div><h3>A leitura</h3><p>Quem lê decide para onde a história vai, uma escolha por vez.</p></li>
+      <li data-sobe style="--i:2"><div class="tela"><img src="/assets/apps/mangue-library.webp" width="782" height="1688" alt="A biblioteca do Mangue, com uma leitura em andamento." loading="lazy"></div><h3>A estante</h3><p>A biblioteca lembra onde você parou em cada história.</p></li>
+    </ol>
+  </section>
+<section class="ajuda" id="ajuda" aria-labelledby="ajuda-h">
+  <div class="ajuda-intro"><h2 id="ajuda-h" data-sobe>Precisa de ajuda?</h2><p data-sobe style="--i:1">Dúvida, problema com a conta ou com um pagamento no Cindra ou no Mangue: escreva pra gente. Respondemos em português e em inglês.</p></div>
+  <a class="email" href="mailto:support@goiabalunar.tech?subject=Suporte" data-sobe style="--i:2"><svg class="button-tabby" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+              <g class="tabby-tail">
+                <path fill="#493426" d="M140 88H150V84H156V76H160V56H164V50H172V54H176V72H172V82H168V90H160V94H144Z"/>
+                <path fill="#c08848" d="M144 88H154V84H160V76H164V56H168V54H172V70H168V80H164V88H158V90H144Z"/>
+                <path fill="#55392a" d="M164 56H172V60H164ZM164 66H170V70H164ZM158 80H166V84H158Z"/>
+                <path fill="#493426" d="M164 50H172V54H164Z"/>
+                <path fill="#55392a" d="M168 54H172V56H168Z"/>
+              </g>
+              <g class="tabby-body">
+                <path fill="#493426" d="M56 50H66V46H116V50H128V54H136V60H140V70H144V96H56Z"/>
+                <path fill="#c08848" d="M60 54H68V50H116V54H126V58H132V64H136V72H140V92H60Z"/>
+                <path fill="#55392a" d="M76 50H82V62H76ZM90 50H96V64H90ZM104 50H110V62H104ZM118 54H124V64H118ZM130 64H136V72H130Z"/>
+                <path fill="#f2c47a" d="M70 54H74V58H70Z"/>
+                <path fill="#fff4dc" d="M80 84H112V88H118V92H74V88H80Z"/>
+                <path fill="#e8d5af" d="M74 90H118V92H74Z"/>
+                <path fill="#493426" d="M114 82H128V86H134V96H110V90H114Z"/>
+                <path fill="#fff4dc" d="M116 86H126V88H130V93H114V90H116Z"/>
+                <path fill="#e8d5af" d="M114 91H130V93H114Z"/>
+                <path fill="#d89487" d="M117 91H119V94H117ZM122 91H124V94H122ZM127 91H129V94H127Z"/>
+              </g>
+              <g class="tabby-paws">
+                <path fill="#493426" d="M16 80H36V84H40V96H12V84H16ZM44 80H64V84H68V96H40V84H44Z"/>
+                <path fill="#fff4dc" d="M18 84H34V88H36V93H16V88H18ZM46 84H62V88H64V93H44V88H46Z"/>
+                <path fill="#e8d5af" d="M16 91H36V93H16ZM44 91H64V93H44Z"/>
+                <path fill="#d89487" d="M19 91H21V94H19ZM25 91H27V94H25ZM31 91H33V94H31ZM47 91H49V94H47ZM53 91H55V94H53ZM59 91H61V94H59Z"/>
+              </g>
+              <g class="tabby-head">
+              <g class="tabby-ear tabby-ear-left">
+                <path fill="#493426" d="M10 52V28H14V24H18V28H22V32H26V36H30V50Z"/>
+                <path fill="#d99d52" d="M14 48V30H18V34H22V38H26V48Z"/>
+                <path fill="#eba392" d="M16 46V36H20V40H24V48Z"/>
+              </g>
+              <g class="tabby-ear tabby-ear-right">
+                <path fill="#493426" d="M54 50V36H58V32H62V28H66V24H70V28H74V52Z"/>
+                <path fill="#d99d52" d="M58 48V38H62V34H66V30H70V48Z"/>
+                <path fill="#eba392" d="M60 48V40H64V36H68V46Z"/>
+              </g>
+              <g class="tabby-face">
+                <path fill="#493426" d="M26 36H58V40H66V44H72V50H76V68H72V74H66V80H58V84H26V80H18V76H12V70H8V52H12V46H18V40H26Z"/>
+                <path fill="#d99d52" d="M28 40H56V44H64V48H68V52H72V66H68V72H62V76H56V80H28V76H20V72H16V68H12V54H16V50H20V44H28Z"/>
+                <path fill="#55392a" d="M30 40H34V48H30ZM40 40H44V50H40ZM50 40H54V48H50ZM12 54H20V58H12ZM64 52H72V56H64ZM12 62H18V64H12ZM66 60H72V62H66Z"/>
+                <path fill="#f2c47a" d="M20 46H24V50H20ZM60 48H64V52H60Z"/>
+                <path fill="#fff4dc" d="M34 66H50V70H60V72H62V76H56V80H28V76H22V72H24V70H34Z"/>
+                <path fill="#e9a091" d="M18 68H24V72H18ZM62 68H68V72H62ZM38 68H46V70H44V72H40V70H38Z"/>
+                <path fill="#694334" d="M40 72H44V74H48V72H50V76H44V74H40V76H34V72H36V74H40Z"/>
+                <path fill="#493426" d="M4 64H14V66H4ZM6 72H16V74H6ZM70 64H80V66H70ZM68 72H78V74H68Z"/>
+              </g>
+              <g class="tabby-eyes" fill="#493426"><path d="M18 58H22V62H36V58H40V62H38V66H20V62H18ZM46 58H50V62H64V58H68V62H66V66H48V62H46Z"/></g>
+              </g>
+              <g class="tabby-sleep" fill="#fff4dc"><path d="M78 36H88V38H86V40H84V42H88V44H78V42H80V40H82V38H78Z"/><path d="M88 20H100V23H97V26H94V29H100V32H88V29H91V26H94V23H88Z"/></g>
+            </svg><span>support@</span><span>goiabalunar.tech</span></a>
+  <div class="ajuda-pe"><p>Conte qual app, qual aparelho e o e-mail da sua conta.</p><nav aria-label="Mais ajuda"><a href="/suporte/">Central de suporte</a><a href="/suporte/#excluir-conta">Excluir conta</a><a href="/privacidade/">Privacidade</a></nav></div>
+</section>
+</main>
+<footer class="pe">
+  <p class="pe-nome" aria-hidden="true">Goiaba Lunar</p>
+  <div class="pe-grade">
+    <div class="pe-lugares">
+      <a href="mailto:support@goiabalunar.tech">support@goiabalunar.tech</a>
+      <a href="https://cindra.app/">cindra.app</a>
+      <a href="https://mangue.ink/">mangue.ink</a>
+    </div>
+    <nav class="pe-col" aria-labelledby="pe-estudio"><h2 id="pe-estudio">Estúdio</h2><a href="/">Início</a><a href="/suporte/">Suporte</a><a href="/suporte/#excluir-conta">Excluir conta</a><a href="/privacidade/">Privacidade</a></nav>
+    <nav class="pe-col" aria-labelledby="pe-apps"><h2 id="pe-apps">Apps</h2><a href="https://cindra.app/">Cindra</a><a href="https://mangue.ink/">Mangue</a><a href="https://commissionmatch.art/">CommissionMatch</a></nav>
+    <nav class="pe-col" aria-labelledby="pe-idioma"><h2 id="pe-idioma">Idioma</h2><a href="/" lang="pt-BR">Português</a><a href="/en/" lang="en">English</a></nav>
+  </div>
+  <div class="pe-legal">
+    <p>© 2026 Goiaba Lunar · GSC DESENVOLVIMENTO DE SOFTWARE LTDA · CNPJ 48.765.500/0001-40 · Brasil</p>
+    <a href="#conteudo">Voltar ao topo ↑</a>
+  </div>
+</footer>
+  <div class="cat-cursor" aria-hidden="true">
+    <svg class="morfeu-pointer" viewBox="0 0 12 12" width="12" height="12"><path d="M6 1 7 4 11 6 7 7 6 11 4 7 1 6 4 4Z" fill="#fff5df" stroke="#493426" stroke-width="1"/></svg>
+    <div class="morfeu-position"><div class="morfeu-lean"><div class="morfeu-bounce">
+      <svg class="morfeu-sprite" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 104" width="80" height="87" shape-rendering="crispEdges" focusable="false">
+        <g class="morfeu-facing">
+        <g class="morfeu-tail">
+          <path fill="#493426" d="M58 88H68V84H74V76H78V56H82V50H90V54H94V72H90V82H86V90H78V94H62Z"/>
+          <path fill="#ed973f" d="M62 88H72V84H78V76H82V56H86V54H90V70H86V80H82V88H76V90H62Z"/>
+          <path fill="#fff4dc" d="M82 56H86V54H90V64H82Z"/>
+          <path fill="#bd622e" d="M82 70H90V74H82ZM76 82H84V86H76Z"/>
+        </g>
+        <g class="morfeu-body morfeu-seated">
+          <path fill="#493426" d="M28 54H58V58H64V64H68V76H72V90H66V96H28V92H24V68H28Z"/>
+          <path fill="#ed973f" d="M32 58H56V62H60V66H64V80H68V88H62V92H30V88H28V70H32Z"/>
+          <path fill="#bd622e" d="M58 68H64V72H58ZM62 78H68V82H62Z"/>
+          <path fill="#fff4dc" d="M32 58H52V62H56V76H52V82H48V88H32V84H28V70H32Z"/>
+          <path fill="#e8d5af" d="M28 76H32V84H36V90H30V86H28ZM48 78H52V86H48Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-back morfeu-seated">
+          <path fill="#493426" d="M54 84H64V88H70V96H52V92H50V88H54Z"/>
+          <path fill="#fff4dc" d="M56 88H62V90H66V93H54V90H56Z"/>
+          <path fill="#d89487" d="M58 91H60V94H58ZM63 91H65V94H63Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-left morfeu-seated">
+          <path fill="#493426" d="M28 78H38V88H40V96H24V90H26V84H28Z"/>
+          <path fill="#fff4dc" d="M30 80H34V90H36V93H28V90H30Z"/>
+          <path fill="#d89487" d="M29 91H31V94H29ZM34 91H36V94H34Z"/>
+        </g>
+        <g class="morfeu-paw morfeu-paw-right morfeu-seated">
+          <path fill="#493426" d="M44 72H54V84H52V96H38V90H40V82H44Z"/>
+          <path fill="#fff4dc" d="M46 74H50V82H48V92H42V90H44V82H46Z"/>
+          <path fill="#d89487" d="M42 91H44V94H42ZM47 91H49V94H47Z"/>
+        </g>
+        <!-- Walking has its own level, four-legged silhouette; the seated portrait stays intact. -->
+        <g class="morfeu-walk">
+          <g class="morfeu-walk-leg morfeu-walk-hind-far">
+            <path fill="#493426" d="M60 73H74V82H70V90H74V96H56V90H60V84H58V78H60Z"/>
+            <path fill="#c17b3c" d="M62 76H70V82H68V91H70V93H60V90H62V82H60V78H62Z"/>
+            <path fill="#e8d5af" d="M60 89H68V91H70V93H60Z"/>
+          </g>
+          <g class="morfeu-walk-leg morfeu-walk-front-far">
+            <path fill="#493426" d="M38 72H50V88H48V92H50V96H32V92H36V84H38Z"/>
+            <path fill="#e8d5af" d="M40 75H46V87H44V93H36V91H38V84H40Z"/>
+          </g>
+          <path fill="#493426" d="M30 60H40V56H64V58H74V62H80V68H82V78H78V84H70V88H46V86H34V82H28V76H26V68H30Z"/>
+          <path fill="#ed973f" d="M32 64H42V60H64V62H72V66H76V70H78V76H74V82H68V84H46V82H36V78H32V74H30V68H32Z"/>
+          <path fill="#fff4dc" d="M32 64H42V68H46V76H52V80H64V84H46V82H36V78H32V74H30V68H32Z"/>
+          <path fill="#bd622e" d="M52 62H56V70H52ZM62 64H66V72H62ZM72 68H76V72H72Z"/>
+          <g class="morfeu-walk-leg morfeu-walk-hind-near">
+            <path fill="#493426" d="M64 72H78V80H74V84H72V90H74V96H56V92H60V86H62V80H60V76H64Z"/>
+            <path fill="#ed973f" d="M66 74H74V80H70V84H68V92H70V93H60V91H62V86H64V80H62V77H66Z"/>
+            <path fill="#fff4dc" d="M62 88H70V92H70V93H60V91H62Z"/>
+          </g>
+          <g class="morfeu-walk-leg morfeu-walk-front-near">
+            <path fill="#493426" d="M30 72H44V80H42V88H40V92H42V96H24V92H28V84H30Z"/>
+            <path fill="#fff4dc" d="M32 74H40V80H38V88H36V93H28V91H30V84H32Z"/>
+            <path fill="#d89487" d="M30 92H32V94H30ZM35 92H37V94H35Z"/>
+          </g>
+        </g>
+        <g class="morfeu-head-look"><g class="morfeu-head">
+          <g class="morfeu-ear morfeu-ear-left">
+            <path fill="#493426" d="M10 30V6H14V2H18V6H22V10H26V14H30V28Z"/>
+            <path fill="#ed973f" d="M14 26V8H18V12H22V16H26V26Z"/>
+            <path fill="#eba392" d="M16 24V14H20V18H24V26Z"/>
+          </g>
+          <g class="morfeu-ear morfeu-ear-right">
+            <path fill="#493426" d="M54 28V14H58V10H62V6H66V2H70V6H74V30Z"/>
+            <path fill="#ed973f" d="M58 26V16H62V12H66V8H70V26Z"/>
+            <path fill="#eba392" d="M60 26V18H64V14H68V24Z"/>
+          </g>
+          <path fill="#493426" d="M26 14H58V18H66V22H72V28H76V46H72V52H66V58H58V62H26V58H18V54H12V48H8V30H12V24H18V18H26Z"/>
+          <path fill="#f1a34b" d="M28 18H56V22H64V26H68V30H72V44H68V50H62V54H56V58H28V54H20V50H16V46H12V32H16V28H20V22H28Z"/>
+          <path fill="#fff4dc" d="M36 18H44V26H48V30H56V34H68V42H72V44H68V50H62V54H56V58H28V54H20V50H16V46H12V38H20V34H28V30H32V26H36Z"/>
+          <path fill="#bd622e" d="M26 20H30V28H26ZM48 20H52V28H48ZM54 22H58V28H54ZM12 32H20V36H12ZM64 30H72V34H64Z"/>
+          <path fill="#ffd185" d="M20 24H24V28H20ZM60 26H64V30H60Z"/>
+          <g class="morfeu-blink">
+            <path fill="#493426" d="M22 28H34V30H38V34H40V44H36V48H22V46H18V32H22ZM50 28H62V30H66V34H68V44H64V48H50V46H46V32H50Z"/>
+            <path fill="#d9a84e" d="M22 32H34V34H36V42H32V46H24V44H20V34H22ZM50 32H62V34H64V42H60V46H52V44H48V34H50Z"/>
+            <g class="morfeu-pupils">
+              <path fill="#241c18" d="M24 30H32V32H36V42H32V44H24V42H22V32H24ZM52 30H60V32H64V42H60V44H52V42H50V32H52Z"/>
+              <path fill="#fffaf0" d="M24 31H30V37H24ZM52 31H58V37H52ZM32 40H34V42H32ZM60 40H62V42H60Z"/>
+            </g>
+          </g>
+          <path fill="#e9a091" d="M18 46H24V50H18ZM62 46H68V50H62ZM38 46H46V48H44V50H40V48H38Z"/>
+          <path fill="#694334" d="M40 50H44V52H48V50H50V54H44V52H40V54H34V50H36V52H40Z"/>
+          <path fill="#493426" d="M4 42H14V44H4ZM6 50H16V52H6ZM70 42H80V44H70ZM68 50H78V52H68Z"/>
+        </g></g>
+        </g>
+        <g class="morfeu-love" fill="#efa8bc"><path d="M74 30V24H78V22H82V24H86V22H90V24H94V30H90V34H86V38H82V34H78V30Z"/></g>
+        <g class="morfeu-sleep" fill="#fff4dc"><path d="M73 33H83V35H81V37H79V39H83V41H73V39H75V37H77V35H73Z"/><path d="M82 13H94V16H91V19H88V22H94V25H82V22H85V19H88V16H82Z"/></g>
+      </svg>
 
-  <header class="site-header">
-    <a class="studio-brand" href="#galaxia" aria-label="Goiaba Lunar, voltar à galáxia">
-      <img class="brand-original" src="assets/brand/goiaba-lunar.webp" width="512" height="512" alt="">
-      <span class="brand-name">Goiaba<br>Lunar</span>
-    </a>
-    <a class="knight-link" href="https://gabriel.goiabalunar.tech/" target="_blank" rel="noopener noreferrer" aria-label="Gabriel Souza Costa, visitar meu portfólio (abre em outra aba)" aria-describedby="knight-help">
-      <span class="knight-model" aria-hidden="true"><img src="assets/drawn/knight-floating.webp" width="480" height="720" alt="" fetchpriority="high" draggable="false"></span>
-      <span class="knight-caption">Gabriel<span class="knight-destination">Portfólio <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></span>
-    </a>
-    <span id="knight-help" class="sr-only">Na galáxia, arraste e solte o cavaleiro para lançá-lo, ou dê um impulso com as setas quando o link estiver em foco. Escape devolve ao início. Clique ou pressione Enter para visitar o portfólio.</span>
-  </header>
-
-  <main id="main-content" tabindex="-1">
-    <section id="galaxia" class="galaxy-view" aria-labelledby="galaxy-title">
-      <div class="lunar" aria-hidden="true"><span class="lunar-sprite"></span><span class="lunar-z"><i>z</i><i>z</i><i>Z</i></span></div>
-      <div class="galaxy-intro"><h1 id="galaxy-title" tabindex="-1">Ideias fora<br><em>de <span class="orbit-o">ó<i></i></span>rbita.</em></h1><p>Um pequeno estúdio.<br>Escolha um mundo para descobrir.</p></div>
-      <div class="galaxy-map" aria-label="Escolha um projeto para explorar">
-        <svg class="orbit-lines" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M100 465C240 430 300 320 390 340S560 185 694 225 898 440 1040 400"/><path class="orbit-dashed" d="M160 405C270 175 825 80 1070 320"/></svg>
-        <a class="planet planet-cindra" href="#cindra" data-planet="cindra" aria-label="Explorar Cindra, organização da vida, disponível"><span class="planet-art model-viewport" data-model="cindra" aria-hidden="true"><img src="assets/drawn/cindra-planet.png" width="960" height="960" alt="" fetchpriority="high"><span class="world-peek peek-cindra" aria-hidden="true"><img src="assets/drawn/cindra/pip.png" width="18" height="18" alt="" style="--i:1"><img src="assets/drawn/cindra/ember.png" width="18" height="18" alt="" style="--i:0"><img src="assets/drawn/cindra/thistle.png" width="18" height="18" alt="" style="--i:2"></span></span><span class="planet-label"><span class="planet-name">Cindra<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span class="planet-description">Um lugar para organizar a vida</span><span class="planet-status"><i></i>Disponível</span></span></a>
-        <a class="planet planet-commissionmatch" href="#commissionmatch" data-planet="commissionmatch" aria-label="Explorar CommissionMatch, descoberta de artistas, em prévia"><span class="planet-art model-viewport" data-model="commissionmatch" aria-hidden="true"><img src="assets/drawn/commissionmatch-planet.png" width="960" height="960" alt="" fetchpriority="high"><span class="world-peek peek-commissionmatch" aria-hidden="true"><svg class="peek-rose" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="30" class="rose-fine"/><path class="rose-fine" d="M186.0 100.0L176.0 100.0M185.6 108.4L179.6 107.8M184.3 116.8L178.5 115.6M182.3 125.0L176.6 123.2M179.5 132.9L170.2 129.1M175.8 140.5L170.6 137.7M171.5 147.8L166.5 144.4M166.5 154.6L161.8 150.8M160.8 160.8L153.7 153.7M154.6 166.5L150.8 161.8M147.8 171.5L144.4 166.5M140.5 175.8L137.7 170.6M132.9 179.5L129.1 170.2M125.0 182.3L123.2 176.6M116.8 184.3L115.6 178.5M108.4 185.6L107.8 179.6M100.0 186.0L100.0 176.0M91.6 185.6L92.2 179.6M83.2 184.3L84.4 178.5M75.0 182.3L76.8 176.6M67.1 179.5L70.9 170.2M59.5 175.8L62.3 170.6M52.2 171.5L55.6 166.5M45.4 166.5L49.2 161.8M39.2 160.8L46.3 153.7M33.5 154.6L38.2 150.8M28.5 147.8L33.5 144.4M24.2 140.5L29.4 137.7M20.5 132.9L29.8 129.1M17.7 125.0L23.4 123.2M15.7 116.8L21.5 115.6M14.4 108.4L20.4 107.8M14.0 100.0L24.0 100.0M14.4 91.6L20.4 92.2M15.7 83.2L21.5 84.4M17.7 75.0L23.4 76.8M20.5 67.1L29.8 70.9M24.2 59.5L29.4 62.3M28.5 52.2L33.5 55.6M33.5 45.4L38.2 49.2M39.2 39.2L46.3 46.3M45.4 33.5L49.2 38.2M52.2 28.5L55.6 33.5M59.5 24.2L62.3 29.4M67.1 20.5L70.9 29.8M75.0 17.7L76.8 23.4M83.2 15.7L84.4 21.5M91.6 14.4L92.2 20.4M100.0 14.0L100.0 24.0M108.4 14.4L107.8 20.4M116.8 15.7L115.6 21.5M125.0 17.7L123.2 23.4M132.9 20.5L129.1 29.8M140.5 24.2L137.7 29.4M147.8 28.5L144.4 33.5M154.6 33.5L150.8 38.2M160.8 39.2L153.7 46.3M166.5 45.4L161.8 49.2M171.5 52.2L166.5 55.6M175.8 59.5L170.6 62.3M179.5 67.1L170.2 70.9M182.3 75.0L176.6 76.8M184.3 83.2L178.5 84.4M185.6 91.6L179.6 92.2"/><path d="M90.0 100.0L100.0 4.0L110.0 100.0"/><path class="rose-shade" d="M100 100L100.0 4.0L110.0 100.0Z"/><path d="M95.4 98.1L119.1 53.8L104.6 101.9"/><path class="rose-shade" d="M100 100L119.1 53.8L104.6 101.9Z"/><path d="M95.1 95.1L149.5 50.5L104.9 104.9"/><path class="rose-shade" d="M100 100L149.5 50.5L104.9 104.9Z"/><path d="M98.1 95.4L146.2 80.9L101.9 104.6"/><path class="rose-shade" d="M100 100L146.2 80.9L101.9 104.6Z"/><path d="M100.0 90.0L196.0 100.0L100.0 110.0"/><path class="rose-shade" d="M100 100L196.0 100.0L100.0 110.0Z"/><path d="M101.9 95.4L146.2 119.1L98.1 104.6"/><path class="rose-shade" d="M100 100L146.2 119.1L98.1 104.6Z"/><path d="M104.9 95.1L149.5 149.5L95.1 104.9"/><path class="rose-shade" d="M100 100L149.5 149.5L95.1 104.9Z"/><path d="M104.6 98.1L119.1 146.2L95.4 101.9"/><path class="rose-shade" d="M100 100L119.1 146.2L95.4 101.9Z"/><path d="M110.0 100.0L100.0 196.0L90.0 100.0"/><path class="rose-shade" d="M100 100L100.0 196.0L90.0 100.0Z"/><path d="M104.6 101.9L80.9 146.2L95.4 98.1"/><path class="rose-shade" d="M100 100L80.9 146.2L95.4 98.1Z"/><path d="M104.9 104.9L50.5 149.5L95.1 95.1"/><path class="rose-shade" d="M100 100L50.5 149.5L95.1 95.1Z"/><path d="M101.9 104.6L53.8 119.1L98.1 95.4"/><path class="rose-shade" d="M100 100L53.8 119.1L98.1 95.4Z"/><path d="M100.0 110.0L4.0 100.0L100.0 90.0"/><path class="rose-shade" d="M100 100L4.0 100.0L100.0 90.0Z"/><path d="M98.1 104.6L53.8 80.9L101.9 95.4"/><path class="rose-shade" d="M100 100L53.8 80.9L101.9 95.4Z"/><path d="M95.1 104.9L50.5 50.5L104.9 95.1"/><path class="rose-shade" d="M100 100L50.5 50.5L104.9 95.1Z"/><path d="M95.4 101.9L80.9 53.8L104.6 98.1"/><path class="rose-shade" d="M100 100L80.9 53.8L104.6 98.1Z"/><path class="rose-fleur" d="M100 0c-4 5-4 9 0 12 4-3 4-7 0-12Z"/></svg><span class="peek-rider"><img src="assets/drawn/cm-knight-piece.webp" width="458" height="687" alt=""></span></span></span><span class="planet-label"><span class="planet-name">CommissionMatch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span class="planet-description">O encontro entre ideias e artistas</span><span class="planet-status"><i></i>Em prévia</span></span></a>
-        <a class="planet planet-mangue" href="#mangue" data-planet="mangue" aria-label="Explorar Mangue, histórias com escolhas, em desenvolvimento"><span class="planet-art model-viewport" data-model="mangue" aria-hidden="true"><img src="assets/drawn/mangue-planet.png" width="960" height="960" alt="" fetchpriority="high"></span><span class="planet-label"><span class="planet-name">Mangue<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span class="planet-description">Histórias que criam caminhos</span><span class="planet-status"><i></i>Em desenvolvimento</span></span></a>
-      </div>
-      <svg class="flight-route" id="flight-route" aria-hidden="true"><defs><mask id="route-reveal" maskUnits="userSpaceOnUse"><path class="route-draw" pathLength="1"/></mask></defs><path class="route-line" mask="url(#route-reveal)"/><circle class="route-target" r="5"/></svg>
-      <div class="galaxy-note"><span>Três mundos. Uma viagem.</span><button type="button" id="replay-arrival" class="text-button">Rever a chegada<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg></button></div>
-    </section>
-
-    <section id="cindra" class="world-view valley-view" data-view="cindra" aria-labelledby="cindra-title" hidden>
-      <div class="valley-viewport" id="valley-viewport">
-        <div class="valley-stage" id="valley-stage">
-          <img class="valley-art" src="assets/art/cindra-valley.png" width="704" height="384" alt="" draggable="false">
-          <div class="valley-residents" id="valley-residents" role="group" aria-label="Moradores do vale. Escolha alguém e Morfeu vai até lá."></div>
-          <div class="valley-morfeu" id="valley-morfeu" data-facing="right" aria-hidden="true"><img class="morfeu-stand" src="assets/drawn/cindra/morfeu.png" width="23" height="24" alt="" draggable="false"><img class="morfeu-step" src="assets/drawn/cindra/morfeu-walk.png" width="23" height="24" alt="" draggable="false"></div>
-          <div class="valley-bubble" id="valley-bubble" aria-live="polite" hidden><p class="bubble-who" id="bubble-who"></p><p class="bubble-line" id="bubble-line"></p><p class="bubble-note" id="bubble-note"></p><button class="bubble-next" id="bubble-next" type="button">Próximo morador<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div>
-        </div>
-      </div>
-      <div class="valley-title">
-        <p class="valley-arrival"><img src="assets/brand/ember.png" width="48" height="48" alt="">Você pousou em Cindra</p>
-        <h2 id="cindra-title" tabindex="-1">O Vale dos Cantinhos</h2>
-        <p class="valley-line">Ember e oito cuidadores tomam conta de cada canto. Morfeu deixou a nave no prado e saiu pra passear.</p>
-        <p class="valley-hint">Clica em quem mora aqui. Tem mais gente do que parece. <span id="valley-count" role="status"></span></p>
-        <a class="valley-exit" href="https://cindra.app/" target="_blank" rel="noopener noreferrer">Conhecer o Cindra<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-      </div>
-    </section>
-
-    <section id="commissionmatch" class="world-view map-view" data-view="commissionmatch" aria-labelledby="commission-title" hidden>
-      <div class="map-viewport" id="map-viewport">
-        <div class="map-stage">
-          <img class="map-art" src="assets/art/cm-map.webp" width="1312" height="816" alt="" draggable="false">
-          <svg class="map-route" viewBox="0 0 1312 816" preserveAspectRatio="none" aria-hidden="true"><path d="M458 384Q565 405 660 470"/></svg>
-          <div class="map-ship" aria-hidden="true"><img src="assets/drawn/morfeu-ship-ink.webp" width="557" height="287" alt=""><span>Morfeu ancorou aqui</span></div>
-          <div class="map-regions" role="group" aria-label="Terras do mapa. Cada uma é um estilo de arte com preço de exemplo."><button class="region region-tag" type="button" data-region="oleo" data-stand="55.5,33" aria-pressed="false" style="--x:60%;--y:28%"><i class="region-seal" aria-hidden="true"><svg class="seal-open" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><svg class="seal-closed" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span class="region-text"><span class="region-name">Montes da Pintura a Óleo</span><span class="region-toll"></span></span></button><button class="region region-tag" type="button" data-region="personagem" data-stand="43.5,49" aria-pressed="false" style="--x:46%;--y:44%"><i class="region-seal" aria-hidden="true"><svg class="seal-open" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><svg class="seal-closed" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span class="region-text"><span class="region-name">Floresta dos Personagens</span><span class="region-toll"></span></span></button><button class="region region-tag" type="button" data-region="retrato" data-stand="48.5,62.5" aria-pressed="false" style="--x:52.5%;--y:57.5%"><i class="region-seal" aria-hidden="true"><svg class="seal-open" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><svg class="seal-closed" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span class="region-text"><span class="region-name">Burgo dos Retratos</span><span class="region-toll"></span></span></button><button class="region region-cartouche" type="button" data-region="pixel" data-stand="72.5,71" aria-pressed="false" style="--x:64.4%;--y:66.4%"><span class="region-text"><span class="region-name">Vale do Pixel</span><span class="region-toll"></span></span></button><button class="region region-cartouche" type="button" data-region="livros" data-stand="39,86" aria-pressed="false" style="--x:49.2%;--y:86.4%"><span class="region-text"><span class="region-name">Porto dos Livros Ilustrados</span><span class="region-toll"></span></span></button><button class="region region-cartouche" type="button" data-region="tatuagem" data-stand="61.5,21" aria-pressed="false" style="--x:51.7%;--y:13.6%"><span class="region-text"><span class="region-name">Ilha das Tatuagens</span><span class="region-toll"></span></span></button></div>
-          <div class="map-piece" id="map-piece" data-side="right" style="--x:40%;--y:58%"><p class="piece-speech" id="herald-line" aria-live="polite">Salve, viajante! Cada terra é um estilo de arte, com pedágio na tua moeda. Aponta uma e eu cavalgo até lá.</p><img src="assets/drawn/cm-knight-piece.webp" width="458" height="687" alt="" draggable="false"></div>
-          <p class="map-dragons" id="dragons">Aqui há dragões<small>terras acima da tua bolsa</small></p>
-          <div class="map-purse">
-            <div class="purse-head"><label for="purse-range">A Bolsa do Viajante</label><div class="purse-currency" role="group" aria-label="Moeda"><button type="button" data-currency="BRL" aria-pressed="true">BRL</button><button type="button" data-currency="USD" aria-pressed="false">USD</button><button type="button" data-currency="EUR" aria-pressed="false">EUR</button></div></div>
-            <p class="purse-amount" id="purse-amount" aria-hidden="true">R$ 250</p>
-            <input id="purse-range" type="range" min="50" max="700" step="10" value="250">
-          </div>
-        </div>
-      </div>
-      <div class="map-title">
-        <p class="map-arrival"><img src="assets/brand/commissionmatch-ink.png" width="253" height="255" alt="">Você chegou em CommissionMatch</p>
-        <h2 id="commission-title" tabindex="-1">O Mapa dos Traços</h2>
-        <p class="map-line">Cada terra, um estilo. Cada pedágio, na tua moeda.</p>
-        <p class="map-hint"><span id="purse-count" role="status">Três terras cabem na tua bolsa.</span> Escolhe uma no mapa.<br>Preços de exemplo.</p>
-        <a class="map-exit" href="https://commissionmatch.art/" target="_blank" rel="noopener noreferrer">Conhecer o CommissionMatch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-      </div>
-    </section>
-
-    <section id="mangue" class="world-view folio-view" data-view="mangue" data-mode="read" data-page="story" aria-labelledby="mangue-title" hidden>
-      <div class="folio-viewport">
-        <div class="folio-stage">
-          <img class="folio-art" src="assets/art/mangue-manuscript.webp" width="1170" height="695" alt="" draggable="false">
-          <div class="folio-page folio-left">
-            <p class="folio-arrival"><img src="assets/brand/mangue-night.png" width="156" height="36" alt="">Você pousou em Mangue</p>
-            <h2 id="mangue-title" tabindex="-1">O Manguezal das Histórias</h2>
-            <div class="folio-scene" id="mangue-scene-anchor" tabindex="-1" aria-live="polite"><div id="folio-scene"></div></div>
-            <p class="folio-foot"><a href="https://mangue.cindra.app/" target="_blank" rel="noopener noreferrer">Conhecer o Mangue<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><span>Uma história de exemplo</span></p>
-          </div>
-          <div class="folio-cat" id="folio-cat" data-pose="walk" aria-hidden="true"><img src="assets/drawn/morfeu-margin.webp" width="440" height="289" alt="" draggable="false"><p id="folio-cat-line"></p></div>
-          <div class="folio-tree" role="group" aria-label="A árvore da história. Cada raiz é um caminho que você já leu. Clique numa raiz para voltar a ela.">
-            <svg class="folio-roots" id="folio-roots" viewBox="0 0 1170 695" preserveAspectRatio="none" aria-hidden="true">
-              <defs><filter id="ink-bleed" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></defs>
-              <g class="roots-idle"><path d="M822 336C790 360 760 420 752 476"/><path d="M828 336C850 380 842 440 836 476"/><path d="M819 332C760 345 690 420 676 476"/><path d="M831 334C900 350 960 420 972 476"/><path d="M826 338C826 400 800 450 798 476"/></g>
-              <g class="roots-story"></g>
-            </svg>
-            <div class="folio-knots" id="folio-knots"></div>
-            <div class="folio-ship" aria-hidden="true"><img src="assets/drawn/morfeu-ship-ink.webp" width="557" height="287" alt=""><span>Morfeu estacionou aqui</span></div>
-            <p class="folio-count" id="folio-count" role="status"></p>
-          </div>
-          <button class="folio-turn" id="folio-turn" type="button" aria-pressed="false"><span class="folio-curl" aria-hidden="true"></span><span class="folio-turn-text"><b id="folio-turn-label">Virar a página</b><small id="folio-turn-hint">e ver como se escreve</small></span></button>
-          <div class="folio-leaf" id="folio-leaf" hidden aria-hidden="true"><i class="leaf-front"></i><i class="leaf-back"></i></div>
-        </div>
-      </div>
-      <div class="folio-tabs" role="group" aria-label="Página do livro"><button type="button" data-page="story">História</button><button type="button" data-page="tree">Árvore</button><button type="button" data-turn>Escrever</button></div>
-      <p id="folio-status" class="sr-only" role="status"></p>
-    </section>
-  </main>
-
-  <div class="morfeu-companion" id="morfeu"><button id="morfeu-button" type="button" aria-label="Fazer carinho no Morfeu"><span class="ship-model model-viewport" data-model="ship" aria-hidden="true"><img src="assets/drawn/morfeu-ship.svg" width="300" height="180" alt=""></span></button><p id="morfeu-message">Escolha um mundo.<br>Eu vou com você.</p></div>
-  <div class="arrival" id="arrival" hidden><div class="arrival-text"><div class="arrival-brand"><img src="assets/brand/goiaba-lunar.webp" width="96" height="96" alt=""><span>Goiaba Lunar</span></div><p>Tem um universo esperando por você.</p></div><button id="skip-arrival" type="button">Pular viagem<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 8 7-8 7m10-14v14"/></svg></button></div>
-  <div class="travel-wash" id="travel-wash" aria-hidden="true"></div>
-  <p class="flight-caption" id="flight-caption" aria-hidden="true" hidden></p>
-  <button class="skip-flight" id="skip-flight" type="button" hidden>Chegar ao destino<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 8 7-8 7m10-14v14"/></svg></button>
-  <div class="ink-veil" aria-hidden="true"></div><div class="ink-paper" aria-hidden="true"></div>
-  <svg class="ink-script" id="ink-script" aria-hidden="true"><defs><filter id="ink-bleed" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></defs><g class="ink-letters" filter="url(#ink-bleed)"></g><path class="ink-trail"/><g class="ink-leaves"></g><circle class="ink-nib" r="2.6"/></svg>
-  <p id="navigation-status" class="sr-only" role="status"></p>
-  <noscript><style>body{height:auto;overflow:auto}.world-view[hidden]{display:block!important}#main-content{position:relative;top:auto;bottom:auto;height:auto;margin-top:var(--head);overflow:visible}.world-view{height:auto;min-height:90vh;margin-block:3rem}.morfeu-companion,.valley-residents,.valley-morfeu,.valley-bubble,.map-purse,.map-piece,.map-regions,.folio-view,#replay-arrival{display:none!important}.planet-art{animation:none}.galaxy-view{height:80vh}</style><p class="noscript-note">As experiências usam JavaScript. Os projetos e seus destinos disponíveis continuam acessíveis.</p></noscript>
 </body>
 </html>

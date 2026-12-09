@@ -1,47 +1,25 @@
-import { cp, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises';
-import { resolve, dirname, extname, relative } from 'node:path';
+// Copies the static site into dist/ and fails if any page points at a local file that does not exist.
+import { cp, readFile, rm, stat, readdir } from 'node:fs/promises';
+import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import assert from 'node:assert/strict';
-import { bundleStudio } from './bundle.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export async function buildStudio(output = resolve(root, 'dist')) {
-  await bundleStudio();
-  const html = await readFile(resolve(root, 'index.html'), 'utf8');
-  const localRefs = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]).filter(p => !/^(?:https?:|mailto:|#)/.test(p));
-  for (const ref of localRefs) {
-    const path = resolve(root, ref.split(/[?#]/)[0]);
-    assert(path.startsWith(root), `Asset outside studio: ${ref}`);
-    await stat(path);
-  }
-  await rm(output, { recursive:true, force:true });
-  await mkdir(output, { recursive:true });
-  const historical = new Set(['assets/audio', 'js/audio.js', ...['cindra', 'commissionmatch', 'mangue', 'morfeu'].map(name => `assets/art/${name}.webp`)]);
-  for (const entry of ['index.html', 'styles.css', 'drawn.css', 'commission.css', 'cindra.css', 'mangue.css', 'hero.css', 'js', 'assets']) {
-    await cp(resolve(root, entry), resolve(output, entry), {
-      recursive:true,
-      filter: source => {
-        const path = relative(root, source);
-        return !historical.has(path) && (!path.startsWith('assets/models/') || path === 'assets/models/morfeu-scout-v07.glb');
-      }
-    });
-  }
-  for (const ref of localRefs) await stat(resolve(output, ref.split(/[?#]/)[0]));
-  const files = await readdir(output, { recursive:true });
-  let bytes = 0;
-  for (const file of files) {
-    const path=resolve(output,file); const info=await stat(path);
-    if (!info.isFile()) continue;
-    bytes += info.size;
-    if (extname(path)==='.css') {
-      const css=await readFile(path,'utf8');
-      for (const [,ref] of css.matchAll(/url\(["']?([^)'"\s]+)["']?\)/g)) {
-        if (/^(?:data:|https?:|#|%23)/.test(ref)) continue;
-        await stat(resolve(dirname(path), ref));
-      }
-    }
-  }
-  console.log(`Studio built: ${files.length} entries, ${(bytes/1024/1024).toFixed(2)} MiB. ${output}`);
-  return { output, bytes };
+const out = resolve(root, 'dist');
+const entries = ['index.html', 'suporte', 'privacidade', 'en', 'site.css', 'morfeu.css', 'js', 'assets'];
+
+const pages = [];
+for (const entry of ['index.html', 'suporte', 'privacidade', 'en']) {
+  const path = resolve(root, entry);
+  if ((await stat(path)).isFile()) pages.push(path);
+  else for (const f of await readdir(path, { recursive: true })) if (f.endsWith('.html')) pages.push(resolve(path, f));
 }
-if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) await buildStudio();
+for (const page of pages) {
+  const html = await readFile(page, 'utf8');
+  for (const [, ref] of html.matchAll(/(?:src|href)="(\/[^"#?]*)/g)) {
+    const target = resolve(root, '.' + ref, ref.endsWith('/') ? 'index.html' : '');
+    await stat(target).catch(() => { throw new Error(`${relative(root, page)} links to missing ${ref}`); });
+  }
+}
+await rm(out, { recursive: true, force: true });
+for (const entry of entries) await cp(resolve(root, entry), resolve(out, entry), { recursive: true, filter: (p) => !p.endsWith('.DS_Store') });
+console.log(`Goiaba Lunar built: ${pages.length} pages checked → ${relative(process.cwd(), out) || out}`);
