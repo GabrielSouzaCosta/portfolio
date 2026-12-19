@@ -1,0 +1,223 @@
+  /* Bricolage Grotesque (Google Fonts, OFL), latin subset, variable 500–800 with optical sizes. */
+  @font-face { font-family: 'Bricolage Grotesque'; font-weight: 500 800; src: url('../assets/fonts/bricolage-grotesque-latin.woff2') format('woff2'); font-display: swap; }
+  @property --gop { syntax: '<number>'; inherits: true; initial-value: 1; } /* lets the code icon's slash blink inside its <use> */
+
+  /* Tokens. Paper and ink from MEK.txt and Pauline Wee; guava from Goiaba Lunar.
+     One typeface, never under weight 500. The page is a stage: a fighting game's HUD on top, Juca on the ground. */
+  :root {
+    --paper: #eae5da;
+    --paper-2: #f5f1e8;
+    --ink: #1b1726;
+    --muted: #5e5866;
+    --rule: rgba(27, 23, 38, .16);
+    --guava: #fa6187;
+    --guava-d: #e0266f;
+    --guava-l: #ffb3c6;
+    --guava-ink: #2a1238;
+    --sans: 'Bricolage Grotesque', system-ui, sans-serif;
+    --m: clamp(20px, 3vw, 48px);
+    --s: 3; /* Juca's pixel scale; the ground's pixels use it too, and the script reads the same number */
+    --z: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath fill='%235e5866' d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+    --brilho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff6ec' d='M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z'/%3E%3Cpath fill='%23fa6187' d='M2 2h1v1h-1z'/%3E%3C/svg%3E");
+    --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23fa6187' d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+    --onda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23fa6187' d='M2 0h1v1h-1zM3 0h1v1h-1zM1 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM5 2h1v1h-1z'/%3E%3C/svg%3E");
+    --faisca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23e0266f' d='M3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1z'/%3E%3Cpath fill='%23ffd3e2' d='M3 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1z'/%3E%3C/svg%3E");
+    --faisca-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%231b1726' d='M3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1z'/%3E%3Cpath fill='%23d9d2c4' d='M3 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1z'/%3E%3C/svg%3E");
+    --bico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5' shape-rendering='crispEdges'%3E%3Cpath fill='%231b1726' d='M4 0h1v1h-1zM5 0h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1z'/%3E%3Cpath fill='%23f5f1e8' d='M4 1h1v1h-1zM5 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1z'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 500 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  ::selection { background: var(--guava); color: var(--guava-ink); }
+  h1, h2, p { margin: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Hand-drawn pixel icons (12x12, or 8x8), drawn at whole multiples so every pixel stays square */
+  .ic { width: 24px; height: 24px; flex: none; fill: currentColor; shape-rendering: crispEdges; }
+  .g { fill: var(--guava); fill-opacity: var(--gop); }
+
+  .tela { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; } /* the spare height goes above the ridge */
+
+  /* ---- The HUD: P1 is Gabriel, with his portrait breathing in guard and a guava life bar that the visitor can
+     knock down by hitting Juca. P2's seat is the visitor: empty until their pointer moves, then their guava fighter. */
+  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 18px var(--m) 0; }
+  .lado { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .p2 { justify-self: end; flex-direction: row-reverse; text-align: right; }
+  .ficha { display: grid; gap: 6px; min-width: 0; }
+  .ficha h1, .ficha b { font: 700 17px/1.1 var(--sans); letter-spacing: -.01em; }
+  .ficha p, .ficha .sub { font-size: 13px; line-height: 1.2; color: var(--muted); }
+
+  .retrato { position: relative; flex: none; width: 58px; height: 58px; border: 2px solid var(--ink); background: var(--paper-2); box-shadow: 3px 3px 0 var(--rule); overflow: hidden; }
+  .p1 .retrato i {
+    position: absolute; inset: 0;
+    background: url('../assets/images/juca.webp') -51px -186px / 1920px 2448px no-repeat; /* 18x18 around his head, guard row, x3 */
+    image-rendering: pixelated;
+    animation: guarda .64s steps(4) infinite;
+  }
+  @keyframes guarda { to { background-position-x: -819px; } } /* four guard frames, 64px apart at x3 */
+  .retrato.vazio { display: grid; place-items: center; border-style: dashed; background: transparent; color: var(--muted); }
+  .retrato.vazio .ic { width: 32px; height: 32px; animation: pisca-p2 1.2s steps(1) infinite; }
+  @keyframes pisca-p2 { 50% { opacity: .25; } }
+
+  .barra { position: relative; display: block; width: clamp(110px, 24vw, 340px); height: 16px; border: 2px solid var(--ink); background: #d9d2c4; }
+  .barra i {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 16px, rgba(42, 18, 56, .28) 16px 18px),
+      linear-gradient(var(--guava-l) 0 3px, var(--guava) 3px 9px, var(--guava-d) 9px);
+    transform-origin: left; transform: scaleX(var(--vida, 1)); transition: transform .3s steps(4);
+    animation: enche .9s steps(12) .25s backwards; /* no forwards fill, so the hits' transitions take over after */
+  }
+  .barra.baixa i { animation: pisca-p2 .4s steps(1) infinite; }
+  @keyframes enche { from { transform: scaleX(0); } }
+  .p2 .barra { background: transparent; border-style: dashed; }
+  .p2 .barra i { transform-origin: right; transform: scaleX(0); animation: none; transition: transform .5s steps(10); }
+  .p2:hover .barra i, .p2:focus-visible .barra i { transform: scaleX(1); }
+  .p2:hover .retrato.vazio, .p2:focus-visible .retrato.vazio { color: var(--guava-d); border-color: var(--guava-d); }
+  .p2 .sub { justify-self: end; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
+  .p2:hover .sub { color: var(--guava-d); }
+
+  .rosto { display: none; position: absolute; inset: 2px 3px 4px; background: url('../assets/images/goiabinha.webp') -16px -12px / 256px 64px no-repeat; image-rendering: pixelated; }
+  .p2.entrou .retrato.vazio { border-style: solid; background: var(--paper-2); }
+  .p2.entrou .retrato.vazio .ic { display: none; }
+  .p2.entrou .rosto { display: block; }
+
+  /* ---- The fight. The visitor's pointer is a scrappy guava (its fist is the hotspot); a click on Juca lands a hit
+     (head, body or legs, by height) or meets his guard. Down to zero, K.O., and he is back up a moment later.
+     When the guava comes close, Juca squares up to it and swings back. */
+  html.com-mira, html.com-mira * { cursor: none !important; }
+  .mira { position: fixed; left: 0; top: 0; z-index: 60; width: 48px; height: 48px; margin: -3px 0 0 -3px; background: url('../assets/images/goiabinha.webp') 0 0 / 192px 48px no-repeat; image-rendering: pixelated; pointer-events: none; opacity: 0; animation: mira-respira 1s steps(1) infinite; }
+  .mira.on { opacity: 1; }
+  @keyframes mira-respira { 50% { background-position-x: -48px; } }
+  .mira.atk { animation: none; background-position-x: -96px; }
+  .mira.dor { animation: none; background-position-x: -144px; translate: 6px 6px; }
+  .faisca { position: fixed; z-index: 59; width: 28px; height: 28px; margin: -14px 0 0 -14px; background: var(--faisca) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; animation: estoura .3s steps(3) forwards; }
+  .faisca.defesa { background-image: var(--faisca-b); }
+  @keyframes estoura { from { transform: scale(.5); } 60% { opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+  .ko { position: fixed; z-index: 58; left: 50%; top: 42%; translate: -50% -50%; font: 800 clamp(72px, 12vw, 150px)/1 var(--sans); letter-spacing: -.02em; color: var(--guava); text-shadow: 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 4px 4px 0 var(--ink), -4px -4px 0 var(--ink), 4px -4px 0 var(--ink), -4px 4px 0 var(--ink), 10px 10px 0 var(--rule); opacity: 0; pointer-events: none; }
+  .ko.on { opacity: 1; animation: carimbo .32s steps(4); }
+  @keyframes carimbo { from { transform: scale(2.4); opacity: 0; } }
+  .lutador.caido { animation: pisca-p2 .18s steps(1) infinite; }
+
+  /* ---- The stage: who and how on the left; the studio's worlds on the right, just over the ridge. */
+  .grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 0 var(--m); }
+  .intro { align-self: center; padding: clamp(28px, 5vh, 56px) 0; }
+
+  /* The headline is the idea: three words, each carrying its own little animated pixel tool and a guava scribble. */
+  .intro h2 { font: 700 clamp(42px, 5.2vw, 84px)/1.06 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
+  .termo { position: relative; white-space: nowrap; }
+  /* Each tool sits in an inventory slot, so it holds its own beside letters this big. */
+  .slot { display: inline-grid; place-items: center; width: .8em; height: .8em; margin-right: .14em; vertical-align: -.07em; border: 2px solid var(--ink); background: var(--paper-2); box-shadow: 3px 3px 0 var(--rule); }
+  .slot .ic, .bandeira { width: .48em; height: .48em; width: round(nearest, .5em, 12px); height: round(nearest, .5em, 12px); }
+  .bandeira { position: relative; display: block; }
+  .bandeira .ic { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .termo::after {
+    content: ''; position: absolute; left: .94em; right: .04em; bottom: -.14em; height: 9px;
+    background: var(--onda) 0 0 / 18px 9px repeat-x; image-rendering: pixelated;
+    clip-path: inset(0 100% 0 0); animation: risca .5s steps(8) var(--d, .3s) forwards;
+  }
+  @keyframes risca { to { clip-path: inset(0); } }
+  .t-design .ic { animation: escreve 2.6s steps(1) infinite; }
+  @keyframes escreve { 64% { translate: -.06em .06em; } 72% { translate: .06em -.06em; } 80% { translate: -.06em .06em; } 88%, 100% { translate: 0 0; } }
+  .t-codigo .ic { animation: cursor 1.1s steps(1) infinite; }
+  @keyframes cursor { 50% { --gop: .12; } }
+  .bandeira .ic:first-child { animation: acena .9s steps(1) infinite; }
+  .bandeira .ic + .ic { animation: acena .9s steps(1) infinite reverse; }
+  @keyframes acena { 50% { opacity: 0; } }
+
+  .intro .apoio { max-width: 42ch; margin-top: clamp(18px, 2.6vh, 28px); font-size: 18px; color: var(--muted); text-wrap: pretty; }
+  .px-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 12px 18px 13px 14px; font: 600 16px/1 var(--sans); color: var(--guava-ink); background: var(--guava); box-shadow: 0 4px 0 var(--guava-d); transition: transform .12s steps(2), box-shadow .12s steps(2); }
+  .px-btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--guava-d); }
+  .px-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--guava-d); }
+
+  /* ---- Goiaba Lunar: the guava planet floats, its cat sleeps, its seeds glint, and the studio's worlds
+     orbit it, passing behind and in front. The orbit stops while the pointer is in, so each world can be visited;
+     the one visited is named in the dialogue box below, which types its line like an RPG. */
+  .mundos { align-self: end; display: grid; justify-items: center; padding-bottom: 8px; }
+  .sistema { position: relative; width: min(100%, 520px); aspect-ratio: 5 / 4; }
+  .orbita { position: absolute; left: 8%; top: 19%; width: 84%; height: 70%; border: 2px dashed rgba(27, 23, 38, .2); border-radius: 50%; }
+  .astro { position: absolute; z-index: 2; left: 50%; top: 54%; height: 62%; aspect-ratio: 284 / 340; translate: -50% -50%; animation: flutua 3.2s steps(3) infinite alternate; pointer-events: none; }
+  @keyframes flutua { to { transform: translateY(-6px); } }
+  .astro img { display: block; width: 100%; height: 100%; }
+  .zz { position: absolute; left: 22%; top: 2%; }
+  .zz i { position: absolute; width: 12px; height: 12px; background: var(--z) 0 0 / 100% 100%; image-rendering: pixelated; opacity: 0; animation: dorme 3.9s steps(9) infinite; }
+  .zz i:nth-child(2) { width: 16px; height: 16px; animation-delay: 1.3s; }
+  .zz i:nth-child(3) { width: 20px; height: 20px; animation-delay: 2.6s; }
+  @keyframes dorme { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-22px, -44px); } }
+  .brilho { position: absolute; left: var(--x); top: var(--y); width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--brilho) 0 0 / 100% 100%; image-rendering: pixelated; opacity: 0; animation: cintila 3s steps(1) var(--d) infinite; }
+  @keyframes cintila { 70% { opacity: 0; transform: scale(.6); } 76% { opacity: 1; transform: scale(.6); } 82% { opacity: 1; transform: scale(1); } 90% { opacity: 0; } }
+
+  .planeta { position: absolute; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .15s steps(2); }
+  .planeta canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .planeta:hover, .planeta[aria-pressed="true"] { transform: translateY(-4px); }
+  .planeta::before { content: ''; position: absolute; left: 50%; top: -18px; width: 14px; height: 8px; margin-left: -7px; background: var(--cursor) 0 0 / 100% 100%; image-rendering: pixelated; opacity: 0; animation: aponta .6s steps(1) infinite; }
+  .planeta[aria-pressed="true"]::before { opacity: 1; }
+  @keyframes aponta { 50% { translate: 0 3px; } }
+  .planeta.sem-gl { background: radial-gradient(circle, var(--cor) 0 30%, transparent 31%); } /* no WebGL2: a plain disc */
+  .planeta.sem-gl canvas { visibility: hidden; }
+
+  .legenda { position: relative; width: min(100%, 420px); min-height: 76px; margin-top: 18px; padding: 12px 16px 14px; border: 2px solid var(--ink); background: var(--paper-2); box-shadow: 4px 4px 0 var(--rule); }
+  .legenda::before { content: ''; position: absolute; left: 50%; top: -10px; width: 20px; height: 10px; margin-left: -10px; background: var(--bico) 0 0 / 100% 100%; image-rendering: pixelated; }
+  .legenda .linha { display: flex; align-items: center; gap: 12px; }
+  .legenda .nome { font-weight: 700; font-size: 17px; }
+  .legenda a.nome:hover { color: var(--guava-d); }
+  .legenda .desc { min-height: 1.5em; color: var(--muted); }
+  .legenda .desc::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; background: var(--guava); animation: pisca-p2 .8s steps(1) infinite; } /* "more" blinker */
+  .st { display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--sans); color: var(--muted); white-space: nowrap; }
+  .st::before { content: ''; width: 8px; height: 8px; }
+  .st.ar::before { background: var(--guava); }
+  .st.previa::before { box-shadow: inset 0 0 0 2px var(--ink); }
+  .st.sinal::before { background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px 4px); }
+
+  /* The arena: Juca shadow-boxes on the bottom edge, among grass and a few guava sparks (after the wedding RPG). */
+  .arena {
+    position: relative; min-height: calc(74px * var(--s)); overflow: hidden;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 331 90'%3E%3Cg fill='%23fa6187' fill-opacity='.7'%3E%3Crect x='47' y='14' width='1' height='3'/%3E%3Crect x='46' y='15' width='3' height='1'/%3E%3Crect x='239' y='41' width='1' height='3'/%3E%3Crect x='238' y='42' width='3' height='1'/%3E%3C/g%3E%3Crect x='151' y='9' width='1' height='1' fill='%231b1726' fill-opacity='.3'/%3E%3C/svg%3E") 0 0 / calc(331px * var(--s)) calc(90px * var(--s));
+    image-rendering: pixelated;
+  }
+  /* A far ridge in ordered dither, after MEK.txt's mountain; drawn by the script at Juca's pixel size. */
+  .serra { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .chao {
+    position: absolute; inset: auto 0 0; height: calc(3px * var(--s));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 61 3' shape-rendering='crispEdges'%3E%3Cg fill='%231b1726' fill-opacity='.3'%3E%3Crect x='13' y='0' width='1' height='3'/%3E%3Crect x='15' y='1' width='1' height='2'/%3E%3Crect x='12' y='2' width='1' height='1'/%3E%3Crect x='16' y='2' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") 0 100% / calc(61px * var(--s)) 100% repeat-x,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 97 3' shape-rendering='crispEdges'%3E%3Cg fill='%231b1726' fill-opacity='.22'%3E%3Crect x='41' y='1' width='1' height='2'/%3E%3Crect x='40' y='2' width='1' height='1'/%3E%3Crect x='42' y='2' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") 0 100% / calc(97px * var(--s)) 100% repeat-x,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 151 3' shape-rendering='crispEdges'%3E%3Cg fill='%231b1726' fill-opacity='.3'%3E%3Crect x='91' y='0' width='1' height='3'/%3E%3Crect x='93' y='1' width='1' height='2'/%3E%3Crect x='90' y='2' width='1' height='1'/%3E%3Crect x='94' y='2' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") 0 100% / calc(151px * var(--s)) 100% repeat-x;
+    image-rendering: pixelated;
+  }
+  /* His body's centre is x=24 of the 64px frame, so he turns around it. The outline is four half-pixel shadows. */
+  .lutador {
+    position: absolute; left: 0; bottom: 0;
+    width: calc(64px * var(--s)); height: calc(48px * var(--s));
+    transform-origin: calc(24px * var(--s)) 100%;
+    background: url('../assets/images/juca.webp') 0 calc(-48px * var(--s)) / calc(640px * var(--s)) calc(816px * var(--s)) no-repeat;
+    image-rendering: pixelated;
+    filter: drop-shadow(.5px 0 0 var(--ink)) drop-shadow(-.5px 0 0 var(--ink)) drop-shadow(0 .5px 0 var(--ink)) drop-shadow(0 -.5px 0 var(--ink));
+    pointer-events: none;
+  }
+
+  @media (max-width: 860px) {
+    .grade { grid-template-columns: minmax(0, 1fr); }
+    .intro { padding-bottom: 8px; }
+    .mundos { align-self: start; padding: 24px 0 16px; }
+  }
+  @media (max-width: 560px) {
+    .hud { gap: 12px; }
+    .lado { gap: 10px; }
+    .retrato { width: 46px; height: 46px; }
+    .p1 .retrato i { background-position: -57px -192px; animation-name: guarda-p; } /* the same head, framed smaller */
+    @keyframes guarda-p { to { background-position-x: -825px; } }
+    .ficha h1, .ficha b { font-size: 15px; }
+    .ficha p, .ficha .sub { font-size: 12px; }
+    .barra { width: 96px; height: 14px; }
+    .p2 .ficha { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the empty seat alone; its words stay for screen readers */
+    .planeta { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .termo::after { clip-path: none; }
+    .bandeira .ic + .ic, .zz, .brilho { display: none; }
+  }

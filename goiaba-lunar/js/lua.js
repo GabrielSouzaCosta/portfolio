@@ -1,7 +1,7 @@
 /* The guava moon: Goiaba Lunar's mark in pixel art, lit the way the real moon is lit on a given night, seen from
    Brazil. South of the equator a waxing moon is lit on its left, so the "C" of the logo is a crescente.
    One canvas at a low art resolution, scaled up with image-rendering: pixelated. Palette, seeds, glow and Juquinha
-   come from the portfolio's approved studio scene (../js/ceu.js), ported from its shader to plain 2D canvas.
+   come from the portfolio's approved studio scene (../arquivo/persona/js/ceu.js), ported from its shader to plain 2D canvas.
    <canvas class="lua" data-layout="home|page"> inside a positioned box. The moon plays the coming month on its own,
    one lunation every CYCLE ms from the first visible night.
    With reduced motion it holds that first night. */
@@ -76,7 +76,7 @@ function seed(dx, dy, R, rs, n, off) {
   return e < 1.9 ? 1 : 0;
 }
 
-// Juquinha, the tuxedo cat, asleep on the moon (48 x 22, from ../js/ceu.js).
+// Juquinha, the tuxedo cat, asleep on the moon (48 x 22, from ../arquivo/persona/js/ceu.js).
 const CAT_COLORS = { K: '#141120', D: '#2b2840', G: '#3c3756', H: '#605882', W: '#fbf7f0', w: '#d4cae0', B: '#f7b2c6', n: '#d680a0', E: '#b0a6ce' };
 const CAT = [
   '................................................',

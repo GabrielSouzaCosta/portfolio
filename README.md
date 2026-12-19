@@ -1,25 +1,21 @@
 # Gabriel Souza Costa — Portfólio
 
-Meu portfólio como desenvolvedor de software: uma experiência interativa que apresenta meu trabalho, minha visão de produto e o **Goiaba Lunar**, meu estúdio de desenvolvimento.
+Meu portfólio como desenvolvedor: uma tela só, em pixel art, com o **Goiaba Lunar**, meu estúdio, no meio dela.
 
 **[Visite o portfólio →](https://gabriel.goiabalunar.tech/)**
 
 ## Sobre o projeto
 
-Construído com HTML, CSS e JavaScript, sem framework de interface. A página inteira fica dentro de um único card, em cinco cenas: apresentação, o que eu faço, o sol, o Goiaba Lunar e contato.
+HTML, CSS e JavaScript, sem framework.
 
-- Em telas largas, as cenas ficam presas no card e a rolagem do navegador só avança a história ([`js/cenas.js`](js/cenas.js)). Cada passagem é própria: o sol nos chifres do cervo se acende e abre a prancha, a prancha vira como página, o sol se põe e vira a lua de goiaba em pixel art, e o olho do ciclope se abre no contato. Celulares e telas baixas rolam a página normalmente.
-- A rolagem nunca é presa: quando ela para entre duas cenas, a página desliza até a próxima na direção em que se rolava.
-- A serpente da Quimera solta fumaça de tinta sobre a prancha de Belerofonte ([`js/detalhes.js`](js/detalhes.js)); o céu, o sol e a lua de goiaba são desenhados em pixel art num shader WebGL2 ([`js/ceu.js`](js/ceu.js)); o ciclope do contato é desenhado em canvas ([`js/contact-scene.js`](js/contact-scene.js)) e come a cabecinha do cursor se ela chega perto da boca.
-- No Goiaba Lunar, o cursor vira o gato Morfeu ([`js/morfeu-cursor.js`](js/morfeu-cursor.js)) e o irmão dele, Goiabinha, dorme no botão.
-- Som opcional, desligado até o visitante ligar ([`js/som.js`](js/som.js)): o fogo do sol, uma deixa para cada passagem, chiptune no Goiaba Lunar, as falas e a clava do ciclope e o ronronar do Morfeu. Quatro efeitos são gravados (`assets/audio/`); o resto é sintetizado em Web Audio.
-- Suporte à preferência de movimento reduzido (`prefers-reduced-motion`) e à navegação por teclado.
-- Fontes hospedadas localmente e imagens otimizadas em WebP.
-- Build de produção com esbuild e publicação na Vercel.
+- No topo, um HUD de jogo de luta: o P1 sou eu, com barra de vida; o P2 é a vaga do visitante.
+- O Goiaba Lunar é uma goiaba-planeta com um gato dormindo em cima. Os projetos do estúdio orbitam em volta dela, cada um girando no próprio eixo, e o visitante passa por cada planeta para ler o nome ([`js/goiaba-lunar.js`](js/goiaba-lunar.js); os planetas são desenhados por [`js/pixel-planets.js`](js/pixel-planets.js)).
+- Na borda de baixo, o Juca, lutador do meu jogo de academia, treina sozinho sem parar ([`js/lutador.js`](js/lutador.js)). Com mouse, o cursor vira a Goiabinha. Clicar (ou tocar) no Juca tira vida dele; ele revida quando ela chega perto e, quando a vida acaba, cai em K.O. e levanta de novo.
+- Respeita `prefers-reduced-motion` (sem luta e sem animação) e a navegação por teclado.
 
 ## Executar localmente
 
-Os arquivos de origem funcionam sem instalação de dependências ou etapa de build. Com Python 3 disponível, execute na raiz do repositório:
+Com Python 3, na raiz do repositório:
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -29,51 +25,41 @@ Abra [localhost:4173](http://127.0.0.1:4173).
 
 ## Build
 
-Com Node.js e npm instalados:
-
 ```sh
 npm ci
 npm run build
 ```
 
-O build valida referências a arquivos, combina e minifica CSS e JavaScript e gera os arquivos de produção em `dist/`. O CSS vai embutido no HTML, para a primeira pintura não esperar outra requisição; o JavaScript e os assets recebem nomes baseados no conteúdo para controle de cache.
-
-Para conferir o resultado localmente:
-
-```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
-```
-
-Edite os arquivos de origem; `dist/` é gerado automaticamente e não é versionado.
+O build valida as referências a arquivos, minifica o CSS (embutido no HTML) e o JavaScript, e gera `dist/` com nomes por conteúdo para o cache. `dist/` não é versionado.
 
 ## Estrutura
 
 ```text
 .
-├── index.html        # Conteúdo e estrutura da página
-├── css/              # Estilos, seções e layouts responsivos
-├── js/               # Navegação, formulário e interações
-├── assets/
-│   ├── fonts/        # Fontes locais e suas licenças
-│   ├── images/       # Ilustrações, logo e versões otimizadas
-│   └── favicon.svg
+├── index.html        # A página
+├── css/site.css      # Estilos
+├── js/               # Juca, o sistema do Goiaba Lunar e o shader dos planetas
+├── assets/           # Sprites em WebP sem perdas, fonte e favicon
 ├── scripts/build.mjs # Build e validações de produção
-├── docs/             # Documentação técnica e origem dos assets
-└── vercel.json       # Configuração de deploy e cache
+├── goiaba-lunar/     # Site do estúdio (projeto à parte)
+├── arquivo/persona/  # O portfólio anterior, inteiro
+└── vercel.json       # Deploy e cache
 ```
 
-## Configuração
+## Arquivo
 
-A opção de integração fica no início de [`js/contato.js`](js/contato.js):
+O portfólio anterior (o cervo, as cinco cenas no card, o ciclope do contato) está em [`arquivo/persona/`](arquivo/persona/), com seus assets, docs e protótipos. Com o servidor local rodando na raiz, abra [localhost:4173/arquivo/persona/](http://127.0.0.1:4173/arquivo/persona/). Ele não é publicado na Vercel.
 
-- **Contato (`contactEndpoint`):** ainda não está configurado. O formulário informa essa condição e preserva os campos preenchidos. Para habilitar o envio, configure um endpoint HTTPS que aceite `POST` com JSON contendo `name`, `email` e `message`, valide os dados no servidor e só retorne sucesso após o recebimento real da mensagem.
+## Pendências
+
+- Os links de contato (P2 e "Conte sua ideia") ainda apontam para `#`.
+- O Juca está no lugar de um sprite meu, que ainda vai ser feito.
 
 ## Publicação
 
-O [`vercel.json`](vercel.json) define `npm run build` como comando de build e `dist/` como diretório de saída. Os assets gerados recebem cache imutável de um ano, enquanto o HTML é revalidado a cada acesso.
+O [`vercel.json`](vercel.json) define `npm run build` como build e `dist/` como saída. Os assets gerados têm cache imutável de um ano; o HTML é revalidado a cada acesso.
 
-## Assets e créditos
+## Créditos
 
-As fontes **Instrument Serif**, **Inter Tight**, **Manrope** e **VT323** são distribuídas com suas licenças SIL Open Font License em [`assets/fonts/`](assets/fonts/).
-
-A origem das imagens e os detalhes dos arquivos visuais estão em [`docs/assets.md`](docs/assets.md). As medições de desempenho e os comandos para reproduzi-las estão em [`docs/performance.md`](docs/performance.md).
+- **Bricolage Grotesque**, sob SIL Open Font License, em [`assets/fonts/`](assets/fonts/) com a licença e a origem.
+- Juca: sprite do meu jogo de academia. A goiaba-planeta e a Goiabinha são do Goiaba Lunar.
