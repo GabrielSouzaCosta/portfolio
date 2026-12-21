@@ -7,8 +7,8 @@
    Mangue: a mangrove world whose channels branch like stories and glow after dark.
    Sparagmos: Olympus's arena world, terracotta and marble, a colosseum crater, storms with Zeus's lightning.
    ??? (misterio): a world under a storm veil. Beneath it a dark river meets a golden one and a giant tree stands on
-   the bank, a light on in its roots. The veil lifts with uSinal (0..1), which js/sinal.js drives through ceu.js.
-   window.PixelPlanets = { GLSL, RAMPS, KINDS, palette(), view(canvas, kind) }. */
+   the bank, a light on in its roots. The veil lifts with uSinal (0..1), which stays at 0 on this page.
+   window.PixelPlanets = { RAMPS, view(canvas, kind) }. */
 (() => {
   'use strict';
 
@@ -122,6 +122,9 @@ vec4 pringColor(int kind, PRing g, vec3 rp, float t, vec3 L, float px) {
 vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
   float px = 1. / max(R, 1.);
   float r = length(d);
+  // Only as much detail as the pixels can hold: finer noise would boil instead of turning.
+  bool longe = R < 30.;
+  int o4 = longe ? 2 : R < 64. ? 3 : 4, o3 = longe ? 2 : 3;
   PRing g = pring(kind);
   bool ringed = g.rout > 0.;
   vec3 rp = ringed ? pringAt(g, d) : vec3(0.);
@@ -148,13 +151,14 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
   float limb = 1. - .35 * pow(1. - N.z, 3.);
   vec3 col;
   float spinA, tilt;
-  if (kind == 0) { tilt = .32; spinA = t * .05; }
-  else if (kind == 1) { tilt = -.12; spinA = t * .07; }
-  else if (kind == 2) { tilt = .18; spinA = t * .04 + 2.; }
-  else if (kind == 3) { tilt = -.26; spinA = t * .055 + 4.; }
-  else { tilt = .16; spinA = .87 + .3 * sin(t * .07); }   // it only sways, so the tree stays in view
+  // West to east, like Earth: what faces us moves left to right.
+  if (kind == 0) { tilt = .32; spinA = -t * .34; }
+  else if (kind == 1) { tilt = -.32; spinA = -t * .42; }
+  else if (kind == 2) { tilt = .18; spinA = 2. - t * .3; }
+  else if (kind == 3) { tilt = -.26; spinA = 4. - t * .33; }
+  else { tilt = .16; spinA = .87 - t * .26; }
   vec3 o = protY(protZ(N, -tilt), spinA);
-  vec3 oc = protY(protZ(N, -tilt), spinA * 1.7 + 1.3);   // clouds turn faster than the ground
+  vec3 oc = protY(protZ(N, -tilt), spinA * 1.12 + 1.3);   // clouds run a little ahead of the ground
   float lon = atan(o.z, o.x), lat = asin(clamp(o.y, -1., 1.));
   // The ring's shadow across the planet.
   bool ringShade = false;
@@ -169,14 +173,15 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
 
   if (kind == 0) {
     // ---- Cindra ----
-    vec3 w = o * 1.7 + .34 * vec3(pfbm(o * 2.6 + 1., 3), pfbm(o * 2.6 + 7., 3), pfbm(o * 2.6 + 13., 3));
-    float h = pfbm(w * 1.2, 4);
+    vec3 w = o * 1.7 + .34 * vec3(pfbm(o * 2.6 + 1., o3), pfbm(o * 2.6 + 7., o3), pfbm(o * 2.6 + 13., o3));
+    float h = pfbm(w * 1.2, o4);
     bool lake = h < .41;
-    float river = abs(pfbm(o * 3.4 + 31., 3) - .5);
+    float river = abs(pfbm(o * 3.4 + 31., o3) - .5);
     bool ember = !lake && river < .009 + px * .3;
-    float cl = pfbm(oc * 2.4 + vec3(0., t * .02, 0.), 4);
-    bool cloud = cl > .62;
-    bool clShade = !cloud && pfbm(protY(oc, -.07) * 2.4 + vec3(0., t * .02, 0.), 4) > .62;
+    float cl = pfbm(oc * 2.4 + vec3(0., t * .02, 0.), o4);
+    float nuv = longe ? .67 : .62;
+    bool cloud = cl > nuv;
+    bool clShade = !cloud && pfbm(protY(oc, -.07) * 2.4 + vec3(0., t * .02, 0.), o4) > nuv;
     float terrace = floor((h - .41) / .055);
     if (day) {
       float lit = plit(1., lam) * limb;
@@ -191,7 +196,7 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
       col = pramp(P_NIGHT, .2 + .2 * N.z + (lake ? -.05 : .03));
       if (ember) col = pramp(P_EMBER, .42 + .22 * pnoise(vec3(lon * 7., lat * 7., t * .5)));
       // The valley's villages keep their windows lit.
-      vec2 gp = vec2(lon, lat) * 10.;
+      vec2 gp = vec2(lon, lat) * (longe ? 5. : 10.);
       vec2 cell = floor(gp);
       float hv = ph31(vec3(cell, 7.));
       vec2 f = fract(gp);
@@ -200,8 +205,8 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     }
   } else if (kind == 1) {
     // ---- CommissionMatch ----
-    float warp = pfbm(o * vec3(1.3, 3., 1.3) + vec3(t * .012, 0., 0.), 4);
-    float b = o.y * 3. + (warp - .5) * .85 + .06 * sin(lon * 3. + t * .06) + 10.;
+    float warp = pfbm(o * vec3(1.3, 3., 1.3) + vec3(t * .012, 0., 0.), o4);
+    float b = o.y * 3. + (warp - .5) * .85 + .2 * sin(lon * 2. + o.y * 4.) + .1 * sin(lon * 5. + 1.) + 10.;
     // The paint-swirl storm: a vortex drags the bands around itself.
     vec3 sc = normalize(vec3(cos(.4), .42, sin(.4)));
     float sd = acos(clamp(dot(o, sc), -1., 1.));
@@ -212,22 +217,30 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     float band = mod(floor(b), 5.);
     int row = band < 1. ? P_PAPER : band < 2. ? P_OCHRE : band < 3. ? P_ROSE : band < 4. ? P_ULTRA : P_VIOLET;
     float within = fract(b);
-    float hair = pnoise(vec3(lon * 3. + warp * 3., b * 16., 1.));   // the bristles of the brush
+    float hair = pnoise(vec3(o.x * 4. + warp * 3., o.z * 4., b * (longe ? 5. : 16.)));   // the bristles of the brush
     float base = .52 + .22 * (hair - .5) + .12 * sin(within * 3.1416) - (within < .07 ? .16 : 0.);
-    if (sd < .1) { row = P_PAPER; base = .92; }
+    if (sd < .13) { row = P_PAPER; base = .92; }
+    // Dabs left by a loaded brush, wider than they are tall.
+    for (int i = 0; i < 5; i++) {
+      float fi = float(i), a = fi * 1.31 + .9;
+      vec3 dc = normalize(vec3(cos(a), .62 * sin(fi * 2.4), sin(a)));
+      vec3 dv = o - dc;
+      float dd = length(vec3(dv.x, dv.y * 2.2, dv.z));
+      if (dd < .2) { row = i == 1 || i == 4 ? P_ROSE : i == 2 ? P_ULTRA : P_OCHRE; base = dd > .15 ? .36 : .74; }
+    }
     if (day) col = pramp(row, plit(base, lam) * limb);
     else col = pramp(P_NIGHT, .2 + .22 * N.z + .1 * (base - .5));
   } else if (kind == 2) {
     // ---- Mangue ----
-    vec3 w = o * 1.5 + .44 * vec3(pfbm(o * 2.3, 3), pfbm(o * 2.3 + 5., 3), pfbm(o * 2.3 + 9., 3));
-    float land = pfbm(w * 1.4 + 3., 4);
-    float r1 = 1. - abs(2. * pfbm(w * 1.9 + 11., 4) - 1.);
-    float r2 = 1. - abs(2. * pfbm(w * 4.4 + 17., 3) - 1.);
+    vec3 w = o * 1.5 + .44 * vec3(pfbm(o * 2.3, o3), pfbm(o * 2.3 + 5., o3), pfbm(o * 2.3 + 9., o3));
+    float land = pfbm(w * 1.4 + 3., o4);
+    float r1 = 1. - abs(2. * pfbm(w * 1.9 + 11., o4) - 1.);
+    float r2 = 1. - abs(2. * pfbm(w * 4.4 + 17., o3) - 1.);
     bool isLand = land > .43;
     float cw = .06 + px * 1.4;
     bool chan = isLand && (r1 > 1. - cw || (r2 > 1. - cw * .8 && r1 > .6));
-    float mist = pfbm(oc * 2.2 + vec3(t * .015, 0., 0.), 4);
-    bool fog = mist > .66;
+    float mist = pfbm(oc * 2.2 + vec3(t * .015, 0., 0.), o4);
+    bool fog = mist > (longe ? .7 : .66);
     if (day) {
       float lit = plit(1., lam) * limb;
       if (!isLand) {
@@ -248,7 +261,7 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     // Past the meeting (lon CL) the dark and the golden river run on side by side without mixing.
     const float CL = .5, LAT0 = .04;
     float dl = mod(lon - CL + 3.14159, 6.28318) - 3.14159;
-    float c = LAT0 + .045 * sin(lon * 4. + 1.) + .08 * (pfbm(o * 2.6 + 21., 3) - .5);
+    float c = LAT0 + .045 * sin(lon * 4. + 1.) + .08 * (pfbm(o * 2.6 + 21., o3) - .5);
     float rw = .016 + px * .9;
     int river = 0;   // 1 dark, 2 golden
     if (dl < 0.) {
@@ -271,10 +284,10 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     vec3 Lo = protY(protZ(L, -tilt), spinA);
     bool tshade = !crown && acos(clamp(dot(o, normalize(tc - .16 * Lo)), -1., 1.)) < TR;
     bool roots = abs(tang + 1.5708) < .3 && abs(ts - 1.03) < .1;   // the light at its foot, toward the river
-    float h = pfbm(o * 2.2 + 3., 4);
+    float h = pfbm(o * 2.2 + 3., o4);
     // The veil: storm clouds that open first around the tree as the signal plays.
-    vec3 sw = oc * 1.6 + .55 * vec3(pfbm(oc * 2.4 + vec3(t * .03, 0., 0.), 3), pfbm(oc * 2.4 + 9., 3), pfbm(oc * 2.4 + vec3(0., t * .02, 17.), 3));
-    float mist = pfbm(sw * 1.5, 4);
+    vec3 sw = oc * 1.6 + .55 * vec3(pfbm(oc * 2.4 + vec3(t * .03, 0., 0.), o3), pfbm(oc * 2.4 + 9., o3), pfbm(oc * 2.4 + vec3(0., t * .02, 17.), o3));
+    float mist = pfbm(sw * 1.5, o4);
     float band = floor(smoothstep(.22, .78, mist) * 4.) / 4.;   // the storm's bands, swirled
     float th = mix(.2, .76, clamp(uSinal * (3. - 2. * smoothstep(0., 1.3, ta)), 0., 1.));
     bool veil = mist > th;
@@ -323,9 +336,9 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     }
   } else {
     // ---- Sparagmos ----
-    float h = pfbm(o * 2., 4);
-    bool marble = pfbm(o * 1.2 + 40., 4) > .61;
-    float vein = abs(fract(pfbm(o * 4. + 3., 3) * 6.) - .5);
+    float h = pfbm(o * 2., o4);
+    bool marble = pfbm(o * 1.2 + 40., o4) > .61;
+    float vein = abs(fract(pfbm(o * 4. + 3., o3) * 6.) - .5);
     // Craters from a 3D cell pattern: a lit rim toward the light, a shadowed floor.
     vec3 cp = o * 2.8;
     vec3 ci = floor(cp);
@@ -348,7 +361,7 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     bool arenaFloor = ad < .3;
     vec3 east = normalize(vec3(-ac.z, 0., ac.x));
     float column = step(.5, fract(atan(dot(o - ac, cross(ac, east)), dot(o - ac, east)) * 20. / 6.2831853));
-    float storm = pfbm(oc * 2.5 + vec3(0., 0., t * .02), 4);
+    float storm = pfbm(oc * 2.5 + vec3(0., 0., t * .02), o4);
     bool cloud = storm > .64;
     float bolt = ph31(vec3(floor(oc.xz * 4.), floor(t * 3.)));
     if (day) {
@@ -386,13 +399,14 @@ vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
     return { width: 8, height: ROWS.length, data };
   }
 
-  // A standalone view: one planet in one small canvas (prototypes, and the galaxy's previews).
-  function view(canvas, name, { light = [-.62, .42, .66], radius = .36, bg = [7, 6, 26], keep = false } = {}) {
-    const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: keep });
-    if (!gl) return { draw() {} };
+  // One WebGL context, off the page, paints every planet: browsers allow only a few, and the shader is slow to compile.
+  let oficina; // undefined: not opened yet, or lost; null: no WebGL2 here
+  function abre() {
+    const gl = document.createElement('canvas').getContext('webgl2', { antialias: false, premultipliedAlpha: false, alpha: true });
+    if (!gl || gl.isContextLost()) return null;
     const fs = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uT, uR; uniform vec3 uL; uniform int uKind; uniform vec3 uBg;
+uniform vec2 uRes; uniform float uT, uR; uniform vec3 uL; uniform int uKind;
 uniform sampler2D uPlanetPal;
 out vec4 o;
 const int B4[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
@@ -400,10 +414,9 @@ ${GLSL}
 void main() {
   vec2 p = floor(gl_FragCoord.xy);
   pth = (float(B4[int(mod(p.x, 4.)) + int(mod(p.y, 4.)) * 4]) + .5) / 16.;
-  float R = uR * min(uRes.x, uRes.y);
-  vec2 d = (p + .5 - uRes * .5) / R;
-  vec4 c = pixelPlanet(uKind, d, R, uT, normalize(uL));
-  o = c.a > 0. ? vec4(c.rgb, 1.) : vec4(uBg / 255., uBg.x < 0. ? 0. : 1.);
+  vec2 d = (p + .5 - uRes * .5) / uR;
+  vec4 c = pixelPlanet(uKind, d, uR, uT, normalize(uL));
+  o = c.a > 0. ? vec4(c.rgb, 1.) : vec4(0.);
 }`;
     const vs = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('[planets]', gl.getShaderInfoLog(s)); return s; };
@@ -422,21 +435,36 @@ void main() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pal.width, pal.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pal.data);
-    const U = (n) => gl.getUniformLocation(prog, n);
-    gl.uniform1i(U('uPlanetPal'), 0);
-    gl.uniform1i(U('uKind'), KINDS[name] ?? 0);
-    gl.uniform3f(U('uL'), ...light);
-    gl.uniform3f(U('uBg'), ...bg);
-    gl.uniform1f(U('uR'), radius);
+    const U = Object.fromEntries(['uPlanetPal', 'uKind', 'uL', 'uR', 'uRes', 'uT'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+    gl.uniform1i(U.uPlanetPal, 0);
+    return { gl, U };
+  }
+
+  // A planet on its own canvas, which draw() sizes to hold it, ring and all. null where there is no WebGL2.
+  function view(canvas, name, { light = [-.62, .42, .66] } = {}) {
+    if (oficina === undefined) oficina = abre();
+    if (!oficina) return null;
+    const ctx = canvas.getContext('2d'), folga = name === 'commissionmatch' ? 2.04 : 1;
     return {
-      draw(t) {
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        gl.uniform2f(U('uRes'), canvas.width, canvas.height);
-        gl.uniform1f(U('uT'), t);
+      draw(R, t) { // R: radius in art pixels; t: seconds
+        if (oficina?.gl.isContextLost()) oficina = undefined;
+        if (oficina === undefined) oficina = abre();
+        if (!oficina) return;
+        const { gl, U } = oficina, lado = 2 * Math.ceil(R * folga + 3);
+        if (canvas.width !== lado) canvas.width = canvas.height = lado;
+        if (gl.canvas.width !== lado) gl.canvas.width = gl.canvas.height = lado;
+        gl.viewport(0, 0, lado, lado);
+        gl.uniform1i(U.uKind, KINDS[name] ?? 0);
+        gl.uniform3f(U.uL, ...light);
+        gl.uniform1f(U.uR, R);
+        gl.uniform2f(U.uRes, lado, lado);
+        gl.uniform1f(U.uT, t);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        ctx.clearRect(0, 0, lado, lado);
+        ctx.drawImage(gl.canvas, 0, 0);
       },
     };
   }
 
-  window.PixelPlanets = { GLSL, RAMPS, ROWS, KINDS, palette, view };
+  window.PixelPlanets = { RAMPS, view };
 })();

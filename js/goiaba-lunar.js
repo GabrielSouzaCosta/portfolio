@@ -1,64 +1,145 @@
-// Goiaba Lunar's system: the worlds orbit the guava (behind it on the far side, a little smaller), each turning
-// on its own axis; the orbit holds while the pointer or focus is inside, and the last world visited is named below.
+// Goiaba Lunar's system: the worlds circle the guava moon on a tilted ring, passing behind it and in front of it, each
+// turning on its own axis. The one in front plays in the window below (previas.js), being used by the visitor's guava.
+// The ring holds while the pointer is on a planet or on the window; choosing one opens it: the planet flies up close,
+// the sky and the land become its own (ceu.js), and the product runs there (demos.js). The contact dialog, with its
+// cyclops, opens the same way.
 (() => {
-  const mundos = document.querySelector('.mundos');
-  const sistema = mundos.querySelector('.sistema');
-  const planetas = [...sistema.querySelectorAll('.planeta')];
-  const linha = mundos.querySelector('.linha'), desc = mundos.querySelector('.desc'), fala = mundos.querySelector('.legenda .sr');
+  const P = 2, PERTO = 84; // CSS px per pixel in orbit; the planet's radius up close, in pixels of 3 CSS px
+  const raiz = document.documentElement, sistema = document.querySelector('.sistema');
+  const planetas = [...sistema.querySelectorAll('.planeta')], telas = planetas.map((b) => b.querySelector('canvas'));
+  const previa = document.querySelector('.previa'), entrar = previa.querySelector('.previa-tela');
+  const nome = previa.querySelector('.nome'), estado = previa.querySelector('.st');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const views = planetas.map((b) => PixelPlanets.view(b.querySelector('canvas'), b.dataset.planeta,
-    { radius: b.dataset.planeta === 'commissionmatch' ? .3 : .42, bg: [-1, 0, 0] })); // the ring needs room
-  planetas.forEach((b) => { if (!b.querySelector('canvas').getContext('webgl2')) b.classList.add('sem-gl'); });
-
-  // The dialogue box types its line; screen readers get the whole line at once from the live region.
-  let typing = 0;
-  function digita(texto) {
-    clearInterval(typing);
-    if (still) { desc.textContent = texto; return; }
-    let i = 0;
-    desc.textContent = '';
-    typing = setInterval(() => { desc.textContent = texto.slice(0, ++i); if (i >= texto.length) clearInterval(typing); }, 24);
+  const views = planetas.map((b, i) => PixelPlanets.view(telas[i], b.dataset.planeta));
+  planetas.forEach((b, i) => b.classList.toggle('sem-gl', !views[i]));
+  const raio = planetas.map(() => 0); // each one's radius now, in its own pixels
+  const tamanho = (i) => (planetas[i].dataset.planeta === 'commissionmatch' ? .62 : 1); // the ring needs room
+  function pinta(i, now) {
+    if (!views[i]) return;
+    const z = aberto?.i === i ? 3 : P;
+    views[i].draw(raio[i], (still ? 0 : now / 1000) + i * 7);
+    telas[i].style.width = telas[i].style.height = `${telas[i].width * z}px`;
   }
-  function mostra(b) {
-    if (b.getAttribute('aria-pressed') === 'true') return;
-    planetas.forEach((p) => p.setAttribute('aria-pressed', p === b));
-    const d = b.dataset; // our own markup, never visitor input
-    linha.innerHTML = (d.href ? `<a class="nome" href="${d.href}" target="_blank" rel="noopener">${d.nome} ↗</a>` : `<span class="nome">${d.nome}</span>`)
-      + `<span class="st ${d.st}">${d.stTexto}</span>`;
-    digita(d.desc);
-    fala.textContent = `${d.nome}, ${d.stTexto}. ${d.desc}`;
+
+  // ---- The world in the window.
+  let frente = -1;
+  function mostra(i) {
+    if (i === frente) return;
+    frente = i;
+    const d = planetas[i].dataset; // our own markup, never visitor input
+    planetas.forEach((p, k) => p.classList.toggle('ativo', k === i));
+    nome.textContent = d.nome;
+    estado.textContent = d.stTexto; estado.className = `st ${d.st}`;
+    previa.style.setProperty('--cor', planetas[i].style.getPropertyValue('--cor'));
+    entrar.setAttribute('aria-label', `Entrar em ${d.planeta === 'misterio' ? 'um mundo sem nome' : d.nome}`);
+    Previas.mostra(d.planeta);
   }
-  planetas.forEach((b) => ['pointerenter', 'focus', 'click'].forEach((e) => b.addEventListener(e, () => mostra(b))));
 
-  // The orbit: the same ellipse as .orbita (centre 50% 54%, radii 42% and 35% of the box).
-  const A0 = [200, 320, 25, 145].map((deg) => deg * Math.PI / 180);
-  const VOLTA = 56; // seconds for a full turn
-  let giro = 0, preso = 0, antes = performance.now();
-  sistema.addEventListener('pointerenter', () => { preso |= 1; });
-  sistema.addEventListener('pointerleave', () => { preso &= ~1; });
-  sistema.addEventListener('focusin', () => { preso |= 2; });
-  sistema.addEventListener('focusout', () => { preso &= ~2; });
-
+  // ---- The orbit: the same ellipse as .orbita (site.css), nearest at the bottom.
+  const VOLTA = 52, RX = .44, RY = .215, CY = .56; // seconds a turn; radii and centre, as fractions of the box
+  const angulo = (i) => i / planetas.length * 2 * Math.PI + giro;
+  let giro = Math.PI / 2, rumo = null, mirado = -1, naJanela = false, antes = performance.now(); // Cindra starts in front
   function orbita() {
-    const w = sistema.clientWidth, h = sistema.clientHeight;
+    const w = sistema.clientWidth, h = sistema.clientHeight, grande = Math.max(13, h * .1 / P);
+    let perto = 0;
     planetas.forEach((b, i) => {
-      const a = A0[i] + giro, sin = Math.sin(a);
-      b.style.left = `${Math.round(w * (.5 + .42 * Math.cos(a)))}px`;
-      b.style.top = `${Math.round(h * (.54 + .35 * sin))}px`;
-      b.style.zIndex = sin > 0 ? 3 : 1; // the far side passes behind the guava
-      b.style.scale = (.76 + .24 * (sin + 1) / 2).toFixed(3);
+      const a = angulo(i), sin = Math.sin(a), k = (sin + 1) / 2;
+      b.style.transform = `translate(${Math.round(w * (.5 + RX * Math.cos(a)) / P) * P}px, ${Math.round(h * (CY + RY * sin) / P) * P}px)`;
+      b.style.zIndex = sin > 0 ? 4 : 1; // the far side passes behind the guava
+      if (aberto?.i !== i) raio[i] = Math.round(grande * tamanho(i) * (.66 + .44 * k));
+      if (Math.sin(angulo(perto)) < sin) perto = i;
     });
+    mostra(mirado >= 0 ? mirado : perto);
   }
+  planetas.forEach((b, i) => {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { mirado = i; mostra(i); } });
+    b.addEventListener('pointerleave', () => { mirado = -1; });
+    b.addEventListener('focus', () => { // from the keyboard, the ring brings it round to the front
+      if (!b.matches(':focus-visible') || aberto) return;
+      const falta = ((Math.PI / 2 - angulo(i)) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+      if (still) { giro += falta; orbita(); } else rumo = giro + falta;
+    });
+    b.addEventListener('click', () => abre(i));
+  });
+  previa.addEventListener('pointerenter', () => { naJanela = true; });
+  previa.addEventListener('pointerleave', () => { naJanela = false; });
+  entrar.addEventListener('click', () => abre(frente));
+
+  // ---- Going in and out. The planet's own canvas moves between its button and its dialog.
+  let aberto = null; // { dialogo, i }; i is undefined in the contact dialog
+  const meio = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  const leva = (onde) => { const m = document.querySelector('.mira'); if (m) onde.append(m); }; // the guava cursor only shows above a modal from inside it
+
+  function voa(tela, de) {
+    if (still) return;
+    const ate = tela.getBoundingClientRect(), [x0, y0] = meio(de), [x1, y1] = meio(ate);
+    tela.animate([{ transform: `translate(${x0 - x1}px, ${y0 - y1}px) scale(${de.width / ate.width})` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3, .9, .3, 1)' });
+  }
+  function entra(dialogo, i, [x, y]) {
+    aberto = { dialogo, i };
+    dialogo.showModal();
+    raiz.classList.add('em-mundo');
+    leva(dialogo);
+    Ceu.mundo(dialogo.dataset.mundo, x, y);
+    dialogo.dispatchEvent(new CustomEvent('entrou'));
+  }
+  function abre(i) {
+    const tela = telas[i], de = tela.getBoundingClientRect(), dialogo = document.querySelector(`[data-mundo="${planetas[i].dataset.planeta}"]`);
+    entra(dialogo, i, meio(de));
+    dialogo.querySelector('.mundo-astro').append(tela);
+    raio[i] = Math.round(PERTO * (tamanho(i) < 1 ? .8 : 1));
+    pinta(i, performance.now());
+    voa(tela, de);
+  }
+  function sai() { // the planet back in its orbit, the dialog closed; returns where it left from
+    const { dialogo, i } = aberto, de = i === undefined ? null : telas[i].getBoundingClientRect();
+    aberto = null;
+    leva(document.body);
+    if (de) planetas[i].prepend(telas[i]);
+    raiz.classList.remove('em-mundo');
+    dialogo.close();
+    mirado = -1;
+    orbita();
+    if (de) pinta(i, performance.now());
+    return { i, de };
+  }
+  function fecha() {
+    const { i, de } = sai();
+    if (de) voa(telas[i], de);
+    Ceu.mundo(null, ...(de ? meio(de) : [innerWidth / 2, innerHeight / 2]));
+  }
+  document.querySelectorAll('.mundo').forEach((d) => {
+    d.querySelector('[data-voltar]').addEventListener('click', fecha);
+    d.addEventListener('cancel', (e) => { if (e.target !== d) return; e.preventDefault(); fecha(); }); // Esc, or Android's back
+    d.querySelector('[data-proximo]')?.addEventListener('click', () => abre((sai().i + 1) % planetas.length));
+  });
+  // Without scripts, or with a modifier key, these links are plain e-mail links.
+  document.querySelectorAll('[data-contato]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    entra(document.querySelector('[data-mundo="ciclope"]'), undefined, meio(a.getBoundingClientRect()));
+  }));
+
+  let pintado = 0;
   function quadro(now) {
+    requestAnimationFrame(quadro);
     const dt = Math.min(100, now - antes);
     antes = now;
-    if (!preso) giro += dt / 1000 * 2 * Math.PI / VOLTA;
-    orbita();
-    views.forEach((v, i) => v.draw(now / 1000 * 6 + i * 7)); // x6: a turn in about 20 s instead of two minutes
-    requestAnimationFrame(quadro);
+    if (!aberto) {
+      if (rumo !== null) { // easing round to the planet in focus
+        giro += (rumo - giro) * (1 - Math.exp(-dt / 160));
+        if (Math.abs(rumo - giro) < .004) { giro = rumo; rumo = null; }
+      } else if (mirado < 0 && !naJanela && !sistema.querySelector(':focus-visible')) giro += dt / 1000 * 2 * Math.PI / VOLTA;
+      orbita();
+    }
+    if (now - pintado < 80) return; // pixels turn in steps, like the rest of the page
+    pintado = now;
+    if (!aberto) planetas.forEach((_, i) => pinta(i, now));
+    else if (aberto.i !== undefined) pinta(aberto.i, now);
   }
-  addEventListener('resize', orbita);
-  if (still) { orbita(); views.forEach((v, i) => v.draw(i * 7)); return; }
+  function parado() { orbita(); planetas.forEach((_, i) => pinta(i, 0)); }
+  if (still) { new ResizeObserver(parado).observe(sistema); parado(); return; }
+  orbita();
   requestAnimationFrame(quadro);
 })();

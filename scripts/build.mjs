@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
@@ -129,6 +129,10 @@ for (const filename of readdirSync(path.join(root, 'assets/fonts')).sort()) {
     emit(filename, readFileSync(path.join(root, 'assets/fonts', filename)));
   }
 }
+
+// Link previews fetch this by the absolute URL in og:image, so it keeps a plain name.
+assert(html.includes('content="https://gabriel.goiabalunar.tech/social.png"'), 'og:image does not point at social.png.');
+copyFileSync(path.join(root, 'assets/social.png'), path.join(output, 'social.png'));
 
 // Fail the build on dangling URLs, leaked source paths, or missing fingerprints.
 const validateAsset = url => {

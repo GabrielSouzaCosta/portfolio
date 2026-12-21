@@ -9,6 +9,83 @@
       "subset": "latin",
       "file": "bricolage-grotesque-latin.woff2",
       "source": "https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInHWVyNJ.woff2"
+    },
+    {
+      "family": "Geist",
+      "style": "normal",
+      "subset": "latin",
+      "file": "geist-latin.woff2",
+      "upstream": "https://github.com/vercel/geist-font"
+    },
+    {
+      "family": "Newsreader",
+      "style": "normal",
+      "subset": "latin",
+      "file": "newsreader-400-latin.woff2",
+      "upstream": "https://github.com/productiontype/Newsreader",
+      "weight": "400"
+    },
+    {
+      "family": "Newsreader",
+      "style": "normal",
+      "subset": "latin",
+      "file": "newsreader-500-latin.woff2",
+      "upstream": "https://github.com/productiontype/Newsreader",
+      "weight": "500"
+    },
+    {
+      "family": "Pixelify Sans",
+      "style": "normal",
+      "subset": "latin",
+      "file": "pixelify-sans-latin.woff2",
+      "upstream": "https://github.com/eifetx/Pixelify-Sans",
+      "weight": "400"
+    },
+    {
+      "family": "IM Fell English",
+      "style": "normal",
+      "subset": "latin",
+      "file": "im-fell-english-latin.woff2",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/imfellenglish",
+      "weight": "400"
+    },
+    {
+      "family": "IM Fell English",
+      "style": "italic",
+      "subset": "latin",
+      "file": "im-fell-english-italic-latin.woff2",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/imfellenglish",
+      "weight": "400"
+    },
+    {
+      "family": "Alegreya",
+      "style": "normal",
+      "subset": "latin",
+      "file": "alegreya-latin.woff2",
+      "upstream": "https://github.com/huertatipografica/Alegreya"
+    },
+    {
+      "family": "Alegreya Sans",
+      "style": "normal",
+      "subset": "latin",
+      "file": "alegreya-sans-400-latin.woff2",
+      "upstream": "https://github.com/huertatipografica/Alegreya-Sans",
+      "weight": "400"
+    },
+    {
+      "family": "Alegreya Sans",
+      "style": "normal",
+      "subset": "latin",
+      "file": "alegreya-sans-500-latin.woff2",
+      "upstream": "https://github.com/huertatipografica/Alegreya-Sans",
+      "weight": "500"
+    },
+    {
+      "family": "Manrope",
+      "style": "normal",
+      "subset": "latin",
+      "file": "manrope-normal-latin.woff2",
+      "upstream": "https://github.com/sharanda/manrope"
     }
   ]
 }

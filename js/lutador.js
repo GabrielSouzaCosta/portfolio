@@ -35,25 +35,6 @@
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const clampX = () => { x = Math.min(hi, Math.max(lo, x)); };
 
-  // The ridge: a few slow waves for a skyline, filled with 4x4 Bayer dither that thickens toward the ground.
-  const serra = arena.querySelector('.serra');
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  function ridge() {
-    const w = Math.ceil(arena.clientWidth / S), h = Math.ceil(arena.clientHeight / S);
-    serra.width = w; serra.height = h;
-    const g = serra.getContext('2d');
-    g.fillStyle = 'rgba(27, 23, 38, .13)';
-    const peak = Math.min(h * 0.62, 70);
-    for (let i = 0; i < w; i++) {
-      const t = i / 90;
-      const top = h - peak * (0.55 + 0.25 * Math.sin(t * 1.3 + 0.8) + 0.13 * Math.sin(t * 3.1 + 2.1) + 0.07 * Math.sin(t * 7.7));
-      for (let j = Math.max(0, Math.floor(top)); j < h; j++) {
-        const depth = (j - top) / (h - top); // 0 at the crest, 1 at the ground
-        if (BAYER[(j % 4) * 4 + (i % 4)] / 16 < 0.18 + 0.5 * depth) g.fillRect(i, j, 1, 1);
-      }
-    }
-  }
-
   // Where his body's centre may go: the arena's width, less a kick's reach at each end.
   function bounds() {
     const reach = 28 * S;
@@ -164,7 +145,7 @@
     setTimeout(() => mira.classList.remove('dor'), 320);
   }
   function golpe(e) { // the visitor clicks: did it land on Juca?
-    if (ko || !act) return;
+    if (ko || !act || document.documentElement.classList.contains('em-mundo')) return; // he is out of sight inside a world
     const box = arena.getBoundingClientRect();
     const px = e.clientX - box.left, py = e.clientY - box.top, topo = box.height - 31 * S;
     if (Math.abs(px - x) > 12 * S || py < topo || py > box.height) return;
@@ -179,9 +160,11 @@
     if (vida > 0) return;
     ko = true;
     koEl.classList.add('on'); juca.classList.add('caido');
+    Ceu.corre(24, 1500); // the sun goes down with him
     setTimeout(() => { // back up, life refilled
       ko = false; vida = 10; mostraVida();
       koEl.classList.remove('on'); juca.classList.remove('caido');
+      Ceu.corre(8.5, 2600); // a new round, a new day
       next();
     }, 2400);
   }
@@ -203,10 +186,9 @@
   }
   if (motion) addEventListener('pointerdown', (e) => { if (e.button === 0) golpe(e); });
 
-  ridge();
   x = arena.clientWidth / 2; // he starts mid-screen
   bounds();
-  addEventListener('resize', () => { ridge(); bounds(); });
+  addEventListener('resize', bounds);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     act = { anim: 'guard' }; // stands in guard, still
     draw();

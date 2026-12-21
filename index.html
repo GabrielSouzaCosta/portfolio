@@ -7,12 +7,29 @@
 <meta name="description" content="Gabriel Souza Costa, desenvolvedor. Conduzo design, código e produto juntos, e o Goiaba Lunar é meu estúdio.">
 <title>Gabriel Souza Costa · Desenvolvedor de software</title>
 <link rel="canonical" href="https://gabriel.goiabalunar.tech/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://gabriel.goiabalunar.tech/">
+<meta property="og:title" content="Gabriel Souza Costa · Desenvolvedor de software">
+<meta property="og:description" content="Gabriel Souza Costa, desenvolvedor. Conduzo design, código e produto juntos, e o Goiaba Lunar é meu estúdio.">
+<meta property="og:image" content="https://gabriel.goiabalunar.tech/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uma goiaba-lua com um gato dormindo em cima e planetas em pixel art em volta, à noite.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/demos.css">
+<script src="js/tinta.js" defer></script>
+<script src="js/ceu.js" defer></script>
 <script src="js/lutador.js" defer></script>
+<script src="js/lua.js" defer></script>
 <script src="js/pixel-planets.js" defer></script>
+<script src="js/previas.js" defer></script>
 <script src="js/goiaba-lunar.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/ciclope.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
@@ -24,6 +41,7 @@
 <symbol id="i-pergunta" viewBox="0 0 8 8"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></symbol>
 </defs></svg>
 <div class="tela">
+  <canvas class="ceu" aria-hidden="true"></canvas>
   <header class="hud">
     <div class="lado p1">
       <span class="retrato" aria-hidden="true"><i></i></span>
@@ -33,8 +51,9 @@
         <p>Front-end na Pátio Mobile desde 2022</p>
       </div>
     </div>
-    <!-- shortcut: no contact address yet; point both "Conte sua ideia" links at the real e-mail before this goes live. -->
-    <a class="lado p2" href="#">
+    <!-- The round timer: it shows the visitor's hour, and turns day into night. -->
+    <button class="relogio" type="button"><b aria-hidden="true">00:00</b><span>Anoitecer</span></button>
+    <a class="lado p2" data-contato aria-haspopup="dialog" href="mailto:gscdevelop@outlook.com?subject=Uma%20ideia">
       <span class="retrato vazio" aria-hidden="true"><svg class="ic"><use href="#i-pergunta"/></svg><i class="rosto"></i></span>
       <span class="ficha">
         <b>Você?</b>
@@ -52,40 +71,210 @@
         e <span class="termo t-produto" style="--d: .8s"><span class="slot" aria-hidden="true"><span class="bandeira"><svg class="ic"><use href="#i-produto"/></svg><svg class="ic"><use href="#i-produto-2"/></svg></span></span>produto</span>
         juntos.</h2>
       <p class="apoio">Com IA no fluxo, levo uma ideia do primeiro esboço ao app na loja: decido o que construir, desenho e programo.</p>
-      <a class="px-btn" href="#"><svg class="ic" aria-hidden="true"><use href="#i-envelope"/></svg>Conte sua ideia</a>
+      <p class="contato"><a class="px-btn" data-contato aria-haspopup="dialog" href="mailto:gscdevelop@outlook.com?subject=Uma%20ideia"><svg class="ic" aria-hidden="true"><use href="#i-envelope"/></svg>Conte sua ideia</a><span>gscdevelop@outlook.com</span></p>
     </section>
 
     <section class="mundos" aria-labelledby="t-mundos">
       <h2 class="sr" id="t-mundos">Goiaba Lunar, meu estúdio</h2>
       <div class="sistema">
         <span class="orbita" aria-hidden="true"></span>
-        <div class="astro">
-          <img src="assets/images/goiaba-lunar.webp" alt="Um planeta-goiaba com um gato dormindo em cima, o símbolo da Goiaba Lunar" width="284" height="340">
-          <span class="zz" aria-hidden="true"><i></i><i></i><i></i></span>
-          <i class="brilho" style="--x: 38%; --y: 33%; --d: 0s" aria-hidden="true"></i>
-          <i class="brilho" style="--x: 26%; --y: 47%; --d: .8s" aria-hidden="true"></i>
-          <i class="brilho" style="--x: 15%; --y: 58%; --d: 1.7s" aria-hidden="true"></i>
-          <i class="brilho" style="--x: 45%; --y: 41%; --d: 2.4s" aria-hidden="true"></i>
-        </div>
-        <button class="planeta" style="--cor: #d17f3f" aria-pressed="false" data-planeta="cindra" data-nome="Cindra" data-href="https://cindra.app" data-st="ar" data-st-texto="no ar" data-desc="Organize a vida falando."><canvas width="36" height="36"></canvas><span class="sr">Cindra</span></button>
-        <button class="planeta" style="--cor: #45692b" aria-pressed="false" data-planeta="mangue" data-nome="Mangue" data-href="https://mangue.ink" data-st="ar" data-st-texto="no ar" data-desc="Histórias que se ramificam."><canvas width="36" height="36"></canvas><span class="sr">Mangue</span></button>
-        <button class="planeta" style="--cor: #d4a03a" aria-pressed="false" data-planeta="commissionmatch" data-nome="Commission Match" data-href="https://commissionmatch.art" data-st="previa" data-st-texto="prévia" data-desc="Obras com o preço à vista."><canvas width="36" height="36"></canvas><span class="sr">Commission Match</span></button>
-        <button class="planeta" style="--cor: #6c7c98" aria-pressed="false" data-planeta="misterio" data-nome="???" data-st="sinal" data-st-texto="sinal fraco" data-desc="Um mundo ainda sem nome."><canvas width="36" height="36"></canvas><span class="sr">Mundo sem nome</span></button>
+        <canvas class="lua" role="img" aria-label="Uma goiaba-lua com um gato preto e branco deitado em cima, o símbolo da Goiaba Lunar, iluminada como a lua de hoje"></canvas>
+        <span class="orbita frente" aria-hidden="true"></span>
+        <button class="planeta" type="button" style="--cor: #f6871e" aria-haspopup="dialog" aria-label="Cindra, no ar. Organize a vida falando." data-planeta="cindra" data-nome="Cindra" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #3fa06c" aria-haspopup="dialog" aria-label="Mangue, no ar. Histórias que se ramificam." data-planeta="mangue" data-nome="Mangue" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #8a7be0" aria-haspopup="dialog" aria-label="Commission Match, prévia. Obras com o preço à vista." data-planeta="commissionmatch" data-nome="Commission Match" data-st="previa" data-st-texto="prévia"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #8d86b8" aria-haspopup="dialog" aria-label="Mundo sem nome, sinal fraco. Um mundo ainda sem nome." data-planeta="misterio" data-nome="???" data-st="sinal" data-st-texto="sinal fraco"><canvas></canvas></button>
       </div>
-      <div class="legenda">
-        <p class="linha"><a class="nome" href="https://gabriel.goiabalunar.tech/" target="_blank" rel="noopener">Goiaba Lunar ↗</a></p>
-        <p class="desc" aria-hidden="true">Meu estúdio. Passe por cada planeta.</p>
-        <p class="sr" aria-live="polite"></p>
+      <!-- The world in front, being used by the visitor's guava (js/previas.js); pressing it goes in. -->
+      <div class="previa">
+        <button class="previa-tela" type="button" aria-haspopup="dialog" aria-label="Entrar em Cindra"><canvas></canvas><span class="balao" aria-hidden="true" hidden></span><span class="entrar" aria-hidden="true">Entrar<i class="seta"></i></span></button>
+        <p class="linha"><b class="nome">Cindra</b><span class="st ar">no ar</span><a href="https://goiabalunar.tech/" target="_blank" rel="noopener">Goiaba Lunar ↗</a></p>
       </div>
     </section>
   </main>
 
   <div class="arena">
-    <canvas class="serra" aria-hidden="true"></canvas>
-    <div class="chao" aria-hidden="true"></div>
     <div class="lutador" role="img" aria-label="Juca, um lutador em pixel art, treinando golpes no ar."></div>
   </div>
 </div>
+<!-- The worlds: a planet chosen above flies into its .mundo-astro, ceu.js dresses the page behind in its colours, and the
+     product runs in front of it (js/demos.js). -->
+<dialog class="mundo" style="--cor: #f6871e" data-mundo="cindra" aria-labelledby="m-cindra">
+  <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
+  <div class="mundo-copia">
+    <p class="st ar">no ar</p>
+    <h2 id="m-cindra">Cindra</h2>
+    <p class="tag">Organize a vida só falando.</p>
+    <p class="apoio">Fale o que está na cabeça, digitando ou em voz alta. A Ember entrega cada coisa a quem cuida dela: agenda, tarefas, dinheiro, metas e listas. No Android e no navegador.</p>
+    <p class="contato"><a class="px-btn" href="https://cindra.app" target="_blank" rel="noopener">Visitar cindra.app ↗</a><button class="px-link" type="button" data-proximo>Próximo mundo<i class="seta" aria-hidden="true"></i></button></p>
+  </div>
+  <div class="mundo-cena">
+    <span class="mundo-astro" aria-hidden="true"></span>
+    <div class="demo-area">
+      <div class="demo-box"><div class="demo-k cin" data-demo="cindra" data-w="664" data-h="872" data-wn="419" data-hn="652">
+        <div class="cin-elenco">
+          <p class="cin-rotulo">Quem cuida do quê</p>
+          <ul>
+            <li><button type="button" data-falar><img src="assets/images/mundos/cindra/ember.webp" alt="" width="96" height="96"><b>Ember</b><span>conversa</span></button></li>
+            <li><button type="button" data-area="home"><img src="assets/images/mundos/cindra/thistle.webp" alt="" width="96" height="96"><b>Thistle</b><span>Agenda</span></button></li>
+            <li><button type="button" data-area="tasks"><img src="assets/images/mundos/cindra/pip.webp" alt="" width="96" height="96"><b>Pip</b><span>Tarefas e hábitos</span></button></li>
+            <li><button type="button" data-area="finance"><img src="assets/images/mundos/cindra/fern.webp" alt="" width="96" height="96"><b>Fern</b><span>Finanças</span></button></li>
+            <li><button type="button" data-area="objectives"><img src="assets/images/mundos/cindra/bramble.webp" alt="" width="96" height="96"><b>Bramble</b><span>Objetivos</span></button></li>
+            <li><button type="button" data-area="shopping"><img src="assets/images/mundos/cindra/kernel.webp" alt="" width="96" height="96"><b>Kernel</b><span>Compras</span></button></li>
+            <li><button type="button" data-area="skills"><img src="assets/images/mundos/cindra/mote.webp" alt="" width="96" height="96"><b>Mote</b><span>Habilidades</span></button></li>
+            <li><button type="button" data-area="projects"><img src="assets/images/mundos/cindra/loom.webp" alt="" width="96" height="96"><b>Loom</b><span>Projetos</span></button></li>
+            <li><button type="button" data-area="space"><img src="assets/images/mundos/cindra/wisp.webp" alt="" width="96" height="96"><b>Wisp</b><span>Meu espaço</span></button></li>
+          </ul>
+        </div>
+        <div class="cin-fone">
+          <div class="cin-tela">
+            <img class="cin-home" src="assets/images/mundos/cindra/home.webp" alt="O Cindra aberto no celular: bom dia da Ember, a agenda de hoje, hábitos e tarefas." width="391" height="844" loading="lazy" decoding="async">
+            <button class="cin-barra" type="button" data-falar aria-label="Falar com a Ember"></button>
+            <!-- Ember's conversation, as the app draws it (cindra apps/mobile src/components/ember: EmberScreen,
+                 EmberChatTurn, EmberSlipTable, EmberComposer); demos.js plays the turns. -->
+            <section class="ce" aria-label="Conversa com a Ember">
+              <p class="ce-hora">9:41<i></i></p>
+              <div class="ce-top">
+                <button class="ce-ico" type="button" data-voltar aria-label="Voltar"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128H32M104 56 32 128l72 72"/></svg></button>
+                <img class="ce-av" src="assets/images/mundos/cindra/ember.webp" alt="" width="96" height="96">
+                <p class="ce-id"><b>Ember</b><span class="ce-status">um pouco de companhia</span></p>
+                <span class="ce-ico"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 24l22 74 74 30-74 30-22 74-22-74-74-30 74-30z"/></svg></span>
+                <span class="ce-ico"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 32a96 96 0 0 0-83 144l-13 48 48-13A96 96 0 1 0 128 32z"/></svg></span>
+                <span class="ce-ico"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40 80h88M176 80h40M40 176h40M128 176h88M152 56v48M104 152v48"/></svg></span>
+              </div>
+              <div class="ce-lista" aria-live="polite">
+                <div class="ce-lar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="assets/images/mundos/cindra/ember.webp" alt="" width="96" height="96"><b></b></div>
+                <div class="ce-diz"><span class="ce-tab">Ember</span><p>Oi, Sam. O que está passando pela sua cabeça?</p></div>
+              </div>
+              <button class="ce-compor" type="button" data-falar aria-label="Contar algo para a Ember"><span class="ce-texto">Escreva qualquer coisa…</span><span class="ce-mic"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 24a32 32 0 0 1 32 32v64a32 32 0 0 1-64 0V56a32 32 0 0 1 32-32zM64 120a64 64 0 0 0 128 0M128 184v40"/></svg><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 216V40M56 112l72-72 72 72"/></svg></span></button>
+            </section>
+            <div class="cin-areas">
+              <img data-tela="tasks" src="assets/images/mundos/cindra/tasks.webp" alt="Tarefas e hábitos, com o Pip." width="391" height="844" loading="lazy" decoding="async">
+              <img data-tela="finance" src="assets/images/mundos/cindra/finance.webp" alt="Finanças, com a Fern: quanto ainda dá para gastar no mês." width="391" height="844" loading="lazy" decoding="async">
+              <img data-tela="objectives" src="assets/images/mundos/cindra/objectives.webp" alt="Objetivos, com o Bramble: um ovo que choca conforme a meta avança." width="391" height="844" loading="lazy" decoding="async">
+              <img data-tela="shopping" src="assets/images/mundos/cindra/shopping.webp" alt="Compras, com o Kernel: a lista por corredor." width="391" height="844" loading="lazy" decoding="async">
+              <img data-tela="skills" src="assets/images/mundos/cindra/skills.webp" alt="Habilidades e hobbies: cada uma é uma constelação no céu, como Leitura, Musculação, Corrida e Idiomas, com o que aconteceu de bom em cada." width="390" height="844" loading="lazy" decoding="async">
+              <img data-tela="projects" src="assets/images/mundos/cindra/projects.webp" alt="Projetos, com o Loom: o próximo passo de cada um." width="391" height="844" loading="lazy" decoding="async">
+              <img data-tela="space" src="assets/images/mundos/cindra/space.webp" alt="Meu espaço, com o Wisp: links, receitas e ideias guardadas." width="391" height="844" loading="lazy" decoding="async">
+              <button class="cin-voltar" type="button" aria-label="Voltar ao início"></button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <p class="demo-dica"><i class="seta" aria-hidden="true"></i>fale com a Ember ou toque num amigo</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="mundo" style="--cor: #3fa06c" data-mundo="mangue" aria-labelledby="m-mangue">
+  <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
+  <div class="mundo-copia">
+    <p class="st ar">no ar</p>
+    <h2 id="m-mangue">Mangue</h2>
+    <p class="tag">Histórias que se ramificam, sem perder o fio.</p>
+    <p class="apoio">Um estúdio de escrita para ficção interativa, visual novels e diálogos de jogos. Você escreve numa página, como num livro, e o Mangue desenha o mapa de cada caminho, escolha e consequência.</p>
+    <p class="contato"><a class="px-btn" href="https://mangue.ink" target="_blank" rel="noopener">Visitar mangue.ink ↗</a><button class="px-link" type="button" data-proximo>Próximo mundo<i class="seta" aria-hidden="true"></i></button></p>
+  </div>
+  <div class="mundo-cena">
+    <span class="mundo-astro" aria-hidden="true"></span>
+    <div class="demo-area">
+      <div class="demo-box"><div class="demo-k janela mg" data-demo="mangue" data-w="760" data-h="590" data-wn="420" data-hn="640">
+        <p class="janela-barra"><span aria-hidden="true">■ ■ ■</span>mangue.ink · Os Sinos de Emberwick</p>
+        <div class="mg-top"><img src="assets/images/mundos/mangue/logo.webp" alt="" width="64" height="64"><span>Os Sinos de Emberwick</span><span class="mg-sep">›</span><b class="mg-onde"></b><span class="mg-salvo">✓ Salvo</span><span class="mg-jogar">▷ Jogar</span></div>
+        <div class="mg-corpo">
+          <article class="mg-ler" aria-live="polite">
+            <img class="mg-arte" data-arte="mercado" src="assets/images/mundos/mangue/market.webp" alt="" width="960" height="540" loading="lazy">
+            <img class="mg-arte" data-arte="acampamento" src="assets/images/mundos/mangue/camp.webp" alt="" width="960" height="540" loading="lazy">
+            <img class="mg-arte mg-retrato" data-arte="banca" src="assets/images/mundos/mangue/maren.webp" alt="" width="400" height="400" loading="lazy">
+            <div class="mg-pagina"></div>
+          </article>
+          <aside class="mg-lado">
+            <p class="mg-cab"><span>⑂ Todos os caminhos</span><small>6 cenas</small></p>
+            <div class="mg-mapa">
+              <svg class="mg-fios" viewBox="0 0 330 262" aria-hidden="true"></svg>
+            </div>
+            <div class="mg-estado">
+              <p class="mg-cab"><span>Este caminho</span></p>
+              <p><span># Confiança</span><b data-v="conf">0</b></p>
+              <p><span>⚷ Tem a chave</span><b data-v="chave">desligado</b></p>
+              <p><span>♪ Sinos ouvidos</span><b data-v="sinos">desligado</b></p>
+            </div>
+          </aside>
+        </div>
+        <span class="mg-cabecas" hidden><img data-quem="maren" src="assets/images/mundos/mangue/head-maren.webp" alt="" width="160" height="160"><img data-quem="vesna" src="assets/images/mundos/mangue/head-vesna.webp" alt="" width="160" height="160"><img data-quem="bram" src="assets/images/mundos/mangue/head-bram.webp" alt="" width="160" height="160"></span>
+      </div></div>
+      <p class="demo-dica"><i class="seta" aria-hidden="true"></i>escolha um caminho, ou toque numa cena do mapa</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="mundo" style="--cor: #8a7be0" data-mundo="commissionmatch" aria-labelledby="m-commissionmatch">
+  <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
+  <div class="mundo-copia">
+    <p class="st previa">prévia</p>
+    <h2 id="m-commissionmatch">Commission Match</h2>
+    <p class="tag">Toda obra com o preço à vista.</p>
+    <p class="apoio">Um mural de artistas de encomenda em que cada peça mostra quanto custa, na moeda de quem está olhando. Você escolhe pelo traço e pelo bolso, e fala direto com quem desenha.</p>
+    <p class="contato"><a class="px-btn" href="https://commissionmatch.art" target="_blank" rel="noopener">Visitar commissionmatch.art ↗</a><button class="px-link" type="button" data-proximo>Próximo mundo<i class="seta" aria-hidden="true"></i></button></p>
+  </div>
+  <div class="mundo-cena">
+    <span class="mundo-astro" aria-hidden="true"></span>
+    <div class="demo-area">
+      <div class="demo-box"><div class="demo-k janela cm" data-demo="cm" data-w="720" data-h="596" data-wn="420" data-hn="648">
+        <p class="janela-barra"><span aria-hidden="true">■ ■ ■</span>commissionmatch.art/marketplace</p>
+        <div class="cm-nav"><img src="assets/images/mundos/cm/logo.webp" alt="" width="57" height="64"><b>CommissionMatch</b><span>For artists</span><span>Sign in</span></div>
+        <div class="cm-brief">
+          <p class="cm-wall">❧ The wall ☙</p>
+          <div class="cm-campos">
+            <p class="cm-campo"><span>I’d like</span><i>a character portrait</i></p>
+            <label class="cm-campo"><span>My budget (<em class="cm-cod">BRL</em>)</span><i class="cm-orc"></i><input class="cm-faixa" type="range" min="12" max="60" step="1" value="36" aria-label="Orçamento"></label>
+            <label class="cm-campo"><span>Where I live</span><select class="cm-pais" aria-label="Onde eu moro"><option value="BRL">Brazil</option><option value="USD">United States</option><option value="EUR">Germany</option><option value="JPY">Japan</option></select></label>
+          </div>
+          <p class="cm-nota">Prices shown in <span class="cm-moeda">Brazilian reais (BRL)</span>, converted from each artist’s own currency.</p>
+        </div>
+        <p class="cm-aviso">These are example stalls, not real artists. <span class="cm-conta"></span></p>
+        <ul class="cm-grade">
+          <li data-eur="31" data-pago="28"><figure><img src="assets/images/mundos/cm/pearl.webp" alt="Moça com Brinco de Pérola, de Vermeer, como peça de exemplo" width="341" height="400" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Ana Ribeiro</b><small>Watercolour &amp; ink · Brazil</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+          <li data-eur="38" data-pago="42"><figure><img src="assets/images/mundos/cm/wave.webp" alt="A Grande Onda de Kanagawa, de Hokusai, como peça de exemplo" width="400" height="274" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Haru Sato</b><small>Manga &amp; covers · Japan</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+          <li data-eur="26" data-pago="24"><figure><img src="assets/images/mundos/cm/impression.webp" alt="Impressão, Nascer do Sol, de Monet, como peça de exemplo" width="400" height="311" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Lena Voss</b><small>Loose watercolour · Germany</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+          <li data-eur="30" data-pago="33"><figure><img src="assets/images/mundos/cm/kiss.webp" alt="O Beijo, de Klimt, como peça de exemplo" width="399" height="400" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Sofia García</b><small>Pet portraits · Spain</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+          <li data-eur="22" data-pago="19"><figure><img src="assets/images/mundos/cm/starry.webp" alt="A Noite Estrelada, de Van Gogh, como peça de exemplo" width="400" height="316" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Emma Laurent</b><small>Game icons · France</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+          <li data-eur="44" data-pago="48"><figure><img src="assets/images/mundos/cm/garden.webp" alt="O Jardim das Delícias Terrenas, de Bosch, como peça de exemplo" width="400" height="228" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Priya Sharma</b><small>Picture books · India</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
+        </ul>
+      </div></div>
+      <p class="demo-dica"><i class="seta" aria-hidden="true"></i>mexa no orçamento ou troque de país</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="mundo" style="--cor: #8d86b8" data-mundo="misterio" aria-labelledby="m-misterio">
+  <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
+  <div class="mundo-copia">
+    <p class="st sinal">sinal fraco</p>
+    <h2 id="m-misterio"><span aria-hidden="true">???</span><span class="sr">Mundo sem nome</span></h2>
+    <p class="tag">Um mundo que ainda não tem nome.</p>
+    <p class="apoio">Ninguém pousou aqui ainda.</p>
+    <p class="contato"><button class="px-link" type="button" data-proximo>Próximo mundo<i class="seta" aria-hidden="true"></i></button></p>
+  </div>
+  <div class="mundo-cena">
+    <span class="mundo-astro" aria-hidden="true"></span>
+  </div>
+</dialog>
+<dialog class="mundo contato-mundo" style="--cor: #fa6187" data-mundo="ciclope" aria-labelledby="m-ciclope">
+  <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
+  <div class="mundo-copia">
+    <h2 id="m-ciclope">Tem uma ideia gigante?</h2>
+    <p class="apoio">Pode contar. Eu sou mais tranquilo que o meu segurança.</p>
+    <form class="carta">
+      <label>Seu nome<input name="nome" autocomplete="name" required maxlength="100"></label>
+      <label>Sua ideia<textarea name="ideia" rows="4" required maxlength="1200"></textarea></label>
+      <p class="contato"><button class="px-btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-envelope"/></svg>Enviar por e-mail</button><span>gscdevelop@outlook.com</span></p>
+      <p class="carta-aviso" role="status"></p>
+    </form>
+  </div>
+  <figure class="ciclope">
+    <canvas aria-hidden="true"></canvas>
+    <span class="balao" aria-hidden="true" hidden></span>
+    <figcaption><span class="ciclope-dica">Cuidado. Ele leva o espaço pessoal a sério.</span><button class="px-link" type="button" data-provoca>Provocar o ciclope<i class="seta" aria-hidden="true"></i></button></figcaption>
+  </figure>
+</dialog>
 <div class="ko" aria-hidden="true">K.O.</div>
 </body>
 </html>
