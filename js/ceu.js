@@ -1,4 +1,4 @@
-// The sky behind the whole page, in dithered pixels the size of Juca's. It opens at the visitor's own hour, the HUD
+// The sky behind the whole page, in dithered pixels the size of Juca's. It opens at the visitor's own hour, the
 // clock turns day into night, a K.O. brings the next morning, and each studio world has a sky and a land of its own.
 // window.Ceu = { corre(hour, ms), mundo(name | null, x, y) }.
 (() => {
@@ -153,7 +153,7 @@
   function semeia() {
     // No stars behind words.
     const topo = canvas.getBoundingClientRect();
-    const quieto = [...document.querySelectorAll('.lado, .relogio, .intro > *, .previa')].map((e) => {
+    const quieto = [...document.querySelectorAll('.topo > *, .intro > *, .previa')].map((e) => {
       const r = e.getBoundingClientRect();
       return [(r.left - topo.left) / S - 3, (r.top - topo.top) / S - 3, (r.right - topo.left) / S + 3, (r.bottom - topo.top) / S + 3];
     });

@@ -1,7 +1,8 @@
-// "Tem uma ideia gigante?": the contact form, and the cyclops who guards it. He watches the visitor's guava, bonks it
-// with his club when it comes into reach, and eats it when it gets near his mouth; while someone writes he puts the club
-// down and reads along. The drawing and the joints are the old portfolio's (arquivo/persona/js/contact-scene.js), drawn
-// here on a small canvas and brought down to a few colours with the page's own dither.
+// "Tem uma ideia gigante?": the contact form, and the cyclops who guards it. There the cursor is a little head: he watches
+// it, bonks it with his club when it comes into reach (it remembers, in bumps), and eats it when it gets near his mouth;
+// while someone writes he puts the club down and reads along. The drawing, the joints and the head are the old
+// portfolio's (arquivo/persona/js/contact-scene.js), drawn here on small canvases and brought down to a few colours with
+// the page's own dither.
 (() => {
   'use strict';
   const { clamp, bayer, hash, hex } = Tinta;
@@ -15,7 +16,7 @@
     e.preventDefault();
     const para = document.querySelector('[data-contato]').href.split('?')[0], { nome, ideia } = Object.fromEntries(new FormData(form));
     location.href = `${para}?subject=${encodeURIComponent(`Uma ideia de ${nome.trim()}`)}&body=${encodeURIComponent(`${ideia.trim()}\r\n\r\n${nome.trim()}`)}`;
-    aviso.textContent = 'Deixei a mensagem pronta no seu app de e-mail, falta só enviar. Se nada abriu, escreva para o endereço acima.';
+    aviso.textContent = 'Abri seu e-mail. Agora é só enviar!';
     humor('festa');
     setTimeout(() => { if (estado === 'festa') humor(form.contains(document.activeElement) ? 'calmo' : 'atento'); }, 4200);
   });
@@ -70,9 +71,14 @@
   const CONTRALUZ = hex('#ffb879'), CONTRALUZ_FRACA = hex('#8f4a34'); // a warm rim keeps his outline off the dark
 
   let S, u = 1, W = 0, H = 0, fx = 0, fy = 0; // S: CSS px per pixel; u: pixels per unit; (fx, fy): where his feet are
-  const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), ctx = canvas.getContext('2d');
-  const goiaba = new Image();
-  goiaba.src = 'assets/images/goiabinha.webp';
+  let RAIO = 14; // the little head's radius, in pixels
+  const papel = () => document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const gigante = papel(), rosto = papel(), ctx = canvas.getContext('2d');
+  let g = gigante; // where the inking below goes: his canvas, or the little head's
+  // The head has a canvas of its own, so it can go anywhere on the page, not only over his.
+  const mini = document.createElement('canvas'), mtx = mini.getContext('2d');
+  mini.className = 'cabeca'; mini.ariaHidden = 'true'; mini.hidden = true;
+  dialogo.append(mini);
   // He faces the form, so his units run right to left on the page.
   const local = (x, y) => [265 - (x - fx) / u, 470 + (y - fy) / u];
   const naTela = (lx, ly) => [fx - (lx - 265) * u, fy + (ly - 470) * u];
@@ -83,20 +89,15 @@
     W = Math.ceil(w / S); H = Math.ceil(h / S);
     u = Math.min((h - 96) / 436, w / 490) / S;
     fx = Math.round(W - 158 * u); fy = H - Math.round(4 * u) - 2;
-    for (const c of [canvas, g.canvas]) { c.width = W; c.height = H; }
+    for (const c of [canvas, gigante.canvas]) { c.width = W; c.height = H; }
+    RAIO = 25 * u;
+    for (const c of [mini, rosto.canvas]) c.width = c.height = 4 * Math.ceil(RAIO);
+    mini.style.width = mini.style.height = `${mini.width * S}px`;
     canvas.style.width = `${W * S}px`; canvas.style.height = `${H * S}px`;
   }
 
   // ---- Down to pixels: each colour goes to the nearest of a few, nudged by the dither so half tones become a pattern.
   const paleta = CORES.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-  goiaba.addEventListener('load', () => { // the guava keeps its own colours
-    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    c.drawImage(goiaba, 0, 0);
-    const d = c.getImageData(0, 0, goiaba.width, goiaba.height).data, novas = new Set();
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) novas.add(`${d[i]},${d[i + 1]},${d[i + 2]}`);
-    paleta.push(...[...novas].map((s) => s.split(',').map(Number)));
-    perto.fill(0);
-  });
   const perto = new Uint32Array(32768); // nearest colour by 15-bit RGB, filled as it is asked for
   const chapadas = new Set(paleta.map(([r, v, b]) => (0xff000000 | b << 16 | v << 8 | r) >>> 0)); // already in the palette: left alone
   function maisPerto(i) {
@@ -105,8 +106,8 @@
     for (const [R, V, B] of paleta) { const d = 3 * (R - r) ** 2 + 6 * (V - v) ** 2 + 2 * (B - b) ** 2; if (d < melhor) { melhor = d; cor = [R, V, B]; } }
     return perto[i] = (0xff000000 | cor[2] << 16 | cor[1] << 8 | cor[0]) >>> 0;
   }
-  function pixela() {
-    const img = g.getImageData(0, 0, W, H), d = img.data, px = new Uint32Array(d.buffer), quinze = (v) => clamp(v, 0, 255) >> 3;
+  function pixela(para, chao) {
+    const { width: W, height: H } = g.canvas, img = g.getImageData(0, 0, W, H), d = img.data, px = new Uint32Array(d.buffer), quinze = (v) => clamp(v, 0, 255) >> 3;
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
       const o = i * 4;
       if (d[o + 3] < 128) { px[i] = 0; continue; }
@@ -115,8 +116,8 @@
       px[i] = perto[k] || maisPerto(k);
     }
     const chapado = px.slice();
-    for (let y = 1, i = W; y < H - 1; y++) for (let x = 0; x < W; x++, i++) if (!chapado[i] && y < fy - 3) px[i] = chapado[i + 1] || chapado[i + W] ? CONTRALUZ : chapado[i - 1] ? CONTRALUZ_FRACA : 0;
-    ctx.putImageData(img, 0, 0);
+    for (let y = 1, i = W; y < H - 1; y++) for (let x = 0; x < W; x++, i++) if (!chapado[i] && y < chao) px[i] = chapado[i + 1] || chapado[i + W] ? CONTRALUZ : chapado[i - 1] ? CONTRALUZ_FRACA : 0;
+    para.putImageData(img, 0, 0);
   }
 
   // ---- Inking.
@@ -164,7 +165,6 @@
     const a1 = Math.atan2(dy, dx) - ponta(lo).phi;
     return { a1, a2: a1 + D2(lo), a3: a1 + D2(lo) + D3(lo) };
   }
-  const RAIO = 8; // the guava's radius, in pixels
   function mira(lx, ly) { // where the crown must land to come down on top of it, and which way it travels there
     const dx = lx - S0[0], dy = ly - S0[1], d = Math.hypot(dx, dy) || 1, n = [-dy / d, dx / d], fora = 27 + RAIO / u * .62;
     return { x: lx - n[0] * fora, y: ly - n[1] * fora, n };
@@ -177,7 +177,7 @@
 
   // ---- State.
   let agora = 0, ligado = false, estado = 'atento', golpe = null, refeicao = null, isca = null, ultimo = { fim: -99, x: -999, y: -999, pegou: true };
-  let desde = null, hm = -99, galos = 0, fome = false, queixo = 0, pisca = 2, olhar = [0, 0], olharAte = 0, leitura = [.8, .3], impacto = null, falaAte = 0;
+  let desde = null, hm = -99, galos = 0, fome = false, queixo = 0, pisca = 2, olhar = [0, 0], olharAte = 0, leitura = [.8, .3], impacto = null, tombo = 0, falaAte = 0;
   const ponteiro = { x: 0, y: 0, dentro: false, livre: false };
   const T_ARMA = .4, T_DESCE = .47, T_BATE = .59, T_SEGURA = .97, T_FIM = 1.5;
   const COME = { suga: .5, mastiga: .56, engole: 1.74, gostou: 2, volta: 2.55, fim: 3.1 };
@@ -213,15 +213,67 @@
     g.restore();
     const c = cabecinha(), h = refeicao && voo(agora - refeicao.t0);
     g.setTransform(1, 0, 0, 1, ox, oy);
-    if (h && !h.dentro) guava(h.x, h.y, h.z, 1);
-    else if (c && isca && !refeicao) guava(c[0], c[1], 1, impacto && agora - impacto < 1.2 ? 3 : 0, impacto && agora - impacto < .12 ? .55 : 1);
+    if (h && !h.dentro) visitante(h.x, h.y, h);
+    else if (c && isca && !refeicao) visitante(...c);
     estouro();
-    pixela();
+    pixela(ctx, fy - 3);
+    cursor();
   }
-  function guava(x, y, z = 1, quadro = 0, amassa = 1) {
-    const l = Math.max(2, Math.round(16 * z)), a = Math.round(l * amassa);
-    g.imageSmoothingEnabled = false;
-    if (goiaba.complete && goiaba.width) g.drawImage(goiaba, quadro * 16, 0, 16, 16, Math.round(x - l / 2), Math.round(y - l / 2) + l - a, l, a);
+  // ---- The visitor: a little head, in its own 40-unit box with the middle at (20, 20).
+  const V = {
+    orelhas: P('M8 18c-5-4-7 2-4 6l4 2m24-8c5-4 7 2 4 6l-4 2'), cranio: P('M8 17C7 8 12 3 20 3c9 0 14 6 13 15l-1 9c-1 5-7 10-12 10S9 32 8 27Z'),
+    cabelo: P('M7.7 17.4C6.6 7.6 12 3 20 3c9 0 14.4 6 13.1 15.2-1.4-3.4-3.6-6.6-6-8.4-3.4 2.3-9.4 2.7-13 .4-1.7 3-3.9 5.3-6.4 7.2Z'), topete: P('M19.4 3.6c-1.4-2.4-.4-4.8 2.6-5.6-.8 1.6-.4 3.4.8 5'),
+    nariz: P('m20 21-2 5 3 1'), sorriso: P('m14 30c3 2.6 8 2.6 11-.6'), tremor: P('M14 31c2-2 3 1.4 5 0s3-1.4 5 0'), calmas: P('m10.5 16.5 5.5-1m7.5-.5c2-1 4 0 5.5 1'), aflitas: P('M10 17.200l5.6-3m8.8-.4 5.6 3'),
+    xis: P('M11.5 18.500l5 5m0-5-5 5M23.5 17.500l5 5m0-5-5 5'), suor: P('M36 5c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6Z'), curativo: P('M-5.5-3.500l11 7m0-7-11 7'),
+  };
+  const ricochete = (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; // past the mark, then back
+  function visitante(x, y, { z = 1, giro = 0, puxa = 0, dir = 0 } = {}) {
+    const k = RAIO / 17 * z, t = impacto === null ? 99 : agora - impacto;
+    const medo = golpe ? agora - golpe.t0 < T_BATE : desde !== null || (!!refeicao && agora - refeicao.t0 < COME.suga);
+    g.save(); g.setTransform(k, 0, 0, k, x, y);
+    if (puxa) { g.rotate(dir); g.scale(1 + puxa, 1 - puxa * .45); g.rotate(-dir); } // stretched along its flight into his mouth
+    g.rotate(giro);
+    if (t < .7) { // squashed along the blow, then springing back
+      const e = t / .7, a = e < .14 ? mix(1, .5, e / .14) : e < .36 ? .5 : e < .7 ? mix(.5, 1.22, (e - .36) / .34) : e < .87 ? mix(1.22, .93, (e - .7) / .17) : mix(.93, 1, (e - .87) / .13);
+      g.rotate(tombo); g.scale(a, Math.min(1.45, 1 / Math.sqrt(a))); g.rotate(-tombo);
+    }
+    g.translate(-20, -20);
+    if (galos) { // a bump under the hair, bigger each time; the third gets a plaster
+      const r = (3.4 + Math.min(galos, 3) * 1.4) * (t < 2 ? Math.max(galos > 1 ? .7 : 0, ricochete(clamp((t - .08) / .3, 0, 1))) : 1);
+      if (r > .5) {
+        const galo = new Path2D(); galo.ellipse(24, 4 - r * .6, r * 1.05, r, -.2, 0, TAU);
+        tinge(galo, LINGUA, 2);
+        if (galos >= 3) { g.save(); g.translate(24, 3 - r * .6); g.scale(.7, .7); risca(V.curativo, 2.4, BRANCO); g.restore(); }
+      }
+    }
+    tinge(V.orelhas, '#ffe3bf', 2.2); tinge(V.cranio, '#ffe3bf', 2.2);
+    g.fillStyle = '#e8a864'; g.fillRect(9.5, 25, 4, 2.5); g.fillRect(27, 24.5, 4, 2.5);
+    tinge(V.cabelo, '#83452f', 2); risca(V.topete, 2.2); risca(V.nariz, 1.5, '#935058');
+    if (t < 1.7) { risca(V.xis, 2.2); g.fillStyle = BOCA; g.beginPath(); g.ellipse(20, 31, 2.6, 3, 0, 0, TAU); g.fill(); } else {
+      risca(medo ? V.aflitas : V.calmas, 1.8);
+      g.fillStyle = TINTA; for (const [ex, ey] of [[13.8, 21.5], [26, 20.5]]) { const r = medo ? 2.7 : 1.9; g.beginPath(); g.ellipse(ex, ey, r, r * 1.2, 0, 0, TAU); g.fill(); }
+      if (medo) { g.fillStyle = BRANCO; g.fillRect(13.8, 19.3, 1.6, 1.6); g.fillRect(26, 18.3, 1.6, 1.6); }
+      risca(medo ? V.tremor : V.sorriso, 1.8);
+      if (medo) { g.translate(0, (agora * 1.4) % 1 * 4); tinge(V.suor, '#8fa0f0', 1.4); g.translate(0, -((agora * 1.4) % 1) * 4); }
+    }
+    if (t < 2.3) for (let i = 0; i < 3; i++) { // dizzy stars
+      const a = t * 5.2 + i * TAU / 3, r = 4.5 * clamp(1 - (t - 1.6) / .7, 0, 1) * (Math.sin(a) > 0 ? 1.1 : .8), sx = 20 + Math.cos(a) * 21, sy = Math.sin(a) * 6, q = new Path2D();
+      for (let j = 0; j < 8; j++) q.lineTo(sx + Math.cos(j * TAU / 8) * (j % 2 ? r * .4 : r), sy + Math.sin(j * TAU / 8) * (j % 2 ? r * .4 : r));
+      q.closePath(); tinge(q, OURO, 1.2);
+    }
+    g.restore();
+  }
+  // The head as the cursor: wherever he can see it. Over the form and the buttons, the normal one.
+  function cursor() {
+    const t = refeicao ? agora - refeicao.t0 : 99, c = !still && ligado && !isca && cabecinha(), some = refeicao && t < COME.volta;
+    document.documentElement.classList.toggle('com-cabeca', !!c);
+    mini.hidden = !c || some;
+    if (mini.hidden) return;
+    g = rosto;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, mini.width, mini.height);
+    visitante(mini.width / 2, mini.width / 2, { z: refeicao ? Math.max(.05, ricochete(clamp((t - COME.volta) / .3, 0, 1))) : 1 }); // after a meal, a new one pops up
+    pixela(mtx, mini.height);
+    g = gigante;
   }
   function bracoDaClava() {
     const { E, M } = cadeia(corpo), lado = Math.sin(corpo.a2 - corpo.a1) < 0 ? -1 : 1, ux = Math.cos(corpo.a1), uy = Math.sin(corpo.a1), vx = Math.cos(corpo.a2), vy = Math.sin(corpo.a2);
@@ -283,7 +335,7 @@
     g.save(); g.clip(p);
     if (j > 6) { g.fillStyle = LINGUA; g.beginPath(); g.ellipse(254, 243 + j, 21, 11, 0, 0, TAU); g.fill(); }
     const h = refeicao && voo(agora - refeicao.t0);
-    if (h?.dentro) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); guava(h.x, h.y, h.z, 3); g.restore(); }
+    if (h?.dentro) visitante(h.x, h.y, h);
     if (f.grit > .3) { g.fillStyle = BRANCO; g.fill(P('M215 222C238 233 266 234 293 218V232C266 244 238 243 215 232Z')); risca(P('M232 228v9m11-6v10m12-10v10m12-10v9m11-12v8'), 1.8); }
     g.restore();
     risca(p, 2.4);
@@ -344,40 +396,41 @@
     if (m === 'festa') fala('Boa!', 2.4);
     if (still && ligado) { passo(1); desenha(); }
   }
-  const cabecinha = () => (isca ? [isca.x, isca.y] : ponteiro.dentro && ponteiro.livre && estado === 'atento' ? [ponteiro.x, ponteiro.y] : null); // where the guava's middle is
-  const cursor = (classe, ligada) => document.querySelector('.mira')?.classList.toggle(classe, ligada);
+  const cabecinha = () => (isca ? [isca.x, isca.y] : ponteiro.dentro && ponteiro.livre && estado === 'atento' ? [ponteiro.x, ponteiro.y] : null); // where the little head is
   function bater(alvo) {
     if (alvo) isca = { x: alvo[0], y: alvo[1], ate: agora + T_FIM + 1.4 };
     golpe = { t0: agora, de: { a1: corpo.a1, a2: corpo.a2, a3: corpo.a3 }, lean: corpo.lean, tilt: corpo.tilt, bracoE: corpo.bracoE, para: REPOUSO, pose: null, pegou: null };
     fala('Ei!', .6); avisa('Ei… cuidado com a cabeça.');
   }
-  function trava() { // the blow is aimed only now, so a quick guava can still get away
+  function trava() { // the blow is aimed only now, so a quick head can still get away
     const h = cabecinha() ?? naTela(...ISCA), a = mira(...local(...h));
     const dx = a.x - CINTURA[0], dy = a.y - CINTURA[1], c = Math.cos(-.06), s = Math.sin(-.06);
-    golpe.alvo = h;
+    golpe.alvo = h; golpe.n = a.n;
     golpe.pose = resolve(CINTURA[0] + dx * c - dy * s, CINTURA[1] + dx * s + dy * c + corpo.bob);
     golpe.para = isca ? REPOUSO : PRONTO;
   }
   function acerta() {
     const h = cabecinha(), [x, y] = golpe.alvo;
-    golpe.pegou = !!isca || !!(h && Math.hypot(h[0] - x, h[1] - y) < RAIO * 2);
+    golpe.pegou = !!isca || !!(h && Math.hypot(h[0] - x, h[1] - y) < RAIO * 1.35);
     ultimo = { fim: golpe.t0 + T_FIM, x, y, pegou: golpe.pegou };
     if (!golpe.pegou) { avisa('Por pouco. Ele precisa treinar a mira.'); return; }
-    galos++; impacto = agora; estrela = { x, y: y - RAIO, t0: agora };
+    galos++; impacto = agora; tombo = Math.atan2(golpe.n[1], -golpe.n[0]); estrela = { x, y: y - RAIO, t0: agora };
     avisa(galos >= 3 ? emPaz() : 'Nada que uma boa ideia não resolva.');
     const p = document.createElement('b');
     p.className = 'pof'; p.textContent = 'POF!'; p.ariaHidden = 'true';
     p.style.left = `${Math.max(100, x * S)}px`; p.style.bottom = `${(H - y + 14) * S}px`;
     p.addEventListener('animationend', (e) => { if (e.animationName === 'some') p.remove(); });
     figura.append(p);
-    if (!isca) { cursor('dor', true); setTimeout(() => cursor('dor', false), 900); }
   }
-  // The guava's flight into his mouth: it lifts, dives and shrinks; past the lips it is drawn inside them.
+  // The head's flight into his mouth: it lifts, dives and shrinks; past the lips it is drawn inside them.
   function voo(t) {
     const q = clamp((t - .06) / (COME.suga - .06), 0, 1);
     if (q >= 1) return null;
-    const k = suave(q / .65), [x, y] = naTela(254, 238 + f.jaw * .5), [x0, y0] = refeicao.de;
-    return { x: mix(x0, x, k), y: mix(y0, y, k) - Math.sin(Math.min(1, q / .65) * Math.PI) * 8, z: q < .65 ? mix(1, .7, k) : mix(.7, .3, (q - .65) / .35), dentro: q >= .65 };
+    const p = Math.min(1, q / .65), k = suave(p), [x, y] = naTela(254, 238 + f.jaw * .5), [x0, y0] = refeicao.de;
+    return {
+      x: mix(x0, x, k), y: mix(y0, y, k) - Math.sin(p * Math.PI) * 14 * u, z: q < .65 ? mix(1, .6, k) : mix(.6, .2, (q - .65) / .35), dentro: q >= .65,
+      giro: (x < x0 ? -1.1 : 1.1) * k, puxa: .35 * Math.sin(p * Math.PI), dir: Math.atan2(y - y0, x - x0),
+    };
   }
 
   function passo(dt) {
@@ -386,14 +439,13 @@
     if (!balao.hidden && agora > falaAte) balao.hidden = true;
     const h = cabecinha(), l = h && local(...h), perigo = !refeicao && !!l && alcanca(...l) && !still;
 
-    // Near his mouth the guava makes him hungry; in it, he eats it. Then a new one pops up.
+    // Near his mouth the head makes him hungry; in it, he eats it. Then a new one pops up.
     if (refeicao && agora - refeicao.t0 > COME.fim) refeicao = null;
     const [mx, my] = naTela(254, 232 - corpo.bob), dBoca = h && !isca ? Math.hypot(h[0] - mx, h[1] - my) : 1e9, bocado = 40 * u + RAIO * .4;
     const pode = !refeicao && !golpe && estado === 'atento' && !still;
     fome = pode && dBoca < bocado * 2.6;
     if (refeicao && !refeicao.glup && agora - refeicao.t0 >= COME.engole) { refeicao.glup = true; fala('Glup.', .7); }
     if (pode && dBoca < bocado) { refeicao = { t0: agora, de: h }; desde = null; fala('Nham!', 1.1); avisa('Nham. Ele estava com fome.'); }
-    cursor('comida', !!refeicao && agora - refeicao.t0 < COME.volta);
 
     // Does it swing?
     if (pode && h && !isca && !refeicao && perigo) {
@@ -457,7 +509,7 @@
     mede(); passo(still ? 1 : 0); desenha();
     if (!still) requestAnimationFrame(anda);
   });
-  dialogo.addEventListener('close', () => { ligado = false; balao.hidden = true; cursor('comida', false); figura.querySelectorAll('.pof').forEach((p) => p.remove()); });
+  dialogo.addEventListener('close', () => { ligado = false; balao.hidden = true; cursor(); figura.querySelectorAll('.pof').forEach((p) => p.remove()); });
   new ResizeObserver(() => { if (ligado) { mede(); desenha(); } }).observe(figura);
 
   const SEGURO = 'form, a, button, input, textarea, label';
@@ -465,23 +517,18 @@
   dialogo.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || !ligado) return;
     const [x, y] = onde(e);
-    Object.assign(ponteiro, { x: x + 21 / S, y: y + 21 / S, dentro: true, livre: !e.target.closest(SEGURO) && !form.contains(document.activeElement) }); // the cursor's hotspot is its fist
+    mini.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+    Object.assign(ponteiro, { x, y, dentro: true, livre: !e.target.closest(SEGURO) && !form.contains(document.activeElement) });
   }, { passive: true });
   dialogo.addEventListener('pointerleave', () => { ponteiro.dentro = false; });
   figura.addEventListener('pointerdown', (e) => {
     if (e.target.closest(SEGURO) || still || golpe || refeicao) return;
     if (e.pointerType !== 'touch') { const h = cabecinha(); if (h && alcanca(...local(...h))) bater(); return; }
-    // A tap puts a guava there, or as near as he can reach.
+    // A tap puts a head there, or as near as he can reach.
     let [lx, ly] = local(...onde(e));
     if (!alcanca(lx, ly)) [lx, ly] = ISCA;
     humor('atento');
     bater(naTela(lx, ly));
-  });
-  dialogo.querySelector('[data-provoca]').addEventListener('click', () => {
-    if (golpe || refeicao) return;
-    if (still) { avisa('Ele viu você. Hoje, resolveu deixar passar.'); return; }
-    humor('atento');
-    bater(naTela(...ISCA));
   });
   form.addEventListener('focusin', () => humor('calmo'));
   form.addEventListener('pointerenter', () => { if (!golpe && !refeicao) humor('calmo'); });

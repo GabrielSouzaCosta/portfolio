@@ -26,7 +26,7 @@
   const SPEED = { walk_guard: 22, walk_guard_back: 15 }; // sprite px a second; 22 is the game's walk speed
 
   const juca = document.querySelector('.lutador');
-  const arena = juca.parentElement;
+  const arena = juca.parentElement, barra = arena.querySelector('.barra');
   let x = 0, face = 1, lo = 0, hi = 0, queue = [], act = null, frame = 0, clock = 0, last = 0;
   let vida = 10, ko = false; // ten hits to a K.O.
   const ponteiro = { x: 0, y: 0, dentro: false }; // the visitor's pointer, in viewport px
@@ -87,6 +87,7 @@
   function draw() {
     juca.style.backgroundPosition = `${-frame * W * S}px ${-ANIM[act.anim].row * H * S}px`;
     juca.style.transform = `translateX(${x - BODY * S}px) scaleX(${face})`;
+    barra.style.transform = `translateX(${Math.round(x)}px)`;
   }
 
   function tick(now) {
@@ -122,13 +123,12 @@
   }
 
   // ---- The fight
-  const barra = document.querySelector('.p1 .barra');
   const koEl = document.querySelector('.ko');
-  const p2 = document.querySelector('.p2');
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mira = null;
   function mostraVida() {
     barra.style.setProperty('--vida', vida / 10);
+    barra.classList.toggle('ferido', vida < 10);
     barra.classList.toggle('baixa', vida > 0 && vida <= 3);
   }
   function faisca(cx, cy, defesa) {
@@ -179,7 +179,7 @@
     addEventListener('pointermove', (e) => {
       ponteiro.x = e.clientX; ponteiro.y = e.clientY; ponteiro.dentro = true;
       mira.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      mira.classList.add('on'); p2.classList.add('entrou');
+      mira.classList.add('on');
     });
     document.documentElement.addEventListener('pointerleave', () => { ponteiro.dentro = false; mira.classList.remove('on'); });
     addEventListener('pointerdown', () => { mira.classList.add('atk'); setTimeout(() => mira.classList.remove('atk'), 150); });

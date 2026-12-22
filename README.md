@@ -8,13 +8,12 @@ Meu portfólio como desenvolvedor: uma tela só, em pixel art, com o **Goiaba Lu
 
 HTML, CSS e JavaScript, sem framework.
 
-- O fundo é um céu em pixel art que abre na hora local do visitante ([`js/ceu.js`](js/ceu.js)). O relógio no meio do HUD faz anoitecer ou amanhecer, e a cor do texto acompanha.
-- No topo, um HUD de jogo de luta: o P1 sou eu, com barra de vida; o P2 é a vaga do visitante.
+- O fundo é um céu em pixel art que abre na hora local do visitante ([`js/ceu.js`](js/ceu.js)). O relógio no alto faz anoitecer ou amanhecer, e a cor do texto acompanha.
 - O Goiaba Lunar é uma goiaba-lua, iluminada na fase real da lua de hoje, com o gato do logo do estúdio em cima: de dia ele acompanha o cursor, de noite ele dorme ([`js/lua.js`](js/lua.js)). Os projetos do estúdio orbitam em volta dela ([`js/goiaba-lunar.js`](js/goiaba-lunar.js); os planetas são desenhados por [`js/pixel-planets.js`](js/pixel-planets.js)).
 - Embaixo da órbita, uma janela mostra o projeto da frente em uso, com a Goiabinha no papel de usuária ([`js/previas.js`](js/previas.js)).
 - Escolher um planeta (ou a janela) abre o mundo dele: o planeta chega perto, o céu e o chão ganham as cores do projeto, e um pedaço do produto roda ali ([`js/demos.js`](js/demos.js), [`css/demos.css`](css/demos.css)). Na Cindra dá para conversar com a Ember; no Commission Match, mudar o orçamento e o país; no Mangue, jogar uma história curta.
-- "Conte sua ideia" abre o formulário de contato, guardado por um ciclope ([`js/ciclope.js`](js/ciclope.js)). Ele bate na Goiabinha quando ela chega perto da clava, come se ela chegar perto da boca e se acalma enquanto alguém escreve. Não há servidor: o formulário monta a mensagem e abre o app de e-mail do visitante.
-- Na borda de baixo, o Juca, lutador do meu jogo de academia, treina sozinho sem parar ([`js/lutador.js`](js/lutador.js)). Com mouse, o cursor vira a Goiabinha. Clicar (ou tocar) no Juca tira vida dele; ele revida quando ela chega perto e, quando a vida acaba, cai em K.O., a noite cai junto, e ele levanta no dia seguinte.
+- "Conte sua ideia" abre o formulário de contato, guardado por um ciclope ([`js/ciclope.js`](js/ciclope.js)). Ali o cursor vira uma cabecinha: ele bate nela quando chega perto da clava (os galos vão se acumulando), come se ela chegar perto da boca e se acalma enquanto alguém escreve. Não há servidor: o formulário monta a mensagem e abre o app de e-mail do visitante.
+- Na borda de baixo, o Juca, personagem do meu jogo de academia, treina sozinho sem parar ([`js/lutador.js`](js/lutador.js)). Com mouse, o cursor vira a Goiabinha. Clicar (ou tocar) no Juca tira vida dele; ele revida quando ela chega perto e, quando a vida acaba, cai em K.O., a noite cai junto, e ele levanta no dia seguinte.
 - Respeita `prefers-reduced-motion` (sem luta e sem animação) e a navegação por teclado.
 
 ## Executar localmente

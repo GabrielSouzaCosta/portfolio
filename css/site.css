@@ -3,7 +3,7 @@
   @property --gop { syntax: '<number>'; inherits: true; initial-value: 1; } /* lets the code icon's slash blink inside its <use> */
 
   /* Tokens. Paper and ink from MEK.txt and Pauline Wee; guava from Goiaba Lunar.
-     One typeface, never under weight 500. The page is a stage: a fighting game's HUD on top, Juca on the ground, and
+     One typeface, never under weight 500. The page is a stage: the guava system in the middle, Juca on the ground, and
      the sky (js/ceu.js) behind it all. It sets data-ceu to dia, crep (dawn and dusk) or noite, and the tokens follow;
      the three --muted values are repeated there, where their contrast is checked against every hour. */
   @property --paper-2 { syntax: '<color>'; inherits: true; initial-value: #f5f1e8; }
@@ -15,7 +15,6 @@
     --ink: #1b1726;
     --muted: #5e5866;
     --rule: rgba(27, 23, 38, .16);
-    --vazio: #d9d2c4;
     --contorno: #1b1726;
     --guava: #fa6187;
     --guava-d: #e0266f;
@@ -32,7 +31,7 @@
 
   :root[data-ceu="crep"] { --muted: #352c40; --rule: rgba(27, 23, 38, .24); }
   :root[data-ceu="noite"] {
-    --paper: #0b0920; --paper-2: #161033; --ink: #f7eee4; --muted: #cfc6e4; --rule: rgba(0, 0, 0, .4); --vazio: #2a2050; --contorno: #9e7fd6;
+    --paper: #0b0920; --paper-2: #161033; --ink: #f7eee4; --muted: #cfc6e4; --rule: rgba(0, 0, 0, .4); --contorno: #9e7fd6;
   }
   :root { transition: --ink .25s, --paper-2 .25s, --muted .25s; }
 
@@ -52,55 +51,16 @@
   .tela { position: relative; isolation: isolate; overflow: clip; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
   .ceu { position: absolute; left: 0; bottom: 0; z-index: -1; image-rendering: pixelated; } /* from the ground up, on Juca's pixel grid */
 
-  /* ---- The HUD: P1 is Gabriel, with his portrait breathing in guard and a guava life bar that the visitor can
-     knock down by hitting Juca. P2's seat is the visitor: empty until their pointer moves, then their guava fighter. */
-  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; padding: 18px var(--m) 0; }
-  .lado { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .p2 { justify-self: end; flex-direction: row-reverse; text-align: right; }
-  .ficha { display: grid; gap: 6px; min-width: 0; }
-  .ficha h1, .ficha b { font: 700 17px/1.1 var(--sans); letter-spacing: -.01em; }
-  .ficha p, .ficha .sub { font-size: 13px; line-height: 1.2; color: var(--muted); }
+  /* ---- The top: who this is, and the hour. Juca, down on the ground, is a character of his own, not Gabriel. */
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px var(--m) 0; }
+  .topo h1 { font: 700 26px/1.1 var(--sans); letter-spacing: -.02em; }
+  .topo p { margin-top: 5px; font-size: 16px; line-height: 1.2; color: var(--muted); }
 
-  /* The round timer, telling the visitor's hour; pressing it brings on the night, or the morning. */
-  .relogio { display: grid; justify-items: center; gap: 3px; padding: 4px 10px; border: 0; background: none; color: var(--ink); font: 600 13px/1.2 var(--sans); cursor: pointer; }
+  /* The visitor's hour; pressing it brings on the night, or the morning. */
+  .relogio { flex: none; display: grid; justify-items: end; gap: 3px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 600 13px/1.2 var(--sans); cursor: pointer; }
   .relogio b { font: 800 32px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .relogio span { padding-bottom: 1px; background: linear-gradient(var(--guava) 0 0) 0 100% / 100% 2px no-repeat; }
   .relogio:hover span { background-size: 100% 4px; }
-
-  .retrato { position: relative; flex: none; width: 58px; height: 58px; border: 2px solid var(--ink); background: var(--paper-2); box-shadow: 3px 3px 0 var(--rule); overflow: hidden; }
-  .p1 .retrato i {
-    position: absolute; inset: 0;
-    background: url('../assets/images/juca.webp') -51px -186px / 1920px 2448px no-repeat; /* 18x18 around his head, guard row, x3 */
-    image-rendering: pixelated;
-    animation: guarda .64s steps(4) infinite;
-  }
-  @keyframes guarda { to { background-position-x: -819px; } } /* four guard frames, 64px apart at x3 */
-  .retrato.vazio { display: grid; place-items: center; border-style: dashed; background: transparent; color: var(--muted); }
-  .retrato.vazio .ic { width: 32px; height: 32px; animation: pisca-p2 1.2s steps(1) infinite; }
-  @keyframes pisca-p2 { 50% { opacity: .25; } }
-
-  .barra { position: relative; display: block; width: clamp(110px, 24vw, 340px); height: 16px; border: 2px solid var(--ink); background: var(--vazio); }
-  .barra i {
-    position: absolute; inset: 0;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 16px, rgba(42, 18, 56, .28) 16px 18px),
-      linear-gradient(var(--guava-l) 0 3px, var(--guava) 3px 9px, var(--guava-d) 9px);
-    transform-origin: left; transform: scaleX(var(--vida, 1)); transition: transform .3s steps(4);
-    animation: enche .9s steps(12) .25s backwards; /* no forwards fill, so the hits' transitions take over after */
-  }
-  .barra.baixa i { animation: pisca-p2 .4s steps(1) infinite; }
-  @keyframes enche { from { transform: scaleX(0); } }
-  .p2 .barra { background: transparent; border-style: dashed; }
-  .p2 .barra i { transform-origin: right; transform: scaleX(0); animation: none; transition: transform .5s steps(10); }
-  .p2:hover .barra i, .p2:focus-visible .barra i { transform: scaleX(1); }
-  .p2:hover .retrato.vazio, .p2:focus-visible .retrato.vazio { color: var(--guava-d); border-color: var(--guava-d); }
-  .p2 .sub { justify-self: end; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
-  .p2:hover .sub { color: var(--guava-d); }
-
-  .rosto { display: none; position: absolute; inset: 2px 3px 4px; background: url('../assets/images/goiabinha.webp') -16px -12px / 256px 64px no-repeat; image-rendering: pixelated; }
-  .p2.entrou .retrato.vazio { border-style: solid; background: var(--paper-2); }
-  .p2.entrou .retrato.vazio .ic { display: none; }
-  .p2.entrou .rosto { display: block; }
 
   /* ---- The fight. The visitor's pointer is a scrappy guava (its fist is the hotspot); a click on Juca lands a hit
      (head, body or legs, by height) or meets his guard. Down to zero, K.O., and he is back up a moment later.
@@ -117,11 +77,11 @@
   .ko { position: fixed; z-index: 58; left: 50%; top: 42%; translate: -50% -50%; font: 800 clamp(72px, 12vw, 150px)/1 var(--sans); letter-spacing: -.02em; color: var(--guava); text-shadow: 4px 0 0 var(--guava-ink), -4px 0 0 var(--guava-ink), 0 4px 0 var(--guava-ink), 0 -4px 0 var(--guava-ink), 4px 4px 0 var(--guava-ink), -4px -4px 0 var(--guava-ink), 4px -4px 0 var(--guava-ink), -4px 4px 0 var(--guava-ink), 10px 10px 0 var(--rule); opacity: 0; pointer-events: none; }
   .ko.on { opacity: 1; animation: carimbo .32s steps(4); }
   @keyframes carimbo { from { transform: scale(2.4); opacity: 0; } }
-  .lutador.caido { animation: pisca-p2 .18s steps(1) infinite; }
+  .lutador.caido { animation: pisca-juca .18s steps(1) infinite; }
 
   /* ---- The stage: who and how on the left; the studio's worlds on the right, just over the ridge. */
   .grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 0 var(--m); }
-  .intro { align-self: center; padding: clamp(28px, 5vh, 56px) 0; }
+  .intro { align-self: center; padding: clamp(18px, 3.2vh, 56px) 0; }
 
   /* The headline is the idea: three words, each carrying its own little animated pixel tool and a guava scribble. */
   .intro h2 { font: 700 clamp(42px, 5.2vw, 84px)/1.16 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
@@ -145,6 +105,7 @@
   .bandeira .ic + .ic { animation: acena .9s steps(1) infinite reverse; }
   @keyframes acena { 50% { opacity: 0; } }
 
+  .intro .st { margin-top: 20px; font-size: 15px; color: var(--ink); }
   .intro .apoio { max-width: 42ch; margin-top: clamp(18px, 2.6vh, 28px); font-size: 18px; color: var(--muted); text-wrap: pretty; }
   .contato { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 28px; }
   .contato span { color: var(--muted); user-select: all; }
@@ -161,7 +122,7 @@
      tilted ring, behind it and in front (js/goiaba-lunar.js holds the same ellipse). Below, a window on the world in
      front, being used (js/previas.js). */
   .mundos { align-self: center; display: grid; justify-items: center; }
-  .sistema { position: relative; width: min(100%, 600px, max(290px, (100svh - 460px) * 1.25)); aspect-ratio: 5 / 4; } /* the whole stage fits one screen */
+  .sistema { position: relative; width: min(100%, 600px, max(290px, (100svh - 474px) * 1.25)); aspect-ratio: 5 / 4; } /* the whole stage fits one screen */
   .orbita { position: absolute; left: 6%; top: 34.5%; width: 88%; height: 43%; border: 2px dashed var(--ink); opacity: .3; border-radius: 50%; }
   .orbita.frente { z-index: 3; clip-path: inset(50% 0 -2px); } /* the near half crosses over the guava */
   .orbita:not(.frente) { clip-path: inset(-2px 0 50%); }
@@ -205,9 +166,9 @@
 
   /* The worlds. A dialog over the whole page: its copy on the left, and the product at work with its planet behind.
      Only the sky and the land stay. */
-  .grade, .hud, .arena { transition: opacity .3s steps(4); }
+  .grade, .topo, .arena { transition: opacity .3s steps(4); }
   .em-mundo { overflow: hidden; }
-  .em-mundo :is(.grade, .hud, .arena) { opacity: 0; }
+  .em-mundo :is(.grade, .topo, .arena) { opacity: 0; }
   .mundo { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 22px var(--m) 30px; border: 0; background: none; color: var(--ink); overflow: hidden auto; overscroll-behavior: contain; }
   .mundo::backdrop { background: none; }
   .mundo[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 33fr) minmax(0, 62fr); gap: 0 clamp(24px, 4vw, 64px); }
@@ -231,6 +192,7 @@
   .carta { display: grid; gap: 16px; max-width: 520px; margin-top: 24px; }
   .carta label { display: grid; gap: 6px; font-weight: 600; }
   .carta :is(input, textarea) { width: 100%; padding: 11px 13px 12px; border: 2px solid #1b1726; border-radius: 0; background: #fffaf0; color: #1b1726; font: 500 17px/1.4 var(--sans); box-shadow: 0 0 0 2px var(--ink), 6px 6px 0 2px rgba(5, 4, 15, .45); resize: none; }
+  .carta ::placeholder { color: #6a6272; opacity: 1; }
   .carta :is(input, textarea):focus { outline: none; box-shadow: 0 0 0 4px var(--guava), 6px 6px 0 2px rgba(5, 4, 15, .45); }
   .carta .contato { margin-top: 8px; }
   .carta .contato span, .carta-aviso:not(:empty) { justify-self: start; padding: 5px 10px 6px; background: #0b0719; color: #fff7ea; } /* legible over any horizon */
@@ -239,10 +201,16 @@
   .ciclope { position: absolute; right: 0; bottom: 15px; width: 58vw; height: calc(100% - 15px); margin: 0; }
   .ciclope canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; }
   .ciclope .balao { left: 0; top: 0; padding: 7px 12px 8px; font-size: 20px; white-space: nowrap; }
-  .ciclope figcaption { position: absolute; right: var(--m); top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 18px; font-weight: 600; }
+  .ciclope figcaption { position: absolute; right: var(--m); top: 22px; padding: 12px 0; font-weight: 600; line-height: 1; }
   .pof { position: absolute; z-index: 1; font: 800 64px/1 var(--sans); letter-spacing: -.02em; color: var(--guava); text-shadow: 3px 0 0 #2a1238, -3px 0 0 #2a1238, 0 3px 0 #2a1238, 0 -3px 0 #2a1238, 3px 3px 0 #2a1238, -3px -3px 0 #2a1238, 3px -3px 0 #2a1238, -3px 3px 0 #2a1238; translate: -50% -100%; rotate: -8deg; pointer-events: none; animation: carimbo .2s steps(4), some .25s steps(4) .6s forwards; }
   @keyframes some { to { opacity: 0; } }
-  .mira.comida { visibility: hidden; }
+  /* There the cursor is a little head (js/ciclope.js); over the form and the buttons, the visitor's own. */
+  .contato-mundo .mira { display: none; }
+  html.com-mira:not(.com-cabeca) .contato-mundo, html.com-mira:not(.com-cabeca) .contato-mundo * { cursor: auto !important; }
+  html.com-mira:not(.com-cabeca) .contato-mundo button { cursor: pointer !important; }
+  .cabeca { position: fixed; left: 0; top: 0; z-index: 60; image-rendering: pixelated; pointer-events: none; }
+
+  @keyframes pisca-juca { 50% { opacity: .25; } }
 
   /* The arena: Juca shadow-boxes on the ground ceu.js draws, a few pixels up from the edge (its CHAO, less one). */
   .arena { position: relative; min-height: calc(50px * var(--s)); margin-bottom: calc(5px * var(--s)); }
@@ -256,7 +224,11 @@
     filter: drop-shadow(.5px 0 0 var(--contorno)) drop-shadow(-.5px 0 0 var(--contorno)) drop-shadow(0 .5px 0 var(--contorno)) drop-shadow(0 -.5px 0 var(--contorno));
     pointer-events: none;
   }
-
+  /* His life, over his head, once he has been hit. */
+  .barra { display: none; position: absolute; left: 0; bottom: calc(35px * var(--s)); translate: -50%; width: 72px; height: 10px; padding: 2px; background: #0b0719; pointer-events: none; }
+  .barra.ferido { display: block; }
+  .barra i { display: block; height: 100%; background: var(--guava); transform-origin: left; transform: scaleX(var(--vida, 1)); transition: transform .3s steps(4); }
+  .barra.baixa i { animation: pisca-juca .4s steps(1) infinite; }
 
   @media (max-width: 860px) {
     .grade { grid-template-columns: minmax(0, 1fr); }
@@ -272,20 +244,12 @@
     .mundo-astro:not(:last-child) { left: 50%; right: auto; top: 0; translate: -50%; }
     [data-mundo="commissionmatch"] .mundo-astro { right: auto; top: -210px; }
     .ciclope { position: relative; width: calc(100% + 2 * var(--m)); height: 460px; margin: 0 calc(-1 * var(--m)); bottom: 0; }
-    .ciclope figcaption { left: var(--m); top: 0; justify-content: space-between; }
+    .ciclope figcaption { left: var(--m); top: 0; }
   }
   @media (max-width: 560px) {
-    .hud { gap: 12px; }
-    .lado { gap: 10px; }
-    .retrato { width: 46px; height: 46px; }
-    .p1 .retrato i { background-position: -57px -192px; animation-name: guarda-p; } /* the same head, framed smaller */
-    @keyframes guarda-p { to { background-position-x: -825px; } }
-    .ficha h1, .ficha b { font-size: 15px; }
-    .ficha p, .ficha .sub { font-size: 12px; }
-    .barra { width: 96px; height: 14px; }
-    .p2 .ficha { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the empty seat alone; its words stay for screen readers */
-    .hud { grid-template-columns: minmax(0, 1fr) auto; }
-    .relogio { grid-area: 2 / 1 / 3 / 3; justify-self: start; display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+    .topo { gap: 12px; padding-top: 16px; }
+    .topo h1 { font-size: 21px; }
+    .topo p { margin-top: 3px; font-size: 14px; }
     .relogio b { font-size: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
