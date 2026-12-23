@@ -41,6 +41,7 @@
   const VOLTA = 52, RX = .44, RY = .215, CY = .56; // seconds a turn; radii and centre, as fractions of the box
   const angulo = (i) => i / planetas.length * 2 * Math.PI + giro;
   let giro = Math.PI / 2, rumo = null, mirado = -1, naJanela = false, antes = performance.now(); // Cindra starts in front
+  let mergulho = null; // viagem.js diving into the guava: { z: how much bigger it looks, x, y: how far it moved }
   function orbita() {
     const w = sistema.clientWidth, h = sistema.clientHeight, grande = Math.max(13, h * .1 / P);
     let perto = 0;
@@ -50,6 +51,11 @@
       b.style.zIndex = sin > 0 ? 4 : 1; // the far side passes behind the guava
       if (aberto?.i !== i) raio[i] = Math.round(grande * tamanho(i) * (.66 + .44 * k));
       if (Math.sin(angulo(perto)) < sin) perto = i;
+      if (!mergulho) return;
+      const falta = 1 / mergulho.z - .22 * sin, m = (1 - .22 * sin) / Math.max(falta, .01), cheio = raio[i] * m; // the nearer worlds go by first
+      raio[i] = Math.round(Math.min(cheio, 110));
+      b.style.transform = `translate(${w * (.5 + RX * Math.cos(a) * m) + mergulho.x}px, ${h * (CY + RY * sin * m) + mergulho.y}px) scale(${cheio / raio[i]})`;
+      b.style.visibility = falta < .06 ? 'hidden' : '';
     });
     mostra(mirado >= 0 ? mirado : perto);
   }
@@ -134,11 +140,15 @@
       } else if (mirado < 0 && !naJanela && !sistema.querySelector(':focus-visible')) giro += dt / 1000 * 2 * Math.PI / VOLTA;
       orbita();
     }
-    if (now - pintado < 80) return; // pixels turn in steps, like the rest of the page
+    if (now - pintado < 80 && !mergulho) return; // pixels turn in steps, like the rest of the page
     pintado = now;
     if (!aberto) planetas.forEach((_, i) => pinta(i, now));
     else if (aberto.i !== undefined) pinta(aberto.i, now);
   }
+  window.Orbita = { mergulha(z, x, y) {
+    mergulho = z === 1 ? null : { z, x, y };
+    if (!mergulho) planetas.forEach((b) => { b.style.visibility = ''; });
+  } };
   function parado() { orbita(); planetas.forEach((_, i) => pinta(i, 0)); }
   if (still) { new ResizeObserver(parado).observe(sistema); parado(); return; }
   orbita();

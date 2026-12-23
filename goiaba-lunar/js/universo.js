@@ -40,6 +40,7 @@ void main() {
 }`;
 const CEU = `${CABECA}
 uniform vec2 uRes, uPar; uniform float uT, uU, uMix, uVel; uniform ivec2 uCeu;
+uniform vec2 uChega;   // coming from the portfolio: how much of this sky shows, and how far the stars have flown
 uniform vec4 uAstro;   // the world in focus: x, y, radius, how near
 uniform vec4 uOrbe;    // the orbit: x, y, radii
 uniform vec2 uTraco;   // its tilt, and how much of it shows
@@ -54,20 +55,21 @@ void main() {
   int row = b ? uCeu.y : uCeu.x;
   float v = .05 + .43 * pow(1. - c.y / uRes.y, 1.7);
   v += .2 * uAstro.w * exp(-max(length(c - uAstro.xy) - uAstro.z, 0.) / uAstro.z * 2.6);
-  vec2 q = (c + uPar * .5) / uRes.y - vec2(0., uU * .5);
+  v = mix(1. / 7., v, uChega.x);   // it starts as the page's plain night
+  vec2 q = (mix(uRes * .5, c, 1.6 - .6 * uChega.x) + uPar * .5) / uRes.y - vec2(0., uU * .5);
   float n = pfbm(vec3(q * 2.6, uT * .012), 4), m = pfbm(vec3(q * 6.3 + 4., uT * .016), 3);
-  float po = smoothstep(.47, .82, n) * (.3 + 1.1 * m) * (1. - .75 * quieto);
+  float po = smoothstep(.47, .82, n) * (.3 + 1.1 * m) * (1. - .75 * quieto) * uChega.x;
   vec3 col = pramp(row, v + (row == P_CEU_GOIABA ? 0. : po * .2));
   if (row == P_CEU_GOIABA && po > .1 + pth * .18) col = pramp(P_NEBULA, po * .95 - .04);
   vec2 a = p + floor(uPar + vec2(0., -uU * uRes.y * .3));
-  if (ph31(vec3(a, 11.)) < .006 * (1. - .8 * quieto)) {
+  if (ph31(vec3(a, 11.)) < .006 * (1. - .8 * quieto) * uChega.x) {
     float h = ph31(vec3(a, 5.));
     col = pramp(P_STAR, .18 + .5 * h * (.4 + .6 * (.5 + .5 * sin(uT * (.8 + h * 2.4) + h * 50.))));
   }
   a = p + floor(uPar * 1.8 + vec2(0., -uU * uRes.y * .62));
   vec2 cel = floor(a / 17.);
   float hc = ph31(vec3(cel, 71.));
-  if (hc < .16 && quieto < .1) {
+  if (hc < .16 * uChega.x && quieto < .1) {
     vec2 e = abs(a - (cel * 17. + 3. + floor(vec2(ph31(vec3(cel, 3.)), ph31(vec3(cel, 8.))) * 11.)));
     float tw = .5 + .5 * sin(uT * (.5 + hc * 7.) + hc * 97.), braco = tw > .78 ? 2. : tw > .3 ? 1. : 0.;
     if ((e.x < .5 && e.y < braco + .5) || (e.y < .5 && e.x < braco + .5)) col = ppal(ph31(vec3(cel, 1.)) < .3 ? P_PINK : P_STAR, e.x + e.y < .5 ? 7 : e.x + e.y < 1.5 ? 5 : 3);
@@ -76,7 +78,7 @@ void main() {
   if (uVel > .02) {
     vec2 w = c - uRes * .5;
     float ang = atan(w.y, w.x) / 6.2831853 * 110., k = floor(ang), h = ph31(vec3(k, 9., 2.)), dist = length(w) / length(uRes * .5);
-    float s = fract(h * 7. + uU * (1.1 + h));
+    float s = fract(h * 7. + (uU + uChega.y) * (1.1 + h));
     s *= s;
     float t2 = s - dist;
     if (h < .55 && abs(ang - k - .5) / 110. * 6.2831853 * length(w) < .6 + s * .5 && t2 > 0. && t2 < uVel * .3 * s && (1. - t2 / (uVel * .3 * s)) * min(1., s * 2.2) > pth) col = pramp(P_STAR, .3 + .6 * s);
@@ -213,6 +215,9 @@ async function pinta(quadro, m) {
 function tingeTodas(rows) { rows.forEach((r, i) => tinge(TINTAS_CM[i], r)); }
 
 /* ---- A frame. */
+// chegada: from the portfolio's night (0) to the page as it is (1). voo: how far the stars flew on the way.
+let chegada = raiz.classList.contains('chegando') && !reduced.matches ? 0 : 1, voo = 0;
+const freia = (k) => 1 - (1 - k) ** 2.6;
 let u = 0, t = 0, antes = performance.now(), passo = -1, giroOrbita = Math.PI * .27, vel = 0, focoAntes = -1;
 let idade = moonAge(Date.now() + firstNight(Date.now()) * 864e5);
 const arte = (b) => ({ ...b, x: Math.round(b.x / P), y: Math.round(b.y / P), r: Math.max(1.5, b.r / P) });
@@ -220,7 +225,8 @@ const arte = (b) => ({ ...b, x: Math.round(b.x / P), y: Math.round(b.y / P), r: 
 function cena(y) {
   const n = ULTIMA, i = Math.min(Math.floor(u), n - 1), f = suave(u - i), base = aqui(0, y).r;
   const lua = Object.fromEntries(['x', 'y', 'r'].map((k) => [k, mix(luas[i][k], luas[i + 1][k], f)]));
-  const G = u < 1 ? funde(aqui(0, y), luas[1], f) : u >= n - 1 ? funde(luas[n - 1], aqui(n, y), f) : lua;
+  let G = u < 1 ? funde(aqui(0, y), luas[1], f) : u >= n - 1 ? funde(luas[n - 1], aqui(n, y), f) : lua;
+  if (chegada < 1) G = funde({ x: raiz.clientWidth / 2, y: vh / 2, r: .7 }, G, freia(chegada)); // its worlds are measured from it, so they come along
   G.z = u > n - .6 ? 9 : 0;
   // The orbit keeps the hero's size when the guava grows into the ground, so the worlds rise over its horizon.
   const Rg = Math.min(G.r, base), O = { x: G.x, y: G.y - (G.r - Rg) - 1.3 * Rg * suave(u - n + 1), a: Math.min(RX, (raiz.clientWidth / 2 - 34) / base) * Rg, b: RY * Rg };
@@ -242,12 +248,13 @@ function desenha({ G, O, corpos }, y) {
   const foco = corpos.reduce((a, b) => (b.k > a.k ? b : a)), F = foco.k > .02 ? foco : { ...G, k: 1 };
   gl.uniform2f(c0.U.uRes, W, H);
   gl.uniform2f(c0.U.uPar, mx * 5, my * 4);
-  gl.uniform1f(c0.U.uT, t); gl.uniform1f(c0.U.uU, u); gl.uniform1f(c0.U.uMix, suave((u - i) * 1.5 - .25)); gl.uniform1f(c0.U.uVel, vel);
+  gl.uniform1f(c0.U.uT, t); gl.uniform1f(c0.U.uU, u); gl.uniform1f(c0.U.uMix, suave((u - i) * 1.5 - .25)); gl.uniform1f(c0.U.uVel, Math.max(vel, Math.sin(Math.PI * chegada ** .55) * .9));
+  gl.uniform2f(c0.U.uChega, suave(chegada * 1.3 - .3), voo);
   gl.uniform2i(c0.U.uCeu, ceuDe(i), ceuDe(i + 1));
   gl.uniform4f(c0.U.uAstro, F.x / P, H - F.y / P, F.r / P, F.k);
   gl.uniform4f(c0.U.uOrbe, O.x / P, H - O.y / P, O.a / P, O.b / P);
   gl.uniform4fv(c0.U['uCalma[0]'], [i, i + 1].flatMap((k) => textos[k].map((v, j) => (j % 2 ? H - (v - y) / P : v / P))));
-  gl.uniform2f(c0.U.uTraco, -INCLINA, clamp(1.6 - u * 3, 0, 1));
+  gl.uniform2f(c0.U.uTraco, -INCLINA, clamp(1.6 - u * 3, 0, 1) * suave(chegada * 3 - 2));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   gl.enable(gl.SCISSOR_TEST);
@@ -351,6 +358,13 @@ function quadro(now) {
     tingeTodas(tintura.agora);
     mexe = true;
   }
+  if (chegada < 1 && prontas.ceu && prontas.goiaba) {
+    chegada = Math.min(1, chegada + dt / 2.3);
+    voo += dt * 1.5 * (1 - chegada);
+    if (chegada > .72) raiz.classList.remove('chegando');
+    if (chegada === 1) { raiz.classList.remove('voando'); document.dispatchEvent(new Event('chegou')); } // morfeu.js waits for it
+    mexe = true;
+  }
   for (const g of Object.values(prontas)) if (g.ve < 1) { g.ve = parado ? 1 : Math.min(1, g.ve + dt * 1.6); mexe = true; }
   const p = parado ? 0 : Math.floor(t * 12); // the worlds turn in steps, like everything drawn in big pixels
   const c = cena(y);
@@ -365,6 +379,7 @@ function quadro(now) {
 }
 let yAntes = -1;
 
+if (!gl || chegada === 1) raiz.classList.remove('chegando', 'voando');
 if (!gl) raiz.classList.add('sem-gl'); // site.css shows still worlds instead
 else {
   raiz.classList.add('com-gl');

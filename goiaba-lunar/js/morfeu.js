@@ -1,5 +1,6 @@
 /* Morfeu, the cursor of the night: in Goiaba Lunar a pixel cat follows the mouse, and a click pets him.
-   He shows only over [data-morfeu] areas, with a mouse.
+   He shows only over [data-morfeu] areas, with a mouse. While the page flies in from the portfolio (html.voando) he
+   waits; when it lands ('chegou', from universo.js) he comes to the mouse, even one that has not moved.
    He is decorative: native targets receive every pointer and keyboard event. */
 (() => {
   'use strict';
@@ -55,6 +56,9 @@
   let x = 0, y = 0, previousX = 0, previousY = 0;
   let lastMove = 0;
   let viewportWidth = innerWidth, viewportHeight = innerHeight;
+
+  const voando = () => document.documentElement.classList.contains('voando');
+  let rato = document.documentElement.dataset.rato?.split(',').map(Number); // the mouse during the flight
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -120,10 +124,11 @@
 
   function canShow(event) {
     return event.pointerType === 'mouse' && fine.matches && !reduced.matches &&
-      !document.hidden && event.target instanceof Element && Boolean(event.target.closest('[data-morfeu]'));
+      !document.hidden && !voando() && event.target instanceof Element && Boolean(event.target.closest('[data-morfeu]'));
   }
 
   function follow(event) {
+    if (voando()) rato = [event.clientX, event.clientY];
     if (!canShow(event)) { if (active) reset(); return; }
     const now = performance.now();
     const distance = Math.hypot(event.clientX - x, event.clientY - y);
@@ -191,7 +196,10 @@
     ], { duration: 720, easing: 'ease-out' });
   }, { passive: true });
 
-  document.documentElement.addEventListener('pointerleave', reset);
+  document.addEventListener('chegou', () => {
+    if (rato?.length === 2) follow({ pointerType: 'mouse', target: document.elementFromPoint(...rato), clientX: rato[0], clientY: rato[1] });
+  });
+  document.documentElement.addEventListener('pointerleave', () => { rato = null; reset(); });
   window.addEventListener('pointercancel', reset);
   window.addEventListener('blur', reset);
   window.addEventListener('keydown', reset);

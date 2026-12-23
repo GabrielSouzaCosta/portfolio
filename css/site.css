@@ -123,11 +123,12 @@
      of the world in front. Both share the screen's height, so the whole stage fits one screen. */
   .mundos { --janela: min(560px, max(430px, (100svh - 460px) * 1.27)); align-self: center; display: grid; justify-items: center; }
   .sistema { position: relative; width: min(100%, 600px, max(260px, (100svh - 347px - var(--janela) * .386) * 1.25)); aspect-ratio: 5 / 4; }
-  .orbita { position: absolute; left: 6%; top: 34.5%; width: 88%; height: 43%; border: 2px dashed var(--ink); opacity: .3; border-radius: 50%; }
+  .orbita { position: absolute; left: 6%; top: 34.5%; width: 88%; height: 43%; border: 2px dashed var(--ink); opacity: .3; border-radius: 50%; pointer-events: none; }
   .orbita.frente { z-index: 3; clip-path: inset(50% 0 -2px); } /* the near half crosses over the guava */
   .orbita:not(.frente) { clip-path: inset(-2px 0 50%); }
   .lua { position: absolute; z-index: 2; left: 50%; top: 56%; image-rendering: pixelated; animation: flutua 3.2s steps(3) infinite alternate; pointer-events: none; }
   @keyframes flutua { to { transform: translateY(-6px); } }
+  .goiaba { position: absolute; z-index: 2; left: 50%; top: 56%; height: 72%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
 
   .planeta { position: absolute; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; background: none; cursor: pointer; }
   .planeta canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; image-rendering: pixelated; }
@@ -167,7 +168,13 @@
   /* The worlds. A dialog over the whole page: its copy on the left, and the product at work with its planet behind.
      Only the sky and the land stay. */
   .grade, .topo, .arena { transition: opacity .3s steps(4); }
-  .em-mundo { overflow: hidden; }
+  .em-mundo, .em-viagem { overflow: hidden; }
+  /* On the way to the studio (js/viagem.js) only the guava, its cat and the worlds stay; the flight is drawn between them. */
+  .em-viagem, .em-viagem body { background: #0b0920; color-scheme: dark; } /* what the browser shows until the next page paints */
+  .viagem { position: fixed; left: 0; top: 0; z-index: 2; image-rendering: pixelated; }
+  .topo, .intro, .arena, .previa, .orbita { transition: opacity .3s steps(4); }
+  .em-viagem :is(.topo, .intro, .arena, .previa, .orbita, .mira) { opacity: 0; }
+  .em-viagem .planeta:is(::before, ::after) { display: none; }
   .em-mundo :is(.grade, .topo, .arena) { opacity: 0; }
   .mundo { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 22px var(--m) 30px; border: 0; background: none; color: var(--ink); overflow: hidden auto; overscroll-behavior: contain; }
   .mundo::backdrop { background: none; }

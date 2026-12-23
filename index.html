@@ -29,6 +29,7 @@
 <script src="js/goiaba-lunar.js" defer></script>
 <script src="js/demos.js" defer></script>
 <script src="js/ciclope.js" defer></script>
+<script src="js/viagem.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
@@ -66,6 +67,8 @@
       <div class="sistema">
         <span class="orbita" aria-hidden="true"></span>
         <canvas class="lua" role="img" aria-label="Uma goiaba-lua com um gato preto e branco deitado em cima, o símbolo da Goiaba Lunar, iluminada como a lua de hoje"></canvas>
+        <!-- The guava is the studio: pressing it goes there too. The link under the window says so in words. -->
+        <a class="goiaba" href="https://goiabalunar.tech/" data-viagem aria-hidden="true" tabindex="-1"></a>
         <span class="orbita frente" aria-hidden="true"></span>
         <button class="planeta" type="button" style="--cor: #f6871e" aria-haspopup="dialog" aria-label="Cindra, no ar. Organize a vida falando." data-planeta="cindra" data-sobre="Fale, e ela organiza agenda, contas, compras e tarefas." data-nome="Cindra" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
         <button class="planeta" type="button" style="--cor: #3fa06c" aria-haspopup="dialog" aria-label="Mangue, no ar. Histórias que se ramificam." data-planeta="mangue" data-sobre="Escreva histórias com escolhas e veja cada caminho." data-nome="Mangue" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
@@ -75,7 +78,7 @@
       <!-- The world in front: what its product looks like, and what it is for; pressing it goes in. -->
       <div class="previa">
         <button class="previa-tela" type="button" aria-haspopup="dialog" aria-label="Entrar em Cindra"><picture data-previa="cindra"><source media="(max-width: 560px)" srcset="assets/images/previas/cindra-p.webp"><img src="assets/images/previas/cindra.webp" alt="" width="1120" height="432" decoding="async"></picture><picture data-previa="mangue"><source media="(max-width: 560px)" srcset="assets/images/previas/mangue-p.webp"><img src="assets/images/previas/mangue.webp" alt="" width="1120" height="432" decoding="async"></picture><picture data-previa="commissionmatch"><source media="(max-width: 560px)" srcset="assets/images/previas/commissionmatch-p.webp"><img src="assets/images/previas/commissionmatch.webp" alt="" width="1120" height="432" decoding="async"></picture><span data-previa="misterio">Nada para mostrar ainda.</span><span class="entrar" aria-hidden="true">Entrar<i class="seta"></i></span></button>
-        <p class="linha"><b class="nome">Cindra</b><span class="st ar">no ar</span><a href="https://goiabalunar.tech/" target="_blank" rel="noopener">Goiaba Lunar ↗</a></p>
+        <p class="linha"><b class="nome">Cindra</b><span class="st ar">no ar</span><a href="https://goiabalunar.tech/" data-viagem>Goiaba Lunar ↗</a></p>
         <p class="sobre">Fale, e ela organiza agenda, contas, compras e tarefas.</p>
       </div>
     </section>

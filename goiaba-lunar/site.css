@@ -100,6 +100,11 @@ p { margin: 0; }
 
 /* the guava, and the worlds round it */
 .entrada h1 { font: 400 clamp(88px, min(12.6vw, 27vh), 240px)/.74 var(--display); letter-spacing: -.03em; }
+/* Coming from the portfolio: the words wait until the guava is almost here (html.chegando), the cursor until it lands (html.voando). */
+.entrada .copia > *, .inicio .top { transition: opacity .5s steps(5); }
+.entrada .copia > :nth-child(2) { transition-delay: .12s; } .entrada .copia > :nth-child(3) { transition-delay: .24s; }
+.chegando :is(.entrada .copia > *, .top, .hero-mundos) { opacity: 0; }
+.voando, .voando * { cursor: none !important; }
 .entrada .copia > p { max-width: 20em; font-size: var(--t-m); line-height: 1.4; }
 .hero-mundos { visibility: hidden; opacity: 0; transition: opacity .3s steps(5), visibility 0s .3s; }
 .hero-mundos.on { visibility: visible; opacity: 1; transition: opacity .3s steps(5); }

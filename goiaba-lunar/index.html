@@ -6,6 +6,16 @@
 <title>Goiaba Lunar · estúdio de apps</title>
 <meta name="description" content="Goiaba Lunar é um pequeno estúdio brasileiro de apps. Fazemos o Cindra, o Mangue e o CommissionMatch. Suporte, privacidade e contato.">
 <meta name="theme-color" content="#0b0920">
+<!-- From the portfolio (its js/viagem.js flies through the guava to here): the guava comes from afar, the words after it. -->
+<script>{
+  const raiz = document.documentElement, vem = location.hash.match(/^#viagem(?:=(\d+,\d+))?$/); // and where the mouse was
+  if (vem) {
+    raiz.classList.add('chegando', 'voando');
+    raiz.dataset.rato = vem[1] ?? '';
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => raiz.classList.remove('chegando', 'voando'), 6000); // whatever happens to the flight, the page shows
+  }
+}</script>
 <link rel="canonical" href="https://goiabalunar.tech/">
 <link rel="alternate" hreflang="pt-BR" href="https://goiabalunar.tech/">
 <link rel="alternate" hreflang="en" href="https://goiabalunar.tech/en/">

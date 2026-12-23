@@ -115,7 +115,7 @@
   let olha = 0; // where the pointer is: -1 left of the cat, 0 below or above it, 1 right
   const canvas = document.querySelector('.lua'), sistema = canvas.closest('.sistema'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, R, cx, cy, img, buf, corpo, brilhos;
+  let W, H, R, cx, cy, img, buf, corpo, brilhos, luz, soGato = false;
 
   function mede() {
     R = Math.round(sistema.clientHeight * .36 / P);
@@ -137,6 +137,7 @@
     const th0 = 2 * Math.PI * moonAge(quando) / SYNODIC;
     let Lx = -Math.sin(th0), Ly = -.22 * Math.abs(Math.sin(th0)), Lz = -Math.cos(th0);
     const l = Math.hypot(Lx, Ly, Lz); Lx /= l; Ly /= l; Lz /= l;
+    luz = [Lx, -Ly, Lz];
     corpo = new Uint32Array(W * H); brilhos = [];
     const aura = new Uint32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -170,9 +171,9 @@
   function desenha(t) {
     const noite = document.documentElement.dataset.ceu === 'noite';
     const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c; };
-    buf.set(corpo);
-    if (noite) corpo.aura.forEach((c, k) => { if (c) buf[k] = c; }); // it only glows in the dark
-    for (const [x, y, q] of brilhos) {
+    if (soGato) buf.fill(0); else buf.set(corpo);
+    if (noite && !soGato) corpo.aura.forEach((c, k) => { if (c) buf[k] = c; }); // it only glows in the dark
+    if (!soGato) for (const [x, y, q] of brilhos) {
       if (Math.sin(t * (1 + q * 2) + q * 70) < .5) continue;
       put(x, y, SEED[7]);
       for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(x + i, y + j, SEED[5]);
@@ -193,6 +194,11 @@
     ctx.putImageData(img, 0, 0);
   }
 
+  // viagem.js flies into the guava: where it is on the screen (CSS px) and its light, y up. It draws the guava; the cat stays here.
+  window.Lua = {
+    corpo() { const r = canvas.getBoundingClientRect(); return { x: r.left + cx * P, y: r.top + cy * P, r: R * P, luz }; },
+    soGato(v) { soGato = v; canvas.style.transformOrigin = `${cx * P}px ${cy * P}px`; desenha(performance.now() / 1000); },
+  };
   new ResizeObserver(mede).observe(sistema);
   if (still) { // no loop: repaint only when the sky changes sides
     new MutationObserver(() => desenha(0)).observe(document.documentElement, { attributeFilter: ['data-ceu'] });
