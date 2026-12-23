@@ -26,7 +26,6 @@
 <script src="js/lutador.js" defer></script>
 <script src="js/lua.js" defer></script>
 <script src="js/pixel-planets.js" defer></script>
-<script src="js/previas.js" defer></script>
 <script src="js/goiaba-lunar.js" defer></script>
 <script src="js/demos.js" defer></script>
 <script src="js/ciclope.js" defer></script>
@@ -68,15 +67,16 @@
         <span class="orbita" aria-hidden="true"></span>
         <canvas class="lua" role="img" aria-label="Uma goiaba-lua com um gato preto e branco deitado em cima, o símbolo da Goiaba Lunar, iluminada como a lua de hoje"></canvas>
         <span class="orbita frente" aria-hidden="true"></span>
-        <button class="planeta" type="button" style="--cor: #f6871e" aria-haspopup="dialog" aria-label="Cindra, no ar. Organize a vida falando." data-planeta="cindra" data-nome="Cindra" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
-        <button class="planeta" type="button" style="--cor: #3fa06c" aria-haspopup="dialog" aria-label="Mangue, no ar. Histórias que se ramificam." data-planeta="mangue" data-nome="Mangue" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
-        <button class="planeta" type="button" style="--cor: #8a7be0" aria-haspopup="dialog" aria-label="Commission Match, prévia. Obras com o preço à vista." data-planeta="commissionmatch" data-nome="Commission Match" data-st="previa" data-st-texto="prévia"><canvas></canvas></button>
-        <button class="planeta" type="button" style="--cor: #8d86b8" aria-haspopup="dialog" aria-label="Mundo sem nome, sinal fraco. Um mundo ainda sem nome." data-planeta="misterio" data-nome="???" data-st="sinal" data-st-texto="sinal fraco"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #f6871e" aria-haspopup="dialog" aria-label="Cindra, no ar. Organize a vida falando." data-planeta="cindra" data-sobre="Fale, e ela organiza agenda, contas, compras e tarefas." data-nome="Cindra" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #3fa06c" aria-haspopup="dialog" aria-label="Mangue, no ar. Histórias que se ramificam." data-planeta="mangue" data-sobre="Escreva histórias com escolhas e veja cada caminho." data-nome="Mangue" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #8a7be0" aria-haspopup="dialog" aria-label="CommissionMatch, no ar. Encomende de tudo, direto de quem faz." data-planeta="commissionmatch" data-sobre="Encomende arte, música ou voz com o preço à vista." data-nome="CommissionMatch" data-st="ar" data-st-texto="no ar"><canvas></canvas></button>
+        <button class="planeta" type="button" style="--cor: #8d86b8" aria-haspopup="dialog" aria-label="Mundo sem nome, sinal fraco. Um mundo ainda sem nome." data-planeta="misterio" data-sobre="Um mundo que ainda não tem nome." data-nome="???" data-st="sinal" data-st-texto="sinal fraco"><canvas></canvas></button>
       </div>
-      <!-- The world in front, being used by the visitor's guava (js/previas.js); pressing it goes in. -->
+      <!-- The world in front: what its product looks like, and what it is for; pressing it goes in. -->
       <div class="previa">
-        <button class="previa-tela" type="button" aria-haspopup="dialog" aria-label="Entrar em Cindra"><canvas></canvas><span class="balao" aria-hidden="true" hidden></span><span class="entrar" aria-hidden="true">Entrar<i class="seta"></i></span></button>
+        <button class="previa-tela" type="button" aria-haspopup="dialog" aria-label="Entrar em Cindra"><picture data-previa="cindra"><source media="(max-width: 560px)" srcset="assets/images/previas/cindra-p.webp"><img src="assets/images/previas/cindra.webp" alt="" width="1120" height="432" decoding="async"></picture><picture data-previa="mangue"><source media="(max-width: 560px)" srcset="assets/images/previas/mangue-p.webp"><img src="assets/images/previas/mangue.webp" alt="" width="1120" height="432" decoding="async"></picture><picture data-previa="commissionmatch"><source media="(max-width: 560px)" srcset="assets/images/previas/commissionmatch-p.webp"><img src="assets/images/previas/commissionmatch.webp" alt="" width="1120" height="432" decoding="async"></picture><span data-previa="misterio">Nada para mostrar ainda.</span><span class="entrar" aria-hidden="true">Entrar<i class="seta"></i></span></button>
         <p class="linha"><b class="nome">Cindra</b><span class="st ar">no ar</span><a href="https://goiabalunar.tech/" target="_blank" rel="noopener">Goiaba Lunar ↗</a></p>
+        <p class="sobre">Fale, e ela organiza agenda, contas, compras e tarefas.</p>
       </div>
     </section>
   </main>
@@ -198,38 +198,53 @@
 <dialog class="mundo" style="--cor: #8a7be0" data-mundo="commissionmatch" aria-labelledby="m-commissionmatch">
   <button class="px-link" type="button" data-voltar><i class="seta esq" aria-hidden="true"></i>Voltar</button>
   <div class="mundo-copia">
-    <p class="st previa">prévia</p>
-    <h2 id="m-commissionmatch">Commission Match</h2>
-    <p class="tag">Toda obra com o preço à vista.</p>
-    <p class="apoio">Um mural de artistas de encomenda em que cada peça mostra quanto custa, na moeda de quem está olhando. Você escolhe pelo traço e pelo bolso, e fala direto com quem desenha.</p>
+    <p class="st ar">no ar</p>
+    <h2 id="m-commissionmatch">Commission<wbr>Match</h2>
+    <p class="tag">Encomende de tudo, direto de quem faz.</p>
+    <p class="apoio">Um desenho, uma música, uma voz, um texto, um vídeo ou algo feito à mão. Você diz o que precisa e até quanto paga, vê os preços na sua moeda e fala direto com a pessoa. Sem taxa e sem nada gerado por IA.</p>
     <p class="contato"><a class="px-btn" href="https://commissionmatch.art" target="_blank" rel="noopener">Visitar commissionmatch.art ↗</a><button class="px-link" type="button" data-proximo>Próximo mundo<i class="seta" aria-hidden="true"></i></button></p>
   </div>
   <div class="mundo-cena">
     <span class="mundo-astro" aria-hidden="true"></span>
     <div class="demo-area">
-      <div class="demo-box"><div class="demo-k janela cm" data-demo="cm" data-w="720" data-h="596" data-wn="420" data-hn="648">
-        <p class="janela-barra"><span aria-hidden="true">■ ■ ■</span>commissionmatch.art/marketplace</p>
-        <div class="cm-nav"><img src="assets/images/mundos/cm/logo.webp" alt="" width="57" height="64" loading="lazy"><b>CommissionMatch</b><span>For artists</span><span>Sign in</span></div>
-        <div class="cm-brief">
-          <p class="cm-wall">❧ The wall ☙</p>
-          <div class="cm-campos">
-            <p class="cm-campo"><span>I’d like</span><i>a character portrait</i></p>
-            <label class="cm-campo"><span>My budget (<em class="cm-cod">BRL</em>)</span><i class="cm-orc"></i><input class="cm-faixa" type="range" min="12" max="60" step="1" value="36" aria-label="Orçamento"></label>
-            <label class="cm-campo"><span>Where I live</span><select class="cm-pais" aria-label="Onde eu moro"><option value="BRL">Brazil</option><option value="USD">United States</option><option value="EUR">Germany</option><option value="JPY">Japan</option></select></label>
+      <div class="demo-box"><div class="demo-k janela cm" data-demo="cm" data-w="760" data-h="590" data-wn="420" data-hn="648">
+        <p class="janela-barra"><span aria-hidden="true">■ ■ ■</span>commissionmatch.art</p>
+        <div class="cm-site">
+          <span class="cm-luz" aria-hidden="true"></span>
+          <p class="cm-topo"><b>CommissionMatch</b><span>Quests</span><span>Show your work</span></p>
+          <section class="cm-pedido">
+            <h3>Commission anything.</h3>
+            <label class="cm-onde">Prices in <select class="cm-moeda"><option value="BRL">BRL R$</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="JPY">JPY ¥</option></select></label>
+            <div class="cm-frase">
+              <p>I need</p><div role="group" aria-label="What you need"></div>
+              <p hidden>in</p><div role="group" aria-label="Style" hidden></div>
+              <p hidden>under</p><div role="group" aria-label="Budget" hidden></div>
+            </div>
+          </section>
+          <div class="cm-rio">
+            <div><button type="button" data-luz="9" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/9.webp" alt="" width="680" height="518" loading="lazy"></button><button type="button" data-luz="3" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/3.webp" alt="" width="480" height="825" loading="lazy"></button><button type="button" data-luz="6" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/6.webp" alt="" width="280" height="584" loading="lazy"></button><button type="button" data-luz="1" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/1.webp" alt="" width="560" height="788" loading="lazy"></button></div>
+            <div><button type="button" data-luz="4" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/4.webp" alt="" width="280" height="372" loading="lazy"></button><button type="button" data-luz="10" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/10.webp" alt="" width="280" height="375" loading="lazy"></button><button type="button" data-luz="2" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/2.webp" alt="" width="280" height="192" loading="lazy"></button><button type="button" data-luz="5" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/5.webp" alt="" width="280" height="364" loading="lazy"></button></div>
+            <div><button type="button" data-luz="11" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/11.webp" alt="" width="280" height="379" loading="lazy"></button><button type="button" data-luz="7" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/7.webp" alt="" width="280" height="186" loading="lazy"></button><button type="button" data-luz="8" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/8.webp" alt="" width="280" height="140" loading="lazy"></button><button type="button" data-luz="3" aria-label="Light the page with this painting"><img src="assets/images/mundos/cm/3.webp" alt="" width="480" height="825" loading="lazy"></button></div>
           </div>
-          <p class="cm-nota">Prices shown in <span class="cm-moeda">Brazilian reais (BRL)</span>, converted from each artist’s own currency.</p>
+          <section class="cm-achado" hidden>
+            <p class="cm-pediu" tabindex="-1"></p><button class="cm-muda" type="button">Change search</button>
+            <div class="cm-banca">
+              <div class="cm-palco"><img src="assets/images/mundos/cm/9.webp" alt="" width="680" height="518" loading="lazy"></div>
+              <div class="cm-ficha">
+                <p class="cm-quem"><i aria-hidden="true"></i><b>Lia Moraes</b><span>Character illustration · Brazil</span></p>
+                <p class="cm-bio">I draw the people in your stories: player characters, novel heroes, the friend who did not survive session four.</p>
+                <ul>
+              <li><button type="button" data-luz="9" aria-pressed="true"><img src="assets/images/mundos/cm/9.webp" alt="" width="680" height="518" loading="lazy"><b>Character illustration</b><span data-usd="50" data-ate="120"></span><small>One character in full colour.</small><small>10 days</small></button></li>
+              <li><button type="button" data-luz="1" aria-pressed="false"><img src="assets/images/mundos/cm/1.webp" alt="" width="560" height="788" loading="lazy"><b>Character sheet</b><span data-usd="95" data-ate="180"></span><small>Front, side and back.</small><small>2 weeks</small></button></li>
+              <li><button type="button" data-luz="3" aria-pressed="false"><img src="assets/images/mundos/cm/3.webp" alt="" width="480" height="825" loading="lazy"><b>Full scene</b><span data-usd="140" data-ate="320"></span><small>Two or more characters.</small><small>4 weeks</small></button></li>
+                </ul>
+                <p class="cm-aviso">An example. The maker is invented, and the pictures are old paintings.</p>
+              </div>
+            </div>
+          </section>
         </div>
-        <p class="cm-aviso">These are example stalls, not real artists. <span class="cm-conta"></span></p>
-        <ul class="cm-grade">
-          <li data-eur="31" data-pago="28"><figure><img src="assets/images/mundos/cm/pearl.webp" alt="Moça com Brinco de Pérola, de Vermeer, como peça de exemplo" width="341" height="400" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Ana Ribeiro</b><small>Watercolour &amp; ink · Brazil</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-          <li data-eur="38" data-pago="42"><figure><img src="assets/images/mundos/cm/wave.webp" alt="A Grande Onda de Kanagawa, de Hokusai, como peça de exemplo" width="400" height="274" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Haru Sato</b><small>Manga &amp; covers · Japan</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-          <li data-eur="26" data-pago="24"><figure><img src="assets/images/mundos/cm/impression.webp" alt="Impressão, Nascer do Sol, de Monet, como peça de exemplo" width="400" height="311" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Lena Voss</b><small>Loose watercolour · Germany</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-          <li data-eur="30" data-pago="33"><figure><img src="assets/images/mundos/cm/kiss.webp" alt="O Beijo, de Klimt, como peça de exemplo" width="399" height="400" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Sofia García</b><small>Pet portraits · Spain</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-          <li data-eur="22" data-pago="19"><figure><img src="assets/images/mundos/cm/starry.webp" alt="A Noite Estrelada, de Van Gogh, como peça de exemplo" width="400" height="316" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Emma Laurent</b><small>Game icons · France</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-          <li data-eur="44" data-pago="48"><figure><img src="assets/images/mundos/cm/garden.webp" alt="O Jardim das Delícias Terrenas, de Bosch, como peça de exemplo" width="400" height="228" loading="lazy"><span class="cm-tag"><b></b>Example</span></figure><b>Priya Sharma</b><small>Picture books · India</small><p><i>usually</i> <span class="cm-preco"></span><em></em></p></li>
-        </ul>
       </div></div>
-      <p class="demo-dica"><i class="seta" aria-hidden="true"></i>mexa no orçamento ou troque de país</p>
+      <p class="demo-dica"><i class="seta" aria-hidden="true"></i>complete a frase, ou toque num quadro</p>
     </div>
   </div>
 </dialog>

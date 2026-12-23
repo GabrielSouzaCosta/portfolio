@@ -1,7 +1,7 @@
 /* Goiaba Lunar's worlds, working: a small, faithful piece of each product, made from its own repo.
    - Cindra: the home's Ember bar opens her conversation as the app draws it: the sentence, her reply, the slips,
      "Guardar tudo" and the receipts; each friend (and each slip) opens its corner of the app (real pt-BR screens).
-   - Commission Match: the example wall; the budget and the country set every price, as on the site.
+   - CommissionMatch: the sentence that starts every search, the paintings that light the page, and the example maker.
    - Mangue: "Os Sinos de Emberwick", the story on Mangue's landing, playable, with the map and the path's state.
    Each demo is drawn at a fixed size (data-w × data-h) and scaled to the room it has. It starts the first time its
    world is entered (goiaba-lunar.js tells the dialog 'entrou'). */
@@ -200,58 +200,92 @@
     comecos.set(root, () => { telas.forEach((im) => { im.loading = 'eager'; }); falar(true); });
   })();
 
-  /* ================= Commission Match ================= */
+  /* ================= CommissionMatch ================= */
   (() => {
     const root = document.querySelector('[data-demo="cm"]');
     if (!root) return;
-    // Every example stall prices in euros (commission-match apps/web/src/lib/preview-data.ts).
-    // shortcut: fixed rates (31 € shows as R$ 174, as on the site); upgrade by reading the site's own rates.
-    const RATE = { BRL: 5.6, USD: 1.08, EUR: 1, JPY: 162 };
-    const SIM = { BRL: 'R$ ', USD: '$', EUR: '€', JPY: '¥ ' };
-    const NOME = { BRL: 'Brazilian reais (BRL)', USD: 'US dollars (USD)', EUR: 'euros (EUR)', JPY: 'Japanese yen (JPY)' };
-    const faixa = root.querySelector('.cm-faixa'), pais = root.querySelector('.cm-pais');
-    const orc = root.querySelector('.cm-orc'), cod = root.querySelector('.cm-cod'), moeda = root.querySelector('.cm-moeda'), conta = root.querySelector('.cm-conta');
-    const bancas = [...root.querySelectorAll('.cm-grade li')];
-    const preco = (eur, c) => {
-      const v = eur * RATE[c];
-      return SIM[c] + (c === 'JPY' ? Math.round(v / 10) * 10 : Math.round(v)).toLocaleString('en');
+    // What each answer opens, and its painting, as on the site (commission-match apps/web/painting/alive.html: NEED, LOOKS, PICTURE, ICONS).
+    const PRECISO = {
+      'a drawing': [1, ['Anime', 'Watercolor', 'Art nouveau', 'Line art', 'Fantasy', 'Oil painting', 'Character', 'Villain', 'Pixel art'], 'M20 3c-5 2-9 6-11 10l3 3c4-2 7-7 8-13zM9 13c-3 0-4 2-4 4 0 1-1 2-2 3 3 1 8 1 9-4'],
+      'a song': [8, ['Lo-fi', 'Orchestral', 'Chiptune', 'Acoustic'], 'M8 18C3 15 3 10 5.500 7.500S7 3 4 3M16 18c5-3 5-8 2.500-10.500S17 3 20 3M5.200 7h13.600M10 7v11M14 7v11M7.500 18h9M9 18l-1 3h8l-1-3'],
+      'a voice': [10, ['Character', 'Villain'], 'M3 9c6 0 11-2 16-6v15c-5-4-10-5-16-5zM6 13v3c0 3 2 5 5 5M22 8v5'],
+      'a story': [9, ['Fantasy', 'Poetry', 'Romance'], 'M4 20c2-9 8-15 17-17-1 7-5 12-12 13M4 20l9-10M3 22h9'],
+      'a video': [11, ['Loop', 'Pixel art', 'Trailer', 'Stop motion'], 'M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10l-.8-4.200L19.600 3l.8 4.200L3 10M10 13.500v4l4-2z'],
+      'something handmade': [4, ['Embroidery', 'Painted wood'], 'M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8 15.800L18 3M16 15.800L6 3'],
     };
-    function mostra() {
-      const c = pais.value, teto = +faixa.value;
-      orc.textContent = preco(teto, c); cod.textContent = c; moeda.textContent = NOME[c];
-      let cabem = 0;
-      for (const li of bancas) {
-        const eur = +li.dataset.eur, cabe = eur <= teto;
-        cabem += cabe;
-        li.classList.toggle('acima', !cabe);
-        li.querySelector('.cm-preco').textContent = preco(eur, c);
-        li.querySelector('.cm-tag b').textContent = preco(+li.dataset.pago, c);
-        li.querySelector('em').textContent = cabe ? '✦ Fits your budget' : 'Above your budget';
-      }
-      conta.textContent = `${bancas.length} example stalls · ${cabem} fit your budget`;
+    const TETOS = [30, 50, 80, 0]; // US dollars, as the site keeps every price; 0 is "any price"
+    // shortcut: rates fixed on 22 Dec 2026; upgrade by reading the site's own (/api/exchange/rates).
+    const RATE = { BRL: 5.659, USD: 1, EUR: .934, JPY: 161.641 };
+    const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+    const linhas = $$('.cm-frase > div'), moeda = $('.cm-moeda'), luz = $('.cm-luz'), achado = $('.cm-achado');
+
+    function precos() {
+      const f = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda.value, maximumFractionDigits: 0 }), v = (usd) => usd * RATE[moeda.value];
+      $$('[data-usd]').forEach((e) => { e.textContent = e.dataset.ate ? f.formatRange(v(+e.dataset.usd), v(+e.dataset.ate)) : f.format(v(+e.dataset.usd)); });
     }
-    faixa.addEventListener('input', mostra);
-    pais.addEventListener('change', () => {
-      mostra();
-      // A new price swings its tag once, like the site's own tags.
-      root.querySelectorAll('.cm-tag').forEach((t, i) => {
-        t.classList.remove('balanca'); void t.offsetWidth;
-        setTimeout(() => t.classList.add('balanca'), reduced ? 0 : i * 60);
-      });
+    // The page has no colour of its own: it takes the light of the painting in focus.
+    let acesa = '';
+    function ilumina(n) {
+      if (n === acesa) return;
+      acesa = n;
+      const im = $(`.cm-rio [data-luz="${n}"] img`).cloneNode();
+      im.loading = 'eager';
+      if (reduced) { luz.replaceChildren(im); return; }
+      luz.append(im);
+      im.addEventListener('animationend', () => { while (luz.firstChild !== im) luz.firstChild.remove(); });
+    }
+    function escolha(texto, valor) {
+      const b = el('button', '', texto);
+      b.type = 'button'; b.dataset.v = valor; b.setAttribute('aria-pressed', 'false');
+      return b;
+    }
+    linhas[0].append(...Object.entries(PRECISO).map(([nome, [, , d]]) => {
+      const b = escolha(nome, nome);
+      b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`); // our own drawings, never visitor input
+      return b;
+    }));
+    linhas[2].append(...TETOS.map((usd) => { const b = escolha(usd ? '' : 'any price', usd); if (usd) b.dataset.usd = usd; return b; }));
+    // An answered row keeps only its answer (demos.css); pressing it again takes it back, with the rows after it.
+    const resposta = (i) => linhas[i].querySelector('[aria-pressed="true"]')?.dataset.v;
+    function responde(b, sim) {
+      const i = linhas.indexOf(b.parentElement);
+      linhas.slice(i).forEach((l) => [...l.children].forEach((x) => x.setAttribute('aria-pressed', String(sim && x === b))));
+      linhas.forEach((l, k) => { l.hidden = l.previousElementSibling.hidden = k > 0 && resposta(k - 1) === undefined; });
+      if (i === 0) {
+        if (sim) { linhas[1].replaceChildren(...['any style', ...PRECISO[b.dataset.v][1]].map((s) => escolha(s, s))); ilumina(String(PRECISO[b.dataset.v][0])); }
+        $$('.cm-rio button').forEach((q) => q.classList.toggle('fora', sim && q.dataset.luz !== acesa));
+      }
+      if (i === 2 && sim) mostra();
+    }
+    function mostra() { // the search, answered: the example maker's page, prices and all
+      const negrito = (t) => el('b', '', t), usd = +resposta(2), teto = negrito('any price');
+      if (usd) teto.dataset.usd = usd;
+      $('.cm-pediu').replaceChildren('You asked for ', negrito(resposta(0)), ' in ', negrito(resposta(1)), usd ? ', under ' : ', at ', teto, '.');
+      precos();
+      root.classList.add('achou'); achado.hidden = false;
+      servico($('.cm-ficha button'));
+      $('.cm-pediu').focus({ preventScroll: true });
+    }
+    function servico(b) {
+      $$('.cm-ficha button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const de = b.querySelector('img'), im = $('.cm-palco img');
+      im.src = de.src; im.width = de.getAttribute('width'); im.height = de.getAttribute('height');
+      ilumina(b.dataset.luz);
+    }
+    $('.cm-frase').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) responde(b, b.getAttribute('aria-pressed') !== 'true'); });
+    $('.cm-ficha').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) servico(b); });
+    $('.cm-rio').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ilumina(b.dataset.luz); });
+    $('.cm-rio').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (b && e.pointerType === 'mouse') ilumina(b.dataset.luz); });
+    $('.cm-muda').addEventListener('click', () => {
+      root.classList.remove('achou'); achado.hidden = true;
+      const b = linhas[2].querySelector('[aria-pressed="true"]');
+      responde(b, false); b.focus();
     });
-    faixa.value = 60;
-    mostra();
-    // On arrival the budget comes down from "anything" to R$ 179, and the wall sorts itself out.
-    comecos.set(root, () => {
-      if (reduced) { faixa.value = 32; mostra(); return; }
-      const t0 = performance.now();
-      const step = (now) => {
-        const p = Math.min(1, (now - t0 - 500) / 1500);
-        if (p > 0) { faixa.value = Math.round(60 - 28 * (1 - (1 - p) ** 3)); mostra(); }
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+    moeda.addEventListener('change', precos);
+    // Each lane holds its paintings three times and moves by one, so it never runs out.
+    $$('.cm-rio > div').forEach((l) => { for (const q of [...l.children, ...l.children]) { const c = q.cloneNode(true); c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); l.append(c); } });
+    precos();
+    ilumina('10');
   })();
 
   /* ================= Mangue ================= */

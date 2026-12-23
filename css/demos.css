@@ -5,11 +5,7 @@
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/fonts/newsreader-500-latin.woff2) format("woff2"); }
 @font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/pixelify-sans-latin.woff2) format("woff2"); }
 @font-face { font-family: "IM Fell English"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/im-fell-english-latin.woff2) format("woff2"); }
-@font-face { font-family: "IM Fell English"; font-style: italic; font-weight: 400; font-display: swap; src: url(../assets/fonts/im-fell-english-italic-latin.woff2) format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/alegreya-sans-400-latin.woff2) format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/fonts/alegreya-sans-500-latin.woff2) format("woff2"); }
-@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(../assets/fonts/alegreya-latin.woff2) format("woff2"); }
-
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/instrument-sans-latin.woff2) format("woff2"); }
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(../assets/fonts/manrope-normal-latin.woff2) format("woff2"); }
 
 .demo-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; min-width: 0; min-height: 0; animation: chega .6s steps(10) .3s backwards; }
@@ -111,43 +107,71 @@
 .cin-voltar { position: absolute; left: 21px; top: 71px; z-index: 5; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: none; }
 .cin-areas.on .cin-voltar { display: block; }
 
-/* ================= CommissionMatch: the wall (tokens from its DESIGN.md) ================= */
-.cm { background: #F4F1EA; color: #1C1A15; font: 400 13px/1.3 "Alegreya Sans", var(--sans); }
-.cm-nav { flex: none; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 22px; background: #14120E; color: #EEE9DC; }
-.cm-nav img { width: 15px; height: auto; filter: invert(1); }
-.cm-nav b { font: 400 17px/1 "IM Fell English", Georgia, serif; }
-.cm-nav span { font-size: 12px; color: #BDB6A4; } .cm-nav span:nth-of-type(1) { margin-left: auto; margin-right: 14px; } .cm-nav span:last-child { color: #EEE9DC; }
-.cm-brief { flex: none; padding: 4px 22px 12px; background: #14120E; color: #EEE9DC; }
-.cm-wall { margin: 0 0 8px; font: 400 13px/1 "IM Fell English", Georgia, serif; color: #D8705E; }
-.cm-campos { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; }
-.cm-campo { display: grid; align-content: start; gap: 4px; margin: 0; }
-.cm-campo > span { font-size: 12.5px; }
-.cm-campo em { font-style: normal; color: #BDB6A4; }
-.cm-campo i, .cm-pais { height: 36px; padding: 0 10px; border: 1px solid #BDB6A4; border-radius: 2px; background: #1E1B16; font: italic 400 19px/34px "IM Fell English", Georgia, serif; color: #D8705E; white-space: nowrap; overflow: hidden; }
-.cm-pais { width: 100%; appearance: none; cursor: pointer; background: #1E1B16 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23BDB6A4' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; }
-.cm-pais:hover, .cm-faixa:hover { border-color: #EEE9DC; }
-.cm-faixa { width: 100%; height: 14px; margin: 2px 0 0; accent-color: #A32E22; cursor: pointer; }
-.cm-nota { margin: 6px 0 0; font-size: 11.5px; color: #BDB6A4; }
-.cm-aviso { flex: none; display: flex; gap: 10px; margin: 0; padding: 6px 22px; background: #F2DDD5; font-size: 12px; color: #72201A; }
-.cm-conta { margin-left: auto; color: #4A4636; }
-.cm-grade { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 22px; margin: 0; padding: 12px 22px 14px; list-style: none; }
-.cm-grade li { min-width: 0; transition: opacity .45s; }
-.cm-grade figure { position: relative; height: 90px; margin: 0 0 7px; padding: 4px; background: #FAF8F2; outline: 1px solid #1C1A15; }
-.cm-grade figure img { width: 100%; height: 100%; object-fit: cover; outline: 1px solid #1C1A15; transition: filter .45s; }
-.cm-tag { position: absolute; right: -7px; bottom: -9px; display: grid; padding: 2px 7px 2px 15px; border: 1px solid #1C1A15; background: #F4F1EA; font-size: 9.5px; line-height: 1.15; color: #857F70; transform: rotate(-4deg); transform-origin: 50% -10px; }
-.cm-tag::before { content: ""; position: absolute; left: 5px; top: 50%; width: 5px; height: 5px; margin-top: -3px; border: 1px solid #4A4636; border-radius: 50%; background: #ECE7DA; }
-.cm-tag b { font: 600 11.5px/1.2 "Alegreya", Georgia, serif; color: #1C1A15; }
-.cm-tag.balanca { animation: cm-balanca .9s cubic-bezier(.3, .6, .3, 1); }
-@keyframes cm-balanca { 0% { transform: rotate(-4deg); } 25% { transform: rotate(9deg); } 55% { transform: rotate(-8deg); } 80% { transform: rotate(1deg); } 100% { transform: rotate(-4deg); } }
-.cm-grade li > b { display: block; font: 400 18px/1.1 "IM Fell English", Georgia, serif; transition: color .45s; }
-.cm-grade small { display: block; font-size: 11.5px; color: #857F70; }
-.cm-grade p { display: flex; align-items: baseline; gap: 4px; margin: 5px 0 0; padding-top: 5px; border-top: 1px solid #DCD6C3; }
-.cm-grade p i { font: italic 400 12.5px/1 "IM Fell English", Georgia, serif; color: #4A4636; }
-.cm-preco { font: 400 17px/1 "Alegreya", Georgia, serif; }
-.cm-grade em { margin-left: auto; font-style: normal; font-size: 11px; color: #9B2A20; white-space: nowrap; }
-.cm-grade .acima figure img { filter: grayscale(.9) opacity(.55); }
-.cm-grade .acima > b { color: #857F70; }
-.cm-grade .acima em { color: #857F70; }
+/* ================= CommissionMatch: ask, and see who makes it (from its apps/web/painting/alive.html) ================= */
+.cm { --papel: #fbf8f3; --suave: #f0ece4; --fio: rgb(255 255 255 / .2); --ouro: linear-gradient(135deg, #e8d29a, #7d5c25 22%, #c9a55c 41%, #fbeec2 50%, #8a672b 64%, #d8b96f 82%, #654716); background: #0b0b0c; color: var(--papel); font: 400 13px/1.4 "Instrument Sans", var(--sans); }
+.cm-site { flex: 1; min-height: 0; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / 430px minmax(0, 1fr); }
+.cm-site [hidden] { display: none !important; }
+.cm-site button { cursor: pointer; }
+.cm-site :focus-visible { outline-color: var(--papel); }
+/* The light of the painting in focus, kept dark enough to read over. */
+.cm-luz { position: absolute; inset: -20%; z-index: -1; filter: blur(50px) saturate(2.8) brightness(.34); }
+.cm-luz img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cm-luz 1.1s both; }
+@keyframes cm-luz { from { opacity: 0; } }
+.cm-topo { grid-column: 1 / -1; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 20px 0; }
+.cm-topo b { margin-right: auto; font: 400 21px/1 "IM Fell English", Georgia, serif; }
+.cm-topo span { padding: 8px 14px; border-radius: 99px; background: rgb(12 12 14 / .74); box-shadow: inset 0 0 0 1px var(--fio); font-weight: 600; line-height: 1.2; }
+.cm-topo span:last-child { background: var(--papel); color: #0b0b0c; }
+.cm-pedido { z-index: 1; align-self: center; padding: 0 0 26px 24px; }
+.cm-pedido h3 { margin: 0; font: 400 74px/.86 "IM Fell English", Georgia, serif; letter-spacing: -.025em; }
+.cm-onde { display: block; margin: 18px 0 12px; font-size: 14px; color: var(--suave); }
+.cm-moeda { padding: 4px 2px; border: 0; border-bottom: 1px solid rgb(251 248 243 / .55); background: none; color: var(--papel); font: inherit; font-weight: 600; cursor: pointer; }
+.cm-moeda option { color: #0b0b0c; }
+.cm-frase { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-content: start; min-height: 172px; font-size: 16px; }
+.cm-frase p { margin: 0; line-height: 34px; }
+.cm-frase > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-frase button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 99px; background: rgb(0 0 0 / .3); box-shadow: inset 0 0 0 1px var(--fio); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.cm-frase button:hover { box-shadow: inset 0 0 0 1.5px var(--papel); }
+.cm-frase svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* An answered row shows only its answer; the cross takes it back. */
+.cm-frase :has(> [aria-pressed="true"]) > [aria-pressed="false"] { display: none; }
+.cm-frase [aria-pressed="true"] { background: var(--papel); color: #0b0b0c; }
+.cm-frase [aria-pressed="true"]::after { content: "×" / ""; font-size: 18px; line-height: 1; }
+/* The river of framed paintings. */
+.cm-rio { position: absolute; right: -30px; top: -15%; width: 322px; height: 130%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; transform: perspective(900px) rotateY(-16deg) rotateX(6deg) rotate(4deg); }
+.cm-rio > div { align-self: start; animation: cm-corre 46s linear infinite; }
+.cm-rio > div:nth-child(2) { animation-duration: 58s; animation-direction: reverse; }
+.cm-rio > div:nth-child(3) { animation-duration: 38s; }
+.cm-rio:hover > div { animation-play-state: paused; }
+@keyframes cm-corre { to { transform: translateY(-33.3333%); } } /* one of the three copies in each lane */
+.cm-rio button, .cm-palco img { padding: 3px; border: 4px solid transparent; border-radius: 2px; background: linear-gradient(#14100b, #14100b) padding-box, var(--ouro) border-box; box-shadow: 0 12px 26px rgb(0 0 0 / .4); }
+.cm-rio button { display: block; width: 100%; margin: 0 0 10px; transition: opacity .5s, filter .4s; }
+.cm-rio img { display: block; width: 100%; height: auto; }
+.cm-rio:hover button:not(:hover) { filter: saturate(.5) brightness(.6); }
+.cm-rio .fora { opacity: .16; }
+/* The search answered: the site's one example maker. */
+.cm.achou :is(.cm-pedido, .cm-rio) { display: none; }
+.cm-achado { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template: auto minmax(0, 1fr) / auto 1fr; gap: 10px 14px; align-items: baseline; padding: 14px 20px 18px; }
+.cm-pediu { margin: 0; outline: 0; font-size: 16px; color: var(--suave); }
+.cm-pediu b { font-weight: 700; color: var(--papel); }
+.cm-muda { justify-self: start; padding: 4px 0; border: 0; background: none; font-weight: 600; text-decoration: underline 1px rgb(251 248 243 / .55); text-underline-offset: 4px; }
+.cm-banca { grid-column: 1 / -1; align-self: stretch; display: grid; grid-template-columns: 1.04fr 1fr; min-height: 0; border-radius: 18px; overflow: hidden; background: #0f0f11; box-shadow: 0 20px 40px rgb(0 0 0 / .4); }
+.cm-palco { display: grid; place-items: center; min-height: 0; padding: 18px; background: #26151c; }
+.cm-palco img { width: auto; height: auto; max-width: 100%; max-height: 388px; --ouro: linear-gradient(135deg, #ffe1e9, #6e2c43 22%, #e0729a 41%, #ffe1e9 50%, #6e2c43 64%, #e0729a 82%, #6e2c43); }
+.cm-ficha { display: flex; flex-direction: column; min-width: 0; padding: 18px 16px 14px; }
+.cm-quem { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; margin: 0; }
+.cm-quem i { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; background: url(../assets/images/mundos/cm/3.webp) 36% 26% / 588%; box-shadow: 0 0 0 1px #ffe1e98c; }
+.cm-quem b { font: 400 27px/1 "IM Fell English", Georgia, serif; }
+.cm-quem span { font-weight: 600; color: #ffe1e9; }
+.cm-bio { margin: 12px 0 10px; color: var(--suave); text-wrap: pretty; }
+.cm-ficha ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cm-ficha button { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; width: 100%; padding: 8px 10px 8px 8px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.cm-ficha button:hover { background: rgb(255 255 255 / .06); }
+.cm-ficha button[aria-pressed="true"] { background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1.5px #ffe1e9; }
+.cm-ficha button img { grid-row: span 2; width: 46px; height: 46px; border-radius: 3px; object-fit: cover; }
+.cm-ficha button b, .cm-ficha button span { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cm-ficha button span, .cm-ficha small + small { justify-self: end; }
+.cm-ficha small { font-size: 12px; color: var(--suave); }
+.cm-aviso { margin: auto 0 0; padding-top: 10px; font-size: 12px; color: var(--suave); }
 
 /* ================= Mangue: write, map, play (tokens from its DESIGN.md) ================= */
 .mg { background: #FAF7EE; color: #2B251C; font: 500 13px/1.45 "Manrope", var(--sans); }
@@ -220,15 +244,20 @@
 .cin.estreito .cin-barra { height: 66px; padding: 0 22px; background: #EFE8E0; text-align: left; font: 400 16px/1 "Geist", system-ui, sans-serif; color: #7a6a5c; }
 .cin.estreito .cin-barra::before { content: "Conte qualquer coisa para a Ember…"; }
 .cin.estreito .ce-compor { margin-bottom: 18px; }
-.cm.estreito .cm-nav span:nth-of-type(1) { display: none; }
-.cm.estreito .cm-nav span:last-child { margin-left: auto; }
-.cm.estreito .cm-campos { grid-template-columns: 1fr 1fr; }
-.cm.estreito .cm-campo:first-child { display: none; }
-.cm.estreito .cm-aviso { flex-wrap: wrap; gap: 0 10px; }
-.cm.estreito .cm-conta { margin-left: 0; }
-.cm.estreito .cm-grade { grid-template-columns: 1fr 1fr; gap: 14px 18px; }
-.cm.estreito .cm-grade li:nth-child(n+5) { display: none; }
-.cm.estreito .cm-grade figure { height: 104px; }
+.cm.estreito .cm-site { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+.cm.estreito .cm-topo span:nth-of-type(1) { display: none; }
+.cm.estreito .cm-pedido { padding: 18px 20px 14px; }
+.cm.estreito .cm-pedido h3 { font-size: 64px; }
+.cm.estreito .cm-onde { margin: 14px 0 8px; }
+.cm.estreito .cm-frase { min-height: 204px; }
+.cm.estreito .cm-rio { position: static; grid-area: 3 / 1; width: auto; height: 260px; margin: 0 -10px; overflow: hidden; transform: rotate(-4deg); }
+.cm.estreito .cm-achado { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; gap: 6px; padding: 12px 14px 14px; }
+.cm.estreito .cm-banca { grid-template: minmax(0, 1fr) auto / 1fr; }
+.cm.estreito .cm-palco { padding: 10px; }
+.cm.estreito .cm-palco img { max-height: 158px; }
+.cm.estreito .cm-ficha { padding: 12px 12px 10px; }
+.cm.estreito .cm-bio { display: none; }
+.cm.estreito .cm-ficha ul { margin-top: 8px; }
 .mg.estreito .mg-corpo { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
 .mg.estreito .mg-ler { border-right: 0; }
 .mg.estreito .mg-top > span:not(.mg-jogar), .mg.estreito .mg-top .mg-sep { display: none; }
@@ -239,6 +268,6 @@
 .mg.estreito .mg-estado p:not(.mg-cab) { flex-direction: column; justify-content: flex-start; padding: 0; font-size: 11px; line-height: 1.3; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ce, .cin-areas img, .cm-grade li, .cm-grade figure img { transition: none; }
-  .ce-eu, .ce-diz, .ce-ficha, .ce-recibo, .ce-lar i, .cm-tag.balanca, .mg-arte.on, .mg-pagina.troca, .mg-estado b.mudou { animation: none; }
+  .ce, .cin-areas img { transition: none; }
+  .ce-eu, .ce-diz, .ce-ficha, .ce-recibo, .ce-lar i, .mg-arte.on, .mg-pagina.troca, .mg-estado b.mudou { animation: none; }
 }

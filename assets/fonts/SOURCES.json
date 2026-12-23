@@ -50,42 +50,19 @@
       "weight": "400"
     },
     {
-      "family": "IM Fell English",
-      "style": "italic",
-      "subset": "latin",
-      "file": "im-fell-english-italic-latin.woff2",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/imfellenglish",
-      "weight": "400"
-    },
-    {
-      "family": "Alegreya",
-      "style": "normal",
-      "subset": "latin",
-      "file": "alegreya-latin.woff2",
-      "upstream": "https://github.com/huertatipografica/Alegreya"
-    },
-    {
-      "family": "Alegreya Sans",
-      "style": "normal",
-      "subset": "latin",
-      "file": "alegreya-sans-400-latin.woff2",
-      "upstream": "https://github.com/huertatipografica/Alegreya-Sans",
-      "weight": "400"
-    },
-    {
-      "family": "Alegreya Sans",
-      "style": "normal",
-      "subset": "latin",
-      "file": "alegreya-sans-500-latin.woff2",
-      "upstream": "https://github.com/huertatipografica/Alegreya-Sans",
-      "weight": "500"
-    },
-    {
       "family": "Manrope",
       "style": "normal",
       "subset": "latin",
       "file": "manrope-normal-latin.woff2",
       "upstream": "https://github.com/sharanda/manrope"
+    },
+    {
+      "family": "Instrument Sans",
+      "style": "normal",
+      "subset": "latin",
+      "file": "instrument-sans-latin.woff2",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "weight": "400 700"
     }
   ]
 }

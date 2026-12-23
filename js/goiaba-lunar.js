@@ -1,5 +1,5 @@
 // Goiaba Lunar's system: the worlds circle the guava moon on a tilted ring, passing behind it and in front of it, each
-// turning on its own axis. The one in front plays in the window below (previas.js), being used by the visitor's guava.
+// turning on its own axis. The window below shows the one in front: a picture of its product and what it is for.
 // The ring holds while the pointer is on a planet or on the window; choosing one opens it: the planet flies up close,
 // the sky and the land become its own (ceu.js), and the product runs there (demos.js). The contact dialog, with its
 // cyclops, opens the same way.
@@ -8,7 +8,7 @@
   const raiz = document.documentElement, sistema = document.querySelector('.sistema');
   const planetas = [...sistema.querySelectorAll('.planeta')], telas = planetas.map((b) => b.querySelector('canvas'));
   const previa = document.querySelector('.previa'), entrar = previa.querySelector('.previa-tela');
-  const nome = previa.querySelector('.nome'), estado = previa.querySelector('.st');
+  const nome = previa.querySelector('.nome'), estado = previa.querySelector('.st'), sobre = previa.querySelector('.sobre');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const views = planetas.map((b, i) => PixelPlanets.view(telas[i], b.dataset.planeta));
@@ -33,7 +33,8 @@
     estado.textContent = d.stTexto; estado.className = `st ${d.st}`;
     previa.style.setProperty('--cor', planetas[i].style.getPropertyValue('--cor'));
     entrar.setAttribute('aria-label', `Entrar em ${d.planeta === 'misterio' ? 'um mundo sem nome' : d.nome}`);
-    Previas.mostra(d.planeta);
+    sobre.textContent = d.sobre;
+    previa.querySelectorAll('[data-previa]').forEach((e) => e.classList.toggle('on', e.dataset.previa === d.planeta));
   }
 
   // ---- The orbit: the same ellipse as .orbita (site.css), nearest at the bottom.
