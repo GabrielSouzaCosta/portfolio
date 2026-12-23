@@ -222,6 +222,10 @@ details[open] summary::after { content: '−'; }
 details p { padding: 0 22px 20px; }
 summary:hover { background: #ded4c0; }
 
+/* ---- "email copied", after a click on an email link (js/site.js) ---- */
+.aviso { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--m)); padding: 10px 20px 12px; background: var(--night); border: 4px solid var(--lav); color: var(--cream); font: 400 var(--t-m)/1.2 var(--display); text-align: center; pointer-events: none; }
+.aviso:empty { opacity: 0; }
+
 /* ---- entrances ---- */
 .js [data-sobe] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-sobe].is-in { opacity: 1; transform: none; }

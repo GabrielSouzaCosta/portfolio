@@ -30,7 +30,7 @@ npm run build    # confere os links locais e copia para dist/
 - `js/demos.js`: Cindra, Mangue e CommissionMatch em uso, nas duas línguas. O câmbio do CommissionMatch é fixo. `js/sinal.js`: o sinal do mundo sem nome; o som só toca no clique.
 - `js/gato.js`: o Juquinha. `js/lua.js`: a lua-goiaba de suporte e privacidade, iluminada como a lua real de cada noite vista do Brasil (no sul, a crescente acende pela esquerda).
 - Sem WebGL2 ou sem JavaScript, a página mostra `assets/mundos/astros/*.png`, feitos com os mesmos shaders; se mudar um planeta, refaça a imagem dele.
-- `js/site.js`: as entradas das seções.
+- `js/site.js`: as entradas das seções e, no clique em um link de e-mail, a cópia do endereço com o aviso “E-mail copiado”.
 - `js/morfeu.js`, `morfeu.css`: o Morfeu-cursor e o Goiabinha, que dorme no botão da primeira tela e no e-mail da ajuda.
 - `assets/apps/`: ícones dos apps. `assets/mundos/`: telas, moradores e quadros usados nas demonstrações, tirados dos repositórios do Cindra, do Mangue e do CommissionMatch.
 - `assets/brand/og.png`: a imagem de compartilhamento.
