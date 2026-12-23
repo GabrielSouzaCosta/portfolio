@@ -142,6 +142,7 @@
     if (!mira) return;
     mira.classList.add('dor');
     faisca(ponteiro.x + 10, ponteiro.y + 10, true);
+    Som.toca('golpe', { x: ponteiro.x, rate: 1.3, vol: .7 });
     setTimeout(() => mira.classList.remove('dor'), 320);
   }
   function golpe(e) { // the visitor clicks: did it land on Juca?
@@ -151,12 +152,13 @@
     if (Math.abs(px - x) > 12 * S || py < topo || py > box.height) return;
     face = px >= x ? 1 : -1; // he turns to whoever hit him
     queue = []; frame = 0; clock = 0;
-    if (Math.random() < .22) { act = { anim: 'block_hit', loops: 1 }; faisca(e.clientX, e.clientY, true); return; }
+    if (Math.random() < .22) { act = { anim: 'block_hit', loops: 1 }; faisca(e.clientX, e.clientY, true); Som.toca('golpe', { x: e.clientX, rate: 1.5, vol: .8 }); return; }
     const alto = (py - topo) / (31 * S);
     act = { anim: alto < .3 ? 'hit_head' : alto > .7 ? 'hit_legs' : 'hit_body', loops: 1 };
     x -= face * 4 * S; clampX(); // knocked back a step
     faisca(e.clientX, e.clientY, false);
     vida -= 1; mostraVida();
+    Som.toca('golpe', { x: e.clientX, rate: vida ? 1 : .6, vol: vida ? 1 : 1.6 });
     if (vida > 0) return;
     ko = true;
     koEl.classList.add('on'); juca.classList.add('caido');

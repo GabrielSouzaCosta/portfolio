@@ -18,6 +18,7 @@
     location.href = `${para}?subject=${encodeURIComponent(`Uma ideia de ${nome.trim()}`)}&body=${encodeURIComponent(`${ideia.trim()}\r\n\r\n${nome.trim()}`)}`;
     aviso.textContent = 'Abri seu e-mail. Agora é só enviar!';
     humor('festa');
+    Som.toca('envio');
     setTimeout(() => { if (estado === 'festa') humor(form.contains(document.activeElement) ? 'calmo' : 'atento'); }, 4200);
   });
 
@@ -68,7 +69,7 @@
 
   const TINTA = '#1d1020', PELE = '#f0be94', CABELO = '#2f1b38', COURO = '#c27a3e', MADEIRA = '#a06a48', LAPIS = '#3d4cb4', OURO = '#f2c24e', BRANCO = '#fffaf0', BOCA = '#5a1530', LINGUA = '#e0566f';
   const CORES = [TINTA, PELE, CABELO, COURO, MADEIRA, LAPIS, OURO, BRANCO, BOCA, LINGUA, '#ffe3bf', '#cf8a72', '#935058', '#5e3a68', '#e8a864', '#83452f', '#66403c', '#27307e', '#b0742a', '#cbb9d8', '#8fa0f0'];
-  const CONTRALUZ = hex('#ffb879'), CONTRALUZ_FRACA = hex('#8f4a34'); // a warm rim keeps his outline off the dark
+  const CONTRALUZ = hex('#ffb879'), CONTRALUZ_FRACA = hex('#8f4a34'), CHAO = hex(TINTA); // a warm rim keeps his outline off the dark
 
   let S, u = 1, W = 0, H = 0, fx = 0, fy = 0; // S: CSS px per pixel; u: pixels per unit; (fx, fy): where his feet are
   let RAIO = 14; // the little head's radius, in pixels
@@ -88,7 +89,7 @@
     S = w < 600 ? 2 : 3;
     W = Math.ceil(w / S); H = Math.ceil(h / S);
     u = Math.min((h - 96) / 436, w / 490) / S;
-    fx = Math.round(W - 158 * u); fy = H - Math.round(4 * u) - 2;
+    fx = Math.round(W - 158 * u); fy = H - Math.ceil(8 * u) - 1; // his soles reach 8 units under that
     for (const c of [canvas, gigante.canvas]) { c.width = W; c.height = H; }
     RAIO = 25 * u;
     for (const c of [mini, rosto.canvas]) c.width = c.height = 4 * Math.ceil(RAIO);
@@ -106,7 +107,8 @@
     for (const [R, V, B] of paleta) { const d = 3 * (R - r) ** 2 + 6 * (V - v) ** 2 + 2 * (B - b) ** 2; if (d < melhor) { melhor = d; cor = [R, V, B]; } }
     return perto[i] = (0xff000000 | cor[2] << 16 | cor[1] << 8 | cor[0]) >>> 0;
   }
-  function pixela(para, chao) {
+  // sombra: the shadow on the ground, [x, y, half its width, half its height]. It goes in last, so the rim follows his feet and not it.
+  function pixela(para, sombra) {
     const { width: W, height: H } = g.canvas, img = g.getImageData(0, 0, W, H), d = img.data, px = new Uint32Array(d.buffer), quinze = (v) => clamp(v, 0, 255) >> 3;
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
       const o = i * 4;
@@ -116,7 +118,11 @@
       px[i] = perto[k] || maisPerto(k);
     }
     const chapado = px.slice();
-    for (let y = 1, i = W; y < H - 1; y++) for (let x = 0; x < W; x++, i++) if (!chapado[i] && y < chao) px[i] = chapado[i + 1] || chapado[i + W] ? CONTRALUZ : chapado[i - 1] ? CONTRALUZ_FRACA : 0;
+    for (let y = 1, i = W; y < H - 1; y++) for (let x = 0; x < W; x++, i++) if (!chapado[i]) {
+      const sola = sombra && y > sombra[1] && chapado[i - W]; // right under a foot there is no light
+      px[i] = !sola && (chapado[i + 1] || chapado[i + W]) ? CONTRALUZ : !sola && chapado[i - 1] ? CONTRALUZ_FRACA
+        : sombra && Math.hypot((x + .5 - sombra[0]) / sombra[2], (y + .5 - sombra[1]) / sombra[3]) < 1 ? CHAO : 0;
+    }
     para.putImageData(img, 0, 0);
   }
 
@@ -198,7 +204,6 @@
     let ox = 0, oy = 0; // a blow shakes him
     if (impacto && agora - impacto < .24) { const q = (1 - (agora - impacto) / .24) * 3; ox = Math.round((hash(agora * 97, 1) - .5) * 2 * q); oy = Math.round((hash(agora * 61, 2) - .5) * 2 * q); }
     g.setTransform(-u, 0, 0, u, fx + ox + 265 * u, fy + oy - 470 * u);
-    g.fillStyle = TINTA; g.beginPath(); g.ellipse(268, 471, 128, 5, 0, 0, TAU); g.fill();
     tinge(G.legL, PELE); tinge(G.legR, PELE); sombreia(G.legHatch); risca(G.toes, 1.9);
     g.save(); naCintura();
     rastro();
@@ -216,7 +221,7 @@
     if (h && !h.dentro) visitante(h.x, h.y, h);
     else if (c && isca && !refeicao) visitante(...c);
     estouro();
-    pixela(ctx, fy - 3);
+    pixela(ctx, [...naTela(268, 471), 128 * u, 5 * u]);
     cursor();
   }
   // ---- The visitor: a little head, in its own 40-unit box with the middle at (20, 20).
@@ -272,7 +277,7 @@
     g = rosto;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, mini.width, mini.height);
     visitante(mini.width / 2, mini.width / 2, { z: refeicao ? Math.max(.05, ricochete(clamp((t - COME.volta) / .3, 0, 1))) : 1 }); // after a meal, a new one pops up
-    pixela(mtx, mini.height);
+    pixela(mtx);
     g = gigante;
   }
   function bracoDaClava() {
@@ -408,12 +413,14 @@
     golpe.alvo = h; golpe.n = a.n;
     golpe.pose = resolve(CINTURA[0] + dx * c - dy * s, CINTURA[1] + dx * s + dy * c + corpo.bob);
     golpe.para = isca ? REPOUSO : PRONTO;
+    Som.toca('clava', { rate: 2 }); // the club comes down
   }
   function acerta() {
     const h = cabecinha(), [x, y] = golpe.alvo;
     golpe.pegou = !!isca || !!(h && Math.hypot(h[0] - x, h[1] - y) < RAIO * 1.35);
     ultimo = { fim: golpe.t0 + T_FIM, x, y, pegou: golpe.pegou };
     if (!golpe.pegou) { avisa('Por pouco. Ele precisa treinar a mira.'); return; }
+    Som.pof();
     galos++; impacto = agora; tombo = Math.atan2(golpe.n[1], -golpe.n[0]); estrela = { x, y: y - RAIO, t0: agora };
     avisa(galos >= 3 ? emPaz() : 'Nada que uma boa ideia não resolva.');
     const p = document.createElement('b');
@@ -444,8 +451,8 @@
     const [mx, my] = naTela(254, 232 - corpo.bob), dBoca = h && !isca ? Math.hypot(h[0] - mx, h[1] - my) : 1e9, bocado = 40 * u + RAIO * .4;
     const pode = !refeicao && !golpe && estado === 'atento' && !still;
     fome = pode && dBoca < bocado * 2.6;
-    if (refeicao && !refeicao.glup && agora - refeicao.t0 >= COME.engole) { refeicao.glup = true; fala('Glup.', .7); }
-    if (pode && dBoca < bocado) { refeicao = { t0: agora, de: h }; desde = null; fala('Nham!', 1.1); avisa('Nham. Ele estava com fome.'); }
+    if (refeicao && !refeicao.glup && agora - refeicao.t0 >= COME.engole) { refeicao.glup = true; fala('Glup.', .7); Som.toca('bolha', { rate: .45 }); }
+    if (pode && dBoca < bocado) { refeicao = { t0: agora, de: h }; desde = null; Som.toca('bolha', { rate: .7 }); fala('Nham!', 1.1); avisa('Nham. Ele estava com fome.'); }
 
     // Does it swing?
     if (pode && h && !isca && !refeicao && perigo) {
@@ -536,6 +543,7 @@
   form.addEventListener('focusout', () => setTimeout(larga));
   form.addEventListener('pointerleave', () => setTimeout(larga));
   form.addEventListener('input', (e) => { // he reads along
+    Som.tecla();
     const r = e.target.getBoundingClientRect(), c = canvas.getBoundingClientRect();
     const [lx, ly] = local((r.left + Math.min(r.width, 14 + e.target.value.length * 8) - c.left) / S, (r.top + r.height / 2 - c.top) / S);
     const x = lx - OLHO[0], y = ly - OLHO[1], m = Math.hypot(x, y) + 1;

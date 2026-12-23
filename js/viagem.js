@@ -215,6 +215,9 @@ void main() {
       ida.de = Lua.corpo();
       Lua.soGato(true);
       sistema.insertBefore(gl.canvas, lua);
+      Som.toca('subida', { rate: .75 }); // as long as the ring takes to spin up; the cat jumps at 1; the rush is loudest at DENTRO
+      Som.toca('bolha', { em: 1, rate: .8 });
+      Som.toca('mergulho', { em: 1.3, rate: .5 });
     }
     const t = (now - ida.t0) / 1000, w = innerWidth, h = innerHeight, P = Math.max(2, Math.ceil(w / 960)), W = Math.ceil(w / P), H = Math.ceil(h / P);
     const { de } = ida, z = zoom(t, Math.min(h * .3, w * .36) / de.r), k = suave(passo(t, .05, .95)), [ox, oy] = Lua.OCO.map((o) => o * de.r);
@@ -262,6 +265,7 @@ void main() {
     if (!ida) return;
     tema.content = ida.tema;
     ida = null;
+    Som.cala();
     window.stop();
     gl.canvas.remove();
     tela.inert = false;

@@ -81,6 +81,7 @@
     const elenco = [...root.querySelectorAll('.cin-elenco button')];
     const QUIETO = 'um pouco de companhia', CAMPO = 'Escreva qualquer coisa…';
     let n = 0, vez = 0;
+    const toca = (nome, como) => { if (root.closest('dialog').open) Som.toca(nome, como); }; // a conversation goes on after its world is closed
 
     const diz = (s, vivo = false) => { status.textContent = s; status.classList.toggle('vivo', vivo); };
     const desce = () => lista.scrollTo({ top: lista.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
@@ -122,6 +123,7 @@
       if (!box || turno.dataset.feito) return;
       turno.dataset.feito = '1';
       const itens = pendentes(turno);
+      if (itens.length) toca('certo');
       turno.querySelector('.ce-guardar')?.remove();
       box.textContent = '';
       for (const [t, tela] of itens) {
@@ -144,6 +146,7 @@
       for (let i = 1; i <= ex.frase.length; i += reduced ? ex.frase.length : 2) {
         if (eu !== vez) return;
         const s = ex.frase.slice(0, i);
+        if (i % 10 === 1 && root.closest('dialog').open) Som.tecla();
         texto.textContent = s.length > 30 ? '…' + s.slice(-29) : s;   // the pill shows the end of what is said
         await wait(14 + Math.random() * 18);
       }
@@ -164,10 +167,11 @@
       diz('falando…', true);
       const p = el('p', '', '');
       pensa.replaceWith(p);
+      toca('mensagem');
       for (const w of ex.resposta.split(' ')) { if (eu !== vez) return; p.textContent += (p.textContent ? ' ' : '') + w; await wait(70); }
       const box = el('div', 'ce-fichas');
       turno.append(box);
-      for (const f of ex.fichas) { if (eu !== vez) return; box.append(ficha(f)); desce(); await wait(240); }
+      for (const [k, f] of ex.fichas.entries()) { if (eu !== vez) return; box.append(ficha(f)); toca('bolha', { rate: [1, 1.125, 1.25, 1.5][k] }); desce(); await wait(240); }
       turno.append(botao('ce-guardar', '', { guardar: '' }));
       conta(turno); desce();
       diz(QUIETO);
@@ -263,6 +267,7 @@
       $('.cm-pediu').replaceChildren('You asked for ', negrito(resposta(0)), ' in ', negrito(resposta(1)), usd ? ', under ' : ', at ', teto, '.');
       precos();
       root.classList.add('achou'); achado.hidden = false;
+      Som.toca('certo');
       servico($('.cm-ficha button'));
       $('.cm-pediu').focus({ preventScroll: true });
     }
@@ -386,6 +391,8 @@
     function cena(id, feito = []) {
       const c = CENAS[id];
       aqui = id;
+      if (c.final) for (const k of [0, 1, 2]) Som.toca('sino', { rate: .5, em: k * 1.1, vol: 1 - k * .25 }); // it stops at the third stroke
+      else Som.toca(c.beco ? 'nao' : 'pagina');
       onde.textContent = c.t;
       artes.forEach((a) => a.classList.toggle('on', a.dataset.arte === id));
       pagina.textContent = '';

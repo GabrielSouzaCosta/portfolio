@@ -225,6 +225,7 @@
   // Runs the clock forward to an hour; the sky follows it.
   function corre(ate, ms) {
     livre = true;
+    Som.toca(escuro(ate % 24) ? 'anoitece' : 'amanhece');
     if (still) { hora = ate % 24; viagem = null; repinta(); mostra(0); return; }
     viagem = { de: hora, falta: (((ate - hora) % 24) + 24) % 24, t0: performance.now(), ms };
   }

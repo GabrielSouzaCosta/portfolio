@@ -57,10 +57,13 @@
   .topo p { margin-top: 5px; font-size: 16px; line-height: 1.2; color: var(--muted); }
 
   /* The visitor's hour; pressing it brings on the night, or the morning. */
-  .relogio { flex: none; display: grid; justify-items: end; gap: 3px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 600 13px/1.2 var(--sans); cursor: pointer; }
+  .relogio, .som { flex: none; display: grid; justify-items: end; gap: 3px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 600 13px/1.2 var(--sans); cursor: pointer; }
   .relogio b { font: 800 32px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .relogio span { padding-bottom: 1px; background: linear-gradient(var(--guava) 0 0) 0 100% / 100% 2px no-repeat; }
-  .relogio:hover span { background-size: 100% 4px; }
+  .relogio span, .som span { padding-bottom: 1px; background: linear-gradient(var(--guava) 0 0) 0 100% / 100% 2px no-repeat; }
+  .relogio:hover span, .som:hover span { background-size: 100% 4px; }
+  .topo > div { margin-right: auto; }
+  .som { justify-items: center; padding-inline: 8px; margin-inline: -8px; } /* js/som.js; wider to the finger than to the eye */
+  .som .ic { margin: 4px 0; } /* as tall as the clock's digits */
 
   /* ---- The fight. The visitor's pointer is a scrappy guava (its fist is the hotspot); a click on Juca lands a hit
      (head, body or legs, by height) or meets his guard. Down to zero, K.O., and he is back up a moment later.
@@ -255,6 +258,7 @@
     .topo h1 { font-size: 21px; }
     .topo p { margin-top: 3px; font-size: 14px; }
     .relogio b { font-size: 24px; }
+    .som .ic { margin: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

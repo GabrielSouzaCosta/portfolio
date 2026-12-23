@@ -107,6 +107,7 @@
   function sai() { // the planet back in its orbit, the dialog closed; returns where it left from
     const { dialogo, i } = aberto, de = i === undefined ? null : telas[i].getBoundingClientRect();
     aberto = null;
+    Som.cala();
     leva(document.body);
     if (de) planetas[i].prepend(telas[i]);
     raiz.classList.remove('em-mundo');

@@ -15,6 +15,7 @@ HTML, CSS e JavaScript, sem framework.
 - Clicar no Goiaba Lunar (a goiaba ou o link) é uma viagem até o site do estúdio ([`js/viagem.js`](js/viagem.js)): o que aqui cabe no lado escuro da lua, lá é um universo inteiro. Os mundos caem na luz da galáxia um a um, o Juquinha pula atrás deles e a câmera entra por último. A luz é a própria goiaba, agora cheia: o voo vai direto a ela até só restar o rosa. O site do estúdio abre nesse mesmo rosa (`#viagem`) e se afasta, com a goiaba cheia e os mundos soltos em volta dela. Esc cancela; com Ctrl/Cmd, sem WebGL2 ou com movimento reduzido, é um link comum.
 - "Conte sua ideia" abre o formulário de contato, guardado por um ciclope ([`js/ciclope.js`](js/ciclope.js)). Ali o cursor vira uma cabecinha: ele bate nela quando chega perto da clava (os galos vão se acumulando), come se ela chegar perto da boca e se acalma enquanto alguém escreve. Não há servidor: o formulário monta a mensagem e abre o app de e-mail do visitante.
 - Na borda de baixo, o Juca, personagem do meu jogo de academia, treina sozinho sem parar ([`js/lutador.js`](js/lutador.js)). Com mouse, o cursor vira uma goiaba. Clicar (ou tocar) no Juca tira vida dele; ele revida quando ela chega perto e, quando a vida acaba, cai em K.O., a noite cai junto, e ele levanta no dia seguinte.
+- O som começa desligado; o botão "Som", ao lado do relógio, liga, e a escolha fica guardada ([`js/som.js`](js/som.js)). Só o que alguém faz soa: o sol se põe e nasce em arpejos, os socos no Juca são baixinhos, cada mundo tem os seus. Passar o mouse é silencioso.
 - Respeita `prefers-reduced-motion` (sem luta e sem animação) e a navegação por teclado.
 
 ## Executar localmente
@@ -36,15 +37,25 @@ npm run build
 
 O build valida as referências a arquivos, minifica o CSS (embutido no HTML) e o JavaScript, e gera `dist/` com nomes por conteúdo para o cache. `dist/` não é versionado.
 
+## Sons
+
+Ficam num arquivo só, `assets/audio/sons.mp3`, baixado apenas por quem liga o som; só a pancada do ciclope é sintetizada em `js/som.js`, como no portfólio anterior. Para trocar um, mude o nome dele na tabela de `js/som.js` e monte o arquivo de novo (precisa do ffmpeg e da pasta do pacote):
+
+```sh
+node scripts/sons.mjs "caminho/do/CyberleafStudio-ModernUISFX(v2)"
+```
+
+A licença do pacote não permite repassar os arquivos soltos, então os WAVs não entram neste repositório, que é público.
+
 ## Estrutura
 
 ```text
 .
 ├── index.html        # A página
 ├── css/              # Estilos da página (site.css) e dos produtos (demos.css)
-├── js/               # Céu, lua, Juca, o sistema do Goiaba Lunar, os produtos, o ciclope e a viagem ao estúdio
-├── assets/           # Sprites, imagens dos produtos, fontes, favicon e a imagem de prévia dos links (social.png)
-├── scripts/build.mjs # Build e validações de produção
+├── js/               # Céu, lua, Juca, o sistema do Goiaba Lunar, os produtos, o ciclope, a viagem ao estúdio e o som
+├── assets/           # Sprites, sons, imagens dos produtos, fontes, favicon e a imagem de prévia dos links (social.png)
+├── scripts/          # Build e validações de produção (build.mjs) e a montagem dos sons (sons.mjs)
 ├── goiaba-lunar/     # Site do estúdio (projeto à parte)
 ├── arquivo/persona/  # O portfólio anterior, inteiro
 └── vercel.json       # Deploy e cache
@@ -66,3 +77,4 @@ O [`vercel.json`](vercel.json) define `npm run build` como build e `dist/` como 
 
 - **Bricolage Grotesque** na página; **Geist**, **Newsreader**, **Pixelify Sans**, **IM Fell English**, **Instrument Sans** e **Manrope** nos produtos, cada uma com a fonte que o produto usa. Todas sob SIL Open Font License, em [`assets/fonts/`](assets/fonts/) com a licença e a origem.
 - Juca: sprite do meu jogo de academia. A goiaba-lua, os gatos e a goiaba do cursor são do Goiaba Lunar.
+- Sons: **Modern UI SFX**, de [Andrea Baroni](https://andreabaroni.com) / Cyberleaf Studio, sob licença comercial.
