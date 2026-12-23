@@ -6,7 +6,7 @@
 <title>Goiaba Lunar · estúdio de apps</title>
 <meta name="description" content="Goiaba Lunar é um pequeno estúdio brasileiro de apps. Fazemos o Cindra, o Mangue e o CommissionMatch. Suporte, privacidade e contato.">
 <meta name="theme-color" content="#0b0920">
-<!-- From the portfolio (its js/viagem.js flies through the guava to here): the guava comes from afar, the words after it. -->
+<!-- From the portfolio (its js/viagem.js flies into the guava): the page opens in its pink and draws back, the words after it. -->
 <script>{
   const raiz = document.documentElement, vem = location.hash.match(/^#viagem(?:=(\d+,\d+))?$/); // and where the mouse was
   if (vem) {
@@ -61,7 +61,7 @@
   <div class="copia">
     <h1 id="titulo">Goiaba Lunar</h1>
     <p>Um pequeno estúdio brasileiro de apps. Cada app é um mundo em volta desta goiaba.</p>
-    <div class="acoes"><a class="btn" href="#cindra">Visitar os mundos<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="/suporte/">Precisa de ajuda?</a></div>
+    <div class="acoes"><svg class="button-tabby" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><use href="#goiabinha"/></svg><a class="btn" href="#cindra">Visitar os mundos<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="/suporte/">Precisa de ajuda?</a></div>
   </div>
   <nav class="hero-mundos" aria-label="Os mundos">
     <a data-p="cindra" href="#cindra"><b>Cindra</b><span>vida em ordem</span></a>
@@ -166,7 +166,7 @@
   <div class="astro"></div>
   <div class="na-polpa">
     <div class="ajuda-intro"><h2 id="ajuda-h">Precisa de ajuda?</h2><p>Dúvida, problema com a conta ou com um pagamento no Cindra ou no Mangue: escreva pra gente. Respondemos em português e em inglês.</p></div>
-    <a class="email" href="mailto:support@goiabalunar.tech?subject=Suporte"><svg class="button-tabby" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <a class="email" href="mailto:support@goiabalunar.tech?subject=Suporte"><svg class="button-tabby" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g id="goiabinha">
               <g class="tabby-tail">
                 <path fill="#493426" d="M140 88H150V84H156V76H160V56H164V50H172V54H176V72H172V82H168V90H160V94H144Z"/>
                 <path fill="#c08848" d="M144 88H154V84H160V76H164V56H168V54H172V70H168V80H164V88H158V90H144Z"/>
@@ -216,7 +216,7 @@
               <g class="tabby-eyes" fill="#493426"><path d="M18 58H22V62H36V58H40V62H38V66H20V62H18ZM46 58H50V62H64V58H68V62H66V66H48V62H46Z"/></g>
               </g>
               <g class="tabby-sleep" fill="#fff4dc"><path d="M78 36H88V38H86V40H84V42H88V44H78V42H80V40H82V38H78Z"/><path d="M88 20H100V23H97V26H94V29H100V32H88V29H91V26H94V23H88Z"/></g>
-            </svg><span>support@</span><span>goiabalunar.tech</span></a>
+            </g></svg><span>support@</span><span>goiabalunar.tech</span></a>
     <div class="ajuda-pe"><p>Conte qual app, qual aparelho e o e-mail da sua conta.</p><nav aria-label="Mais ajuda"><a href="/suporte/">Central de suporte</a><a href="/suporte/#excluir-conta">Excluir conta</a><a href="/privacidade/">Privacidade</a></nav></div>
   </div>
 </section>

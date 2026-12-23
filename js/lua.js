@@ -1,24 +1,21 @@
-// The guava at the centre of the studio's system is the moon: lit tonight the way the real one is, seen from Brazil
-// (south of the equator a waxing moon is lit on its left). Juquinha lies on top of it: awake by day, asleep at night.
-// The drawing is the studio's own, from goiaba-lunar/js/lua.js, without its sky.
+// The guava moon, as in the studio's logo: a thin crescent (lit on its left, as a waxing moon is seen from Brazil). Its dark
+// side holds a small galaxy, where the studio's worlds turn (goiaba-lunar.js), and is the way in (viagem.js); the moon is
+// only full at the other end, on the studio's site. Juquinha lies on top: awake by day, asleep at night.
 (() => {
   'use strict';
   const { clamp, fract, bayer, hex, ramp, hash, fbm } = Tinta;
   const P = 2; // CSS px per pixel, as the planets around it
-  const SYNODIC = 29.530588853, NEW_MOON = Date.UTC(2000, 0, 6, 18, 14), DAY = 864e5;
-  // shortcut: mean synodic month, so a phase can land up to ~half a day off; use an ephemeris if exact times matter.
-  const moonAge = (ms) => { const d = (ms - NEW_MOON) / DAY; return ((d % SYNODIC) + SYNODIC) % SYNODIC; };
-  const litFraction = (age) => (1 - Math.cos(2 * Math.PI * age / SYNODIC)) / 2;
-  console.assert(litFraction(moonAge(Date.UTC(2024, 3, 8, 18, 21))) < .01 && litFraction(moonAge(Date.UTC(2025, 2, 14, 6, 55))) > .99, 'Lua: phase off at a known eclipse');
+  const [Lx, Ly, Lz] = [-.85, -.19, -.49]; // the light, y down: from the left and behind
+  const OCO = [.25, .05], RG = .66, TOMBO = .6; // the galaxy in the dark: its middle and radius, in the guava's; how flat it looks
 
   const R8 = (list) => list.map(hex);
   const RIND = R8(['#24220f', '#3a3818', '#4f4c22', '#605d30', '#7f7a33', '#958f36', '#b1aa3f', '#cfc767']);
   const FLESH = R8(['#4a0f33', '#6f1244', '#99175a', '#cc1b71', '#e0266f', '#ed3272', '#fa6187', '#ff9fb4']);
   const PALE = R8(['#4d2440', '#7a3c5a', '#a85f77', '#d08b98', '#eab3b4', '#f8d4c9', '#fff0e2', '#fffaf3']);
   const SEED = R8(['#3a2620', '#5e4232', '#86664a', '#ad8c66', '#d5bda0', '#ead6b4', '#fbecd0', '#fffaf0']);
-  const NIGHT = R8(['#08061a', '#0e0a24', '#140f2e', '#1b1439', '#231a45', '#2c2152', '#382a60', '#47366f']);
   const LAV = R8(['#22183f', '#3a2a63', '#574089', '#7a5cb0', '#9e7fd6', '#cca7f1', '#e4d0ff', '#fbf6ff']);
-  const ROWS = [RIND, PALE, FLESH, SEED];   // body materials, by code 0..3
+  const GAS = R8(['#0b0920', '#151033', '#1e1a4c', '#28306a', '#334b88', '#5a4890', '#83458c', '#ac4c8c']);
+  const LUZ = R8(['#83458c', '#ac4c8c', '#d77aa6', '#efabc3', '#ffc3c4', '#ffdcc8', '#fff0e2', '#fffaf3']);
 
   // One ring of guava seeds: 0 outside, 1 its shadow, 2 the seed, 3 its lit edge.
   function seed(dx, dy, R, rs, n, off) {
@@ -115,10 +112,10 @@
   let olha = 0; // where the pointer is: -1 left of the cat, 0 below or above it, 1 right
   const canvas = document.querySelector('.lua'), sistema = canvas.closest('.sistema'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, R, cx, cy, img, buf, corpo, brilhos, luz, soGato = false;
+  let W, H, R, cx, cy, img, buf, corpo, brilhos, soGato = false;
 
   function mede() {
-    R = Math.round(sistema.clientHeight * .36 / P);
+    R = Math.round(sistema.clientHeight * .4 / P);
     const meio = Math.ceil(R * 1.4);
     W = meio * 2; cx = meio; cy = Math.max(meio, R + 46); H = cy + meio; // 46 px above the guava for the cat and its Zzz
     canvas.width = W; canvas.height = H;
@@ -130,14 +127,18 @@
     desenha(0);
   }
 
-  // The guava under tonight's light. When the real moon is too thin to see, the next night it can be seen.
+  // The galaxy of viagem.js seen from far away: one sheet of it is enough.
+  function galaxia(dx, dy, x, y, th) {
+    const qx = (dx - OCO[0]) / RG * 2.4, qy = -(dy - OCO[1]) / RG * 2.4 / TOMBO, r = Math.hypot(qx, qy) + 1e-3, b = Math.hypot(qx, qy * TOMBO);
+    const fase = 2 * Math.atan2(qy, qx) + 5 * Math.log(r), braco = (.5 + .5 * Math.cos(fase + .9 * (fbm(qx * 3, qy * 3) - .5))) ** 1.7;
+    const d = Math.exp(-r * 1.35) * clamp((2.4 - r) / 1.2, 0, 1), nuvem = clamp((fbm(qx * 5.5, qy * 5.5) - .22) / .56, 0, 1);
+    const claro = (1 - Math.exp(-1.5 * (Math.exp(-b * b * 70) * .8 + Math.exp(-b * 4.6) * .42 + d * Math.exp(-r * 4) * 1.6))) * 1.12;
+    if (claro > .2 + th * .16) return ramp(LUZ, (claro - .2) * 1.12, th);
+    if (hash(x + 7, y + 3) < .006 + d * braco * .3) return ramp(LAV, .3 + .6 * hash(x, y + 9), th);
+    return ramp(GAS, d * (.12 + 1.25 * braco) * nuvem * 3.1, th);
+  }
+
   function acende() {
-    let quando = Date.now();
-    while (litFraction(moonAge(quando)) < .15) quando += DAY;
-    const th0 = 2 * Math.PI * moonAge(quando) / SYNODIC;
-    let Lx = -Math.sin(th0), Ly = -.22 * Math.abs(Math.sin(th0)), Lz = -Math.cos(th0);
-    const l = Math.hypot(Lx, Ly, Lz); Lx /= l; Ly /= l; Lz /= l;
-    luz = [Lx, -Ly, Lz];
     corpo = new Uint32Array(W * H); brilhos = [];
     const aura = new Uint32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -163,7 +164,7 @@
         const rz = -Lz + 2 * lam * nz;
         corpo[k] = ramp(row, b * (.56 + .44 * Math.max(lam, 0) ** .55) + (rz > 0 ? rz ** 10 * .22 : 0), th);
         if (row === FLESH && hash(x + 19, y + 19) < .004) brilhos.push([x, y, hash(x, y + 3)]);
-      } else corpo[k] = ramp(NIGHT, .08 + .16 * nz + (row === RIND ? .06 : row === SEED ? .08 : 0), th);
+      } else corpo[k] = r > .94 ? ramp(RIND, .1, th) : galaxia(dx, dy, x, y, th);
     }
     corpo.aura = aura;
   }
@@ -179,13 +180,13 @@
       for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(x + i, y + j, SEED[5]);
     }
     const gx = cx - 20 - FOLGA, gy = cy - R - 25 - FOLGA;
-    gato(quadroGato, still ? 1 : t, noite, olha);
+    gato(quadroGato, still ? 1 : t, noite && !soGato, olha); // nobody travels asleep
     const at = (x, y) => x >= 0 && y >= 0 && x < LX && y < LY && quadroGato[y * LX + x];
     for (let y = 0; y < LY; y++) for (let x = 0; x < LX; x++) {
       if (at(x, y)) put(gx + x, gy + y, quadroGato[y * LX + x]);
-      else if (noite && (at(x - 1, y) || at(x + 1, y) || at(x, y + 1)) && Math.hypot(gx + x - cx, gy + y - cy) > R + 1) put(gx + x, gy + y, LAV[4]); // moonlight round it
+      else if ((noite || soGato) && (at(x - 1, y) || at(x + 1, y) || at(x, y + 1)) && Math.hypot(gx + x - cx, gy + y - cy) > R + 1) put(gx + x, gy + y, LAV[4]); // moonlight round it
     }
-    if (!still && noite) for (let k = 0; k < 3; k++) { // Zzz, drifting up and right from its head
+    if (!still && noite && !soGato) for (let k = 0; k < 3; k++) { // Zzz, drifting up and right from its head
       const ph = fract(t * .2 + k / 3), n = ph < .45 ? 4 : 5, bits = n === 4 ? Z4 : Z5;
       if (Math.min(ph / .12, (1 - ph) / .35) < .5) continue;
       const zx = gx + 46 + Math.floor(ph * 9 + Math.sin(ph * 6 + k * 2) * 1.5), zy = gy + 6 - Math.floor(ph * 16) - n;
@@ -194,9 +195,10 @@
     ctx.putImageData(img, 0, 0);
   }
 
-  // viagem.js flies into the guava: where it is on the screen (CSS px) and its light, y up. It draws the guava; the cat stays here.
+  // viagem.js flies into the guava: where it is on the screen (CSS px). It draws the guava and the galaxy; the cat stays here.
   window.Lua = {
-    corpo() { const r = canvas.getBoundingClientRect(); return { x: r.left + cx * P, y: r.top + cy * P, r: R * P, luz }; },
+    luz: [Lx, -Ly, Lz], OCO, RG, // the light with y up
+    corpo() { const r = canvas.getBoundingClientRect(); return { x: r.left + cx * P, y: r.top + cy * P, r: R * P }; },
     soGato(v) { soGato = v; canvas.style.transformOrigin = `${cx * P}px ${cy * P}px`; desenha(performance.now() / 1000); },
   };
   new ResizeObserver(mede).observe(sistema);

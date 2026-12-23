@@ -103,8 +103,10 @@ p { margin: 0; }
 /* Coming from the portfolio: the words wait until the guava is almost here (html.chegando), the cursor until it lands (html.voando). */
 .entrada .copia > *, .inicio .top { transition: opacity .5s steps(5); }
 .entrada .copia > :nth-child(2) { transition-delay: .12s; } .entrada .copia > :nth-child(3) { transition-delay: .24s; }
-.chegando :is(.entrada .copia > *, .top, .hero-mundos) { opacity: 0; }
+.chegando :is(.entrada .copia > *, .entrada .astro, .top, .hero-mundos) { opacity: 0; } /* .astro: the still guava, there until the scripts run */
 .voando, .voando * { cursor: none !important; }
+.voando, .voando body { background: var(--guava); } /* where the portfolio left off, until the sky is drawn */
+.entrada .acoes { position: relative; margin-top: 40px; } /* Goiabinha sleeps on the button */
 .entrada .copia > p { max-width: 20em; font-size: var(--t-m); line-height: 1.4; }
 .hero-mundos { visibility: hidden; opacity: 0; transition: opacity .3s steps(5), visibility 0s .3s; }
 .hero-mundos.on { visibility: visible; opacity: 1; transition: opacity .3s steps(5); }
@@ -278,7 +280,9 @@ summary:hover { background: #ded4c0; }
   .mundo { --lua-x: 91; --lua-y: 12; --lua-r: 13; }
   .astro { position: relative; transform: none; margin-inline: auto; }
   .entrada .astro { position: absolute; width: min(52vw, 32svh); left: 50%; top: 36%; transform: translate(-50%, -50%); }
-  .entrada .copia { min-height: 100svh; padding: 0 var(--m) 40px; justify-content: end; gap: 14px; }
+  .entrada .copia { min-height: 100svh; padding: 0 var(--m) 20px; justify-content: end; gap: 14px; }
+  .entrada .acoes { margin-top: 28px; row-gap: 12px; }
+  .entrada .button-tabby { width: 100px; }
   .entrada h1 { font-size: min(23vw, 190px); }
   .hero-mundos b { margin-top: calc(var(--r) + 6px); font-size: 20px; } .hero-mundos span { display: none; }
   .mundo:not(.entrada, .ajuda) { padding: 92px var(--m) 56px; }

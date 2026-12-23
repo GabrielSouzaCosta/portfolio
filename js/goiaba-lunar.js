@@ -1,5 +1,5 @@
-// Goiaba Lunar's system: the worlds circle the guava moon on a tilted ring, passing behind it and in front of it, each
-// turning on its own axis. The window below shows the one in front: a picture of its product and what it is for.
+// Goiaba Lunar's system: the worlds turn in the small galaxy on the dark side of the guava moon (lua.js), each on its own
+// axis too. The window below shows the one in front: a picture of its product and what it is for.
 // The ring holds while the pointer is on a planet or on the window; choosing one opens it: the planet flies up close,
 // the sky and the land become its own (ceu.js), and the product runs there (demos.js). The contact dialog, with its
 // cyclops, opens the same way.
@@ -37,25 +37,30 @@
     previa.querySelectorAll('[data-previa]').forEach((e) => e.classList.toggle('on', e.dataset.previa === d.planeta));
   }
 
-  // ---- The orbit: the same ellipse as .orbita (site.css), nearest at the bottom.
-  const VOLTA = 52, RX = .44, RY = .215, CY = .56; // seconds a turn; radii and centre, as fractions of the box
+  // ---- The orbit: a ring round the galaxy's middle, nearest at the bottom.
+  const VOLTA = 52, RX = .47, RY = .3, { OCO, luz } = Lua; // seconds a turn; the ring's radii and middle, in the guava's
+  const LX = .32, LY = .4, CY = .58; // the guava's radius and height in the box, as fractions of it (lua.js, site.css)
+  console.assert([...Array(24).keys()].every((k) => {
+    const x = OCO[0] + RX * Math.cos(k / 24 * 2 * Math.PI), y = -OCO[1] - RY * Math.sin(k / 24 * 2 * Math.PI);
+    return x * luz[0] + y * luz[1] + Math.sqrt(1 - x * x - y * y) * luz[2] < 0;
+  }), 'Orbita: a world leaves the dark of the moon');
   const angulo = (i) => i / planetas.length * 2 * Math.PI + giro;
   let giro = Math.PI / 2, rumo = null, mirado = -1, naJanela = false, antes = performance.now(); // Cindra starts in front
-  let mergulho = null; // viagem.js diving into the guava: { z: how much bigger it looks, x, y: how far it moved }
+  // viagem.js, on its way in: { z: how much bigger the guava looks, x, y: how far it moved, s: how far the ring has spun }.
+  // Each world drops into the light when it comes round to the front, and is gone 2.4 radians later.
+  const CASA = { z: 1, x: 0, y: 0, s: 0 };
+  let mergulho = CASA;
+  const dentro = (i, s) => Math.min(1, Math.max(0, (s - ((Math.PI / 2 - angulo(i)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)) / 2.4));
   function orbita() {
-    const w = sistema.clientWidth, h = sistema.clientHeight, grande = Math.max(13, h * .1 / P);
+    const w = sistema.clientWidth, h = sistema.clientHeight, grande = Math.max(13, h * .052 / P);
     let perto = 0;
+    const { z, x, y, s } = mergulho, passo = (v) => Math.round(v / P) * P;
     planetas.forEach((b, i) => {
-      const a = angulo(i), sin = Math.sin(a), k = (sin + 1) / 2;
-      b.style.transform = `translate(${Math.round(w * (.5 + RX * Math.cos(a)) / P) * P}px, ${Math.round(h * (CY + RY * sin) / P) * P}px)`;
-      b.style.zIndex = sin > 0 ? 4 : 1; // the far side passes behind the guava
-      if (aberto?.i !== i) raio[i] = Math.round(grande * tamanho(i) * (.66 + .44 * k));
-      if (Math.sin(angulo(perto)) < sin) perto = i;
-      if (!mergulho) return;
-      const falta = 1 / mergulho.z - .22 * sin, m = (1 - .22 * sin) / Math.max(falta, .01), cheio = raio[i] * m; // the nearer worlds go by first
-      raio[i] = Math.round(Math.min(cheio, 110));
-      b.style.transform = `translate(${w * (.5 + RX * Math.cos(a) * m) + mergulho.x}px, ${h * (CY + RY * sin * m) + mergulho.y}px) scale(${cheio / raio[i]})`;
-      b.style.visibility = falta < .06 ? 'hidden' : '';
+      const a = angulo(i) + s, sin = Math.sin(a), q = dentro(i, s), f = 1 - q ** 1.5;
+      b.style.transform = `translate(${passo(w * (.5 + LX * z * (OCO[0] + RX * Math.cos(a) * f)) + x)}px, ${passo(h * (CY + LY * z * (OCO[1] + RY * sin * f)) + y)}px)`;
+      b.style.visibility = q === 1 ? 'hidden' : '';
+      if (aberto?.i !== i) raio[i] = Math.max(2, Math.round(grande * tamanho(i) * (.88 + .22 * sin) * z * (1 - .85 * q)));
+      if (Math.sin(angulo(perto)) < Math.sin(angulo(i))) perto = i;
     });
     mostra(mirado >= 0 ? mirado : perto);
   }
@@ -137,18 +142,21 @@
       if (rumo !== null) { // easing round to the planet in focus
         giro += (rumo - giro) * (1 - Math.exp(-dt / 160));
         if (Math.abs(rumo - giro) < .004) { giro = rumo; rumo = null; }
-      } else if (mirado < 0 && !naJanela && !sistema.querySelector(':focus-visible')) giro += dt / 1000 * 2 * Math.PI / VOLTA;
+      } else if (mirado < 0 && !naJanela && !sistema.querySelector(':focus-visible')) giro += mergulho !== CASA ? 0 : dt / 1000 * 2 * Math.PI / VOLTA;
       orbita();
     }
-    if (now - pintado < 80 && !mergulho) return; // pixels turn in steps, like the rest of the page
+    if (now - pintado < 80 && mergulho === CASA) return; // pixels turn in steps, like the rest of the page
     pintado = now;
     if (!aberto) planetas.forEach((_, i) => pinta(i, now));
     else if (aberto.i !== undefined) pinta(aberto.i, now);
   }
-  window.Orbita = { mergulha(z, x, y) {
-    mergulho = z === 1 ? null : { z, x, y };
-    if (!mergulho) planetas.forEach((b) => { b.style.visibility = ''; });
-  } };
+  window.Orbita = {
+    mergulha(z, x, y, s) { // returns how much is falling into the light just now
+      mergulho = { z, x, y, s };
+      return planetas.reduce((n, _, i) => n + Math.max(0, 1 - Math.abs(dentro(i, s) - .92) * 12.5), 0);
+    },
+    volta() { mergulho = CASA; },
+  };
   function parado() { orbita(); planetas.forEach((_, i) => pinta(i, 0)); }
   if (still) { new ResizeObserver(parado).observe(sistema); parado(); return; }
   orbita();
