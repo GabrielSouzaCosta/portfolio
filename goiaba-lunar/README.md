@@ -1,10 +1,10 @@
 # Goiaba Lunar
 
-Site do estúdio: página de desenvolvedor e suporte do Cindra e do Mangue nas lojas. Estático, sem dependências, em português e inglês. Refeito do zero em 9 de dezembro de 2026; a versão anterior (galáxia em Three.js) está no histórico do git.
+Site do estúdio: página de desenvolvedor e suporte do Cindra e do Mangue nas lojas, e a viagem pelos mundos do estúdio (Cindra, Mangue, CommissionMatch e um ainda sem nome). Estático, sem dependências, em português e inglês. As versões anteriores estão no histórico do git.
 
 ```sh
 npm run dev      # http://127.0.0.1:4178/
-npm test         # fases da lua
+npm test         # fases da lua e a matemática da viagem
 npm run build    # confere os links locais e copia para dist/
 ```
 
@@ -21,9 +21,16 @@ npm run build    # confere os links locais e copia para dist/
 ## Estrutura
 
 - `index.html`, `suporte/`, `privacidade/` e `en/` (`en/`, `en/support/`, `en/privacy/`): as seis páginas. Cabeçalho e rodapé se repetem; ao mudar um, mude nos seis.
-- `site.css`: tudo. Noite `#0b0920`, goiaba `#fa6187` só na ação, creme para ler. VT323 é a letra da marca (só títulos); Manrope no texto.
-- `js/lua.js`: a lua-goiaba em pixel art, iluminada como a lua real de cada noite vista do Brasil (no sul, a crescente acende pela esquerda: o "C" da marca é crescente). Paleta, sementes e o Juquinha vêm da cena aprovada do portfólio (`../arquivo/persona/js/ceu.js`, o portfólio antigo arquivado). Ela passa sozinha pelas fases do próximo mês, uma volta a cada 24 s (constante `CYCLE`); começa na primeira noite em que a lua aparece e fica parada nela com movimento reduzido.
+- As âncoras `/#cindra`, `/#mangue`, `/#commissionmatch` e `/#ajuda` são usadas nas lojas e no menu; não mude os ids.
+- `site.css`: as seis páginas. Noite `#0b0920`, goiaba `#fa6187` só na ação, creme para ler. VT323 é a letra da marca (só títulos); Manrope no texto. `demos.css`: só os apps em uso na página inicial, cada um com a letra dele.
+- `js/universo.js`: o céu da página inicial, um único canvas WebGL2 fixo em pixel art. A rolagem (nativa) leva a goiaba e os mundos de uma seção à outra; cada seção `[data-mundo]` diz onde o planeta fica com a caixa `.astro`. Só desenha quando algo muda e para com movimento reduzido.
+- `js/pixel-planets.js`: os planetas e a goiaba (GLSL) e as paletas. O Sparagmos continua no arquivo, mas não aparece no site.
+- `js/rota.js`: a matemática da viagem e das cores, sem DOM (`tests/rota.test.mjs`).
+- `js/demos.js`: Cindra, Mangue e CommissionMatch em uso, nas duas línguas. O câmbio do CommissionMatch é fixo. `js/sinal.js`: o sinal do mundo sem nome; o som só toca no clique.
+- `js/gato.js`: o Juquinha. `js/lua.js`: a lua-goiaba de suporte e privacidade, iluminada como a lua real de cada noite vista do Brasil (no sul, a crescente acende pela esquerda).
+- Sem WebGL2 ou sem JavaScript, a página mostra `assets/mundos/astros/*.png`, feitos com os mesmos shaders; se mudar um planeta, refaça a imagem dele.
 - `js/site.js`: as entradas das seções.
 - `js/morfeu.js`, `morfeu.css`: o Morfeu-cursor e a Goiabinha dormindo, copiados do portfólio.
-- `assets/apps/`: ícones e telas reais do Cindra (`apps/mobile`) e do Mangue (`static/landing/app`), e os sprites Ember, Pip e Fern.
-- Fontes: VT323 e Manrope, SIL Open Font License (`assets/fonts/*-OFL.txt`).
+- `assets/apps/`: ícones dos apps. `assets/mundos/`: telas, moradores e quadros usados nas demonstrações, tirados dos repositórios do Cindra, do Mangue e do CommissionMatch.
+- `assets/brand/og.png`: a imagem de compartilhamento.
+- Fontes: VT323 e Manrope, mais a de cada app (Pixelify Sans, Newsreader, IM Fell English, Instrument Sans, Geist), todas SIL Open Font License (`assets/fonts/*-OFL.txt`).

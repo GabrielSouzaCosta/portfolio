@@ -1,10 +1,10 @@
-/* The guava moon: Goiaba Lunar's mark in pixel art, lit the way the real moon is lit on a given night, seen from
-   Brazil. South of the equator a waxing moon is lit on its left, so the "C" of the logo is a crescente.
-   One canvas at a low art resolution, scaled up with image-rendering: pixelated. Palette, seeds, glow and Juquinha
-   come from the portfolio's approved studio scene (../arquivo/persona/js/ceu.js), ported from its shader to plain 2D canvas.
-   <canvas class="lua" data-layout="home|page"> inside a positioned box. The moon plays the coming month on its own,
-   one lunation every CYCLE ms from the first visible night.
-   With reduced motion it holds that first night. */
+/* The guava moon of the inner pages: Goiaba Lunar's mark in pixel art, lit the way the real moon is lit on a given night,
+   seen from Brazil. South of the equator a waxing moon is lit on its left, so the "C" of the logo is a crescente.
+   One canvas at a low art resolution, scaled up with image-rendering: pixelated: <canvas class="lua"> inside a positioned
+   box. The moon plays the coming month on its own, one lunation every CYCLE ms from the first visible night; with reduced
+   motion it holds that first night. The home draws its own guava (universo.js) and takes only the phase from here. */
+
+import { pintaGato, GATO_W, GATO_H, PE_X, PE_Y } from './gato.js';
 
 export const SYNODIC = 29.530588853;
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
@@ -76,60 +76,13 @@ function seed(dx, dy, R, rs, n, off) {
   return e < 1.9 ? 1 : 0;
 }
 
-// Juquinha, the tuxedo cat, asleep on the moon (48 x 22, from ../arquivo/persona/js/ceu.js).
-const CAT_COLORS = { K: '#141120', D: '#2b2840', G: '#3c3756', H: '#605882', W: '#fbf7f0', w: '#d4cae0', B: '#f7b2c6', n: '#d680a0', E: '#b0a6ce' };
-const CAT = [
-  '................................................',
-  '.........................KKKKKKKKKK.............',
-  '.....................KKKKGGWHHHHHHHKKKK.........',
-  '...................KKWWWWWWWGGGGGGGHHHHKK.......',
-  '...K.............KKGWWWWWWWWDDDDDDDGGGGHHKK.....',
-  '..KGK...........KGKWWWWWWWWwDDDDDDDDDDDGGGGK....',
-  '..KGDK.........KDGKWWWWWWWwDDDDDDDDDDDDDDGGGK...',
-  '..KGwDK.......KDwGKWWWWWWwDDDDDDDDDDDDDDDDDGGK..',
-  '.KGDwDDKKKKKKKDDwDGKWWWWwDDDDDDDDDDDDDDDDDDDDGK.',
-  '.KGDDDDGGGGGGGDDDDGKWWWwDDDDDDDDDDDDDDDDDDDDDDGK',
-  '.KDDDDDDDDDDDDDDDDDKWWwDDDDDDDDDDDDDDDDGGGGDDDDK',
-  '.KDDDDDDDDWDDDDDDDDKwwDDDDDDDDDDDDDDDGGDDDDDDDDK',
-  '.KDDDDDDDDWDDDDDDDDKDDDDDDDDDDDWWWDDDGDDDDDDDDDK',
-  '.KDDEDDEDDWDDEDDEDDKDDDDDDDDDDWWWWWwGDDDDDDDDDDK',
-  '.KDDDEEDDDWDDDEEDDDKDDDDDDDDDDwWWWwDGDDDDDDDDDDK',
-  '.KDDDDDDDWWWDDDDDDDKDDDDDDDDDDDwwwDDGDDDDDDDDDDK',
-  '..KDDDDDWBBBWDDDDDKDDDDDDDDDDDDDDDDDGDDDDDDDDDK.',
-  '..KDDDDWWWnWWWDDDDKKDDDDDDDDDDDDDDDDDGDDDDDDDK..',
-  '..KKKDDKKKKKKKDDKKDKKKKKKDDDDDDDDDDDDDDDDDDDK...',
-  '..KDDDKWwWWwWKDDDDKWwWWwWKDDDDDDDDDDDDDDDDDK....',
-  '..KDDDKwwwwwwKDDDDKwwwwwwKDDDDDDDDDDDDDDDDK.....',
-  '..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.....',
-];
-const CW = 48, CH = 22;
-function catFrame(breath, twitch) {
-  const px = new Uint32Array(CW * CH);
-  CAT.forEach((row, y) => [...row].forEach((ch, x) => { if (CAT_COLORS[ch]) px[y * CW + x] = hex(CAT_COLORS[ch]); }));
-  if (breath) {
-    // Breathing in: the round of the back rises one pixel.
-    for (let x = 20; x <= 44; x++) {
-      let top = 0;
-      while (top < CH && !px[top * CW + x]) top++;
-      if (top < 1 || top >= CH - 1) continue;
-      px[(top - 1) * CW + x] = px[top * CW + x];
-      px[top * CW + x] = px[(top + 1) * CW + x];
-    }
-  }
-  if (twitch) { px[4 * CW + 17] = 0; px[5 * CW + 16] = px[5 * CW + 17] = px[5 * CW + 18] = hex('#141120'); }   // an ear tip folds over
-  return px;
-}
-const CAT_FRAMES = [catFrame(false, false), catFrame(true, false), catFrame(false, true), catFrame(true, true)];
-const Z4 = [15, 2, 4, 15], Z5 = [31, 2, 4, 8, 31];
-
 function start(canvas) {
   const box = canvas.parentElement;
   const ctx = canvas.getContext('2d');
-  const page = canvas.dataset.layout === 'page';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const today = Date.now();
   const first = firstNight(today);
-  let W = 0, H = 0, img, buf, sky, stars, moon, cat, offset = first;
+  let W = 0, H = 0, img, buf, sky, stars, moon, offset = first;
   let t0 = performance.now(), last = -1, raf = 0, visible = true, revealStart = performance.now();
 
 
@@ -146,17 +99,8 @@ function start(canvas) {
     img = ctx.createImageData(W, H);
     buf = new Uint32Array(img.data.buffer);
 
-    let cx, cy, R;
-    if (page) {
-      R = wide ? Math.round(Math.min(H * .27, W * .12)) : Math.round(W * .17);
-      cx = wide ? Math.round(W * .78) : W - R - 10; cy = wide ? Math.max(Math.round(H * .6), R + HEADROOM) : R + 62;
-    } else if (wide) {
-      R = Math.round(Math.min(H * .31, W * .21));
-      cx = Math.round(W * .72); cy = Math.max(Math.round(H * .54), R + HEADROOM);
-    } else {
-      R = Math.round(Math.min(W * .3, 60));
-      cx = Math.round(W / 2); cy = R + 62;
-    }
+    const R = wide ? Math.round(Math.min(H * .27, W * .12)) : Math.min(Math.round(W * .26), 40);
+    const cx = wide ? Math.round(W * .78) : W - 50, cy = wide ? Math.max(Math.round(H * .6), R + HEADROOM) : R + 62;
     box.style.setProperty('--mx', `${cx * P}px`);
     box.style.setProperty('--my', `${cy * P}px`);
     box.style.setProperty('--mr', `${R * P}px`);
@@ -246,8 +190,6 @@ function start(canvas) {
     let Lx = -Math.sin(th0), Ly = -.22 * Math.abs(Math.sin(th0)), Lz = -Math.cos(th0);
     const l = Math.hypot(Lx, Ly, Lz); Lx /= l; Ly /= l; Lz /= l;
     const m = moon, { S, R } = m;
-    // Juquinha sleeps on top and stays put while the light turns under him.
-    cat = { x: m.cx - 26, y: m.cy - R - 18 };
     for (let k = 0; k < S * S; k++) {
       m.col[k] = 0; m.lit[k] = 0;
       if (!m.kind[k]) continue;
@@ -311,23 +253,10 @@ function start(canvas) {
   }
 
   function drawCat(t, reveal) {
-    const breath = fract(t / 3.4) < .5, twitch = fract(t / 7.3) < .04;
-    const px = CAT_FRAMES[(breath ? 1 : 0) + (twitch ? 2 : 0)];
-    const at = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && px[y * CW + x] !== 0;
-    const ring = LAV[4];
-    for (let y = -1; y < CH; y++) for (let x = -1; x <= CW; x++) {
-      const gx = cat.x + x, gy = cat.y + y;
-      if (bayer(gx, gy) >= reveal) continue;
-      if (at(x, y)) put(gx, gy, px[y * CW + x]);
-      else if (at(x - 1, y) || at(x + 1, y) || at(x, y + 1)) put(gx, gy, ring);
-    }
-    // Zzz, drifting up and left from his head.
-    for (let k = 0; k < 3; k++) {
-      const ph = fract(t * .2 + k / 3);
-      const n = ph < .45 ? 4 : 5, bits = n === 4 ? Z4 : Z5;
-      if (Math.min(ph / .12, (1 - ph) / .35) < .5 || reveal < 1 || reduced.matches) continue;
-      const zx = cat.x + 8 - Math.floor(ph * 8 + Math.sin(ph * 6 + k * 2) * 1.5), zy = cat.y + 2 - Math.floor(ph * 16) - n;
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if ((bits[r] >> (n - 1 - c)) & 1) put(zx + c, zy + r, LAV[ph < .5 ? 6 : 5]);
+    const px = pintaGato(t, true, 0, moon.R, !reduced.matches);
+    for (let y = 0; y < GATO_H; y++) for (let x = 0; x < GATO_W; x++) {
+      const c = px[y * GATO_W + x], gx = moon.cx - PE_X + x, gy = moon.cy - moon.R - PE_Y + y;
+      if (c && bayer(gx, gy) < reveal) put(gx, gy, c);
     }
   }
 

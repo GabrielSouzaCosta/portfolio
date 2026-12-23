@@ -1,0 +1,175 @@
+/* Goiaba Lunar's worlds, working: each product in its own look (fonts and colours from its repo), in a frame of the
+   world's colour. js/demos.js fits each demo to the room it has and runs it. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(assets/fonts/geist-latin.woff2) format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/newsreader-400-latin.woff2) format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/fonts/newsreader-500-latin.woff2) format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/pixelify-sans-latin.woff2) format("woff2"); }
+@font-face { font-family: "IM Fell English"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/im-fell-english-latin.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(assets/fonts/instrument-sans-latin.woff2) format("woff2"); }
+
+.demo-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; min-width: 0; min-height: 0; animation: chega .6s steps(10) .3s backwards; }
+.demo-box { position: relative; flex: none; }
+.demo-k { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+:where(.demo-k) button { font: inherit; color: inherit; }
+.demo-k :focus-visible { outline-color: var(--cor); }
+
+/* ================= Cindra: the phone and the friends who keep each corner ================= */
+.cin-fone { flex: none; width: 419px; height: 872px; padding: 12px; border: 2px solid #3d3160; border-radius: 58px; background: #0d0a1c; box-shadow: 8px 8px 0 rgba(5, 4, 15, .55), inset 0 0 0 2px #1d1735; }
+.cin-tela { position: relative; width: 391px; height: 844px; overflow: hidden; border-radius: 46px; background: #F6F5EE; font: 500 15px/1.35 "Geist", system-ui, sans-serif; color: #2a2018; isolation: isolate; }
+.cin-tela > img, .cin-areas img { position: absolute; left: 0; top: 0; width: 391px; height: 844px; }
+/* The input bar of the real screen; typing covers its placeholder, the mic stays. */
+.cin-barra { position: absolute; left: 21px; bottom: 43px; width: 350px; height: 76px; border: 0; border-radius: 38px; background: transparent; cursor: pointer; z-index: 1; transition: background .12s; }
+.cin-barra:hover, .cin-barra.toque { background: rgba(42, 33, 27, .06); }
+@keyframes cin-sobe { from { opacity: 0; transform: translateY(10px); } }
+/* Ember's conversation: emberTheme.ts (day), EmberScreen/EmberChatTurn/EmberSlipTable/EmberComposer sizes. */
+.ce { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #FFF4E8; color: #3F2D24; font: 400 15px/22px "Geist", system-ui, sans-serif;
+  visibility: hidden; transform: translateX(100%); transition: transform .34s cubic-bezier(.2, .75, .2, 1), visibility 0s .34s; }
+.ce.on { visibility: visible; transform: none; transition: transform .34s cubic-bezier(.2, .75, .2, 1); }
+.ce button { cursor: pointer; }
+.ce-hora { display: flex; align-items: center; justify-content: space-between; height: 54px; margin: 0; padding: 14px 30px 0 34px; font: 600 16px/1 "Geist", system-ui, sans-serif; }
+.ce-hora i { width: 26px; height: 12px; border-radius: 4px; background: #3F2D24; }
+.ce-top { display: flex; align-items: center; padding: 0 6px 8px 4px; border-bottom: 1px solid #DECBB8; }
+.ce-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.ce-ico svg { width: 22px; height: 22px; fill: none; stroke: #3F2D24; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.ce-av { flex: none; width: 40px; height: 40px; margin: 0 2px; image-rendering: pixelated; }
+.ce-id { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; padding-left: 4px; }
+.ce-id b { font: 400 22px/26px "Newsreader", Georgia, serif; }
+.ce-status { font-size: 12px; line-height: 16px; color: #725D4D; }
+.ce-status.vivo { color: #93421F; }
+.ce-lista { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 20px 16px 14px; scrollbar-width: none; }
+.ce-lista > * { flex: none; }
+/* The hearth on its night (EmberHearth in a PixelSurface: stepped corners, lantern fill and edge). */
+.ce-lar { position: relative; height: 176px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; margin-bottom: 6px;
+  background: radial-gradient(65% 65% at 50% 65%, rgba(194, 116, 48, .35), transparent), #0C0B0A; box-shadow: inset 0 0 0 1px #6E6253;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, calc(100% - 12px) 4px, calc(100% - 8px) 4px, calc(100% - 8px) 8px, calc(100% - 4px) 8px, calc(100% - 4px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px), calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 4px), 8px calc(100% - 4px), 8px calc(100% - 8px), 4px calc(100% - 8px), 4px calc(100% - 12px), 0 calc(100% - 12px), 0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px); }
+.ce-lar img { width: 120px; height: 120px; image-rendering: pixelated; }
+.ce-lar b { width: 83px; height: 4px; margin-top: 4px; background: #3F2D24; box-shadow: 0 4px 0 #2a1e18; opacity: .5; }
+.ce-lar i { position: absolute; width: 4px; height: 4px; background: #FFC291; opacity: .45; animation: ce-faisca 2.4s steps(3) infinite; }
+.ce-lar i:nth-child(1) { left: 24%; top: 88px; } .ce-lar i:nth-child(2) { left: 32%; top: 26px; animation-delay: -.6s; } .ce-lar i:nth-child(3) { left: 73%; top: 66px; animation-delay: -1.2s; }
+.ce-lar i:nth-child(4) { left: 80%; top: 124px; animation-delay: -1.8s; } .ce-lar i:nth-child(5) { left: 64%; top: 6px; animation-delay: -.3s; } .ce-lar i:nth-child(6) { left: 18%; top: 134px; animation-delay: -.9s; } .ce-lar i:nth-child(7) { left: 52%; top: 0; animation-delay: -1.5s; }
+@keyframes ce-faisca { 50% { transform: translateY(-6px); opacity: .2; } }
+.ce-turno { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.ce-eu { align-self: flex-end; max-width: 86%; margin: 4px 0 0; padding: 11px 16px; background: #9B461E; color: #fff; border-radius: 20px 20px 6px 20px; animation: cin-sobe .28s cubic-bezier(.2, .75, .2, 1) both; }
+.ce-diz { position: relative; align-self: flex-start; max-width: 96%; margin-top: 10px; padding: 18px 16px 14px; background: #F6E6D4; border: 1px solid #DECBB8; border-radius: 6px 18px 18px 18px; animation: cin-sobe .28s cubic-bezier(.2, .75, .2, 1) both; }
+.ce-tab { position: absolute; top: -10px; left: 12px; padding: 2px 8px; border-radius: 4px; background: #93421F; color: #fff; font: 14px/1.25 "Pixelify Sans", monospace; }
+.ce-diz p { margin: 0; font: 400 19px/27px "Newsreader", Georgia, serif; }
+.ce-pensa { display: flex; gap: 6px; padding: 8px 0; }
+.ce-pensa i { width: 7px; height: 7px; background: #93421F; animation: ce-pensa 1s steps(1) infinite; }
+.ce-pensa i:nth-child(2) { animation-delay: .2s; } .ce-pensa i:nth-child(3) { animation-delay: .4s; }
+@keyframes ce-pensa { 50% { opacity: .25; } }
+/* Slips (EmberSlipTable): one card per thing, the keeper and area in pixel type, the details as tokens. */
+.ce-fichas { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.ce-ficha { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #FFF4E8; border: 1px solid #DECBB8; border-radius: 8px; animation: cin-sobe .28s cubic-bezier(.2, .75, .2, 1) both; }
+.ce-quem { display: flex; align-items: center; gap: 12px; margin: 0; font: 12px/16px "Pixelify Sans", monospace; letter-spacing: 1px; color: #725D4D; }
+.ce-quem span { flex: 1; }
+.ce-x { width: 32px; height: 32px; margin: -8px -6px -8px 0; padding: 0; border: 0; background: none; font: 16px/1 "Geist", sans-serif; color: #725D4D; }
+.ce-titulo { margin: 0; font-size: 16px; line-height: 23px; }
+.ce-toks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ce-tok { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid #DECBB8; border-radius: 8px; font-size: 13px; line-height: 19px; }
+.ce-tok .ce-x { margin: 0 -8px 0 0; width: 28px; height: 28px; }
+.ce-abrir { align-self: flex-start; padding: 4px 0; border: 0; background: none; font: 400 13px/24px "Geist", sans-serif; color: #725D4D; text-decoration: underline; }
+.ce-guardar { align-self: flex-start; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 22px; background: #9B461E; color: #fff; font: 15px/1.3 "Pixelify Sans", monospace; transition: opacity .12s; }
+.ce-guardar:hover { opacity: .85; } .ce-guardar.toque { opacity: .6; }
+.ce-recibo { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid #DECBB8; animation: cin-sobe .24s cubic-bezier(.2, .75, .2, 1) both; }
+.ce-recibo > button:first-child { flex: 1; padding: 0; border: 0; background: none; text-align: left; font: 400 16px/23px "Geist", sans-serif; color: #3F2D24; }
+.ce-recibo > button:first-child:hover { text-decoration: underline; }
+.ce-compor { flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 6px 20px 28px; padding: 4px 4px 4px 18px; border: 0; border-radius: 999px; background: #F6E6D4; text-align: left; font: 400 15px/22px "Geist", sans-serif; color: #8C7464; cursor: text; }
+.ce .ce-compor { cursor: text; }
+.ce-texto { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ce-compor.digitando .ce-texto { color: #3F2D24; }
+.ce-compor.digitando .ce-texto::after { content: ""; display: inline-block; width: 2px; height: 18px; margin-left: 1px; vertical-align: -3px; background: #93421F; animation: cin-pisca 1s steps(1) infinite; }
+.ce-mic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; }
+.ce-mic svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: none; stroke: #3F2D24; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.ce-mic svg + svg, .ce-compor.digitando .ce-mic svg:first-child { display: none; }
+.ce-compor.digitando .ce-mic { background: #9B461E; } .ce-compor.digitando .ce-mic svg + svg { display: block; stroke: #fff; }
+/* The corners: each slides in over the day, like the app's own navigation. */
+.cin-areas img { z-index: 3; visibility: hidden; transform: translateX(100%); transition: transform .34s cubic-bezier(.2, .75, .2, 1), visibility 0s .34s; }
+.cin-areas img.on { z-index: 4; visibility: visible; transform: none; transition: transform .34s cubic-bezier(.2, .75, .2, 1); }
+.cin-voltar { position: absolute; left: 21px; top: 71px; z-index: 5; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: none; }
+.cin-areas.on .cin-voltar { display: block; }
+
+/* ================= CommissionMatch: ask, and see who makes it (from its apps/web/painting/alive.html) ================= */
+.cm { --papel: #fbf8f3; --suave: #f0ece4; --fio: rgb(255 255 255 / .3); }
+.cm [hidden] { display: none !important; }
+.cm-pedido, .cm-achado { width: 100%; font: 500 16px/1.4 "Instrument Sans", var(--text); color: var(--papel); }
+.cm-pedido button, .cm-achado button { font: inherit; color: inherit; cursor: pointer; }
+.cm-onde { display: block; margin: 14px 0 0; font-size: 15px; color: var(--suave); }
+.cm-moeda { padding: 4px 2px; border: 0; border-bottom: 1px solid rgb(251 248 243 / .55); background: none; color: var(--papel); font: inherit; font-weight: 600; cursor: pointer; }
+.cm-moeda option { color: #0b0b0c; }
+.cm-frase { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-content: start; font-size: 18px; }
+.cm-frase p { margin: 0; line-height: 38px; }
+.cm-frase > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-frase button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 99px; background: rgb(0 0 0 / .4); box-shadow: inset 0 0 0 1px var(--fio); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.cm-frase button:hover { box-shadow: inset 0 0 0 1.5px var(--papel); }
+.cm-frase svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* An answered row shows only its answer; the cross takes it back. */
+.cm-frase :has(> [aria-pressed="true"]) > [aria-pressed="false"] { display: none; }
+.cm-frase [aria-pressed="true"] { background: var(--papel); color: #0b0b0c; }
+.cm-frase [aria-pressed="true"]::after { content: "×" / ""; font-size: 18px; line-height: 1; }
+/* The search answered: the site's one example maker. */
+.cm.achou :is(.cm-pedido, .cm-intro) { display: none; }
+.cm-achado { display: grid; gap: 8px; }
+.cm-pediu { margin: 0; outline: 0; font-size: 16px; color: var(--suave); }
+.cm-pediu b { font-weight: 700; color: var(--papel); }
+.cm-muda { justify-self: start; padding: 4px 0; border: 0; background: none; font-weight: 600; text-decoration: underline 1px rgb(251 248 243 / .55); text-underline-offset: 4px; }
+.cm-ficha { margin-top: 4px; padding: 16px 14px 12px; border-radius: 16px; background: rgb(12 12 14 / .82); }
+.cm-quem { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; margin: 0; }
+.cm-quem i { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; background: url(assets/mundos/cm/3.webp) 36% 26% / 588%; box-shadow: 0 0 0 1px #ffe1e98c; }
+.cm-quem b { font: 400 27px/1 "IM Fell English", Georgia, serif; }
+.cm-quem span { font-weight: 600; color: #ffe1e9; }
+.cm-ficha ul { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cm-ficha button { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; width: 100%; padding: 8px 10px 8px 8px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.cm-ficha button:hover { background: rgb(255 255 255 / .06); }
+.cm-ficha button[aria-pressed="true"] { background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1.5px #ffe1e9; }
+.cm-ficha button img { grid-row: span 2; width: 46px; height: 46px; border-radius: 3px; object-fit: cover; }
+.cm-ficha button b, .cm-ficha button span { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cm-ficha button span, .cm-ficha small + small { justify-self: end; }
+.cm-ficha small { font-size: 13px; color: var(--suave); }
+.cm-aviso { margin: 0; padding: 10px 8px 0; font-size: 13px; color: var(--suave); }
+
+/* ================= Mangue: write, map, play (tokens from its DESIGN.md) ================= */
+.mg { display: flex; flex-direction: column; border: 1px solid #D8D2C2; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgb(5 13 26 / .45); background: #FAF7EE; color: #2B251C; font: 500 13px/1.45 "Manrope", var(--text); }
+.mg-top { flex: none; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-bottom: 1px solid #D8D2C2; color: #4A4133; }
+.mg-top img { width: 18px; height: 18px; }
+.mg-ler { position: relative; flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.mg-arte { display: none; width: 100%; height: 124px; object-fit: cover; image-rendering: pixelated; }
+.mg-arte.on { display: block; animation: mg-surge .5s ease-out; }
+.mg-retrato.on { position: absolute; right: 18px; top: 18px; width: 92px; height: 92px; border: 1px solid #D8D2C2; border-radius: 6px; background: #fff; }
+@keyframes mg-surge { from { opacity: 0; } }
+.mg-pagina { padding: 14px 24px 16px; }
+.mg-retrato.on ~ .mg-pagina::before { content: ''; float: right; width: 98px; height: 102px; } /* the text runs round her portrait */
+.mg-pagina.troca { animation: mg-surge .35s ease-out; }
+.mg-pagina h3 { margin: 0 0 8px; font: 500 27px/1.15 "Newsreader", Georgia, serif; }
+.mg-pagina .prosa { margin: 0 0 7px; font: 400 17px/1.45 "Newsreader", Georgia, serif; }
+.mg-fala { display: grid; grid-template-columns: 30px 1fr; gap: 0 10px; margin: 0 0 7px; }
+.mg-fala img { grid-row: span 2; width: 30px; height: 30px; border-radius: 4px; image-rendering: pixelated; }
+.mg-fala small { font-size: 11px; font-weight: 600; line-height: 1.2; color: #4A4133; }
+.mg-fala > span { font: 400 17px/1.4 "Newsreader", Georgia, serif; }
+.mg-se { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: #E2EBDF; font: 600 10.5px/18px "Manrope", var(--text); color: #235539; vertical-align: 2px; }
+.mg-feito { margin: -2px 0 8px; font-size: 11.5px; font-weight: 600; color: #235539; }
+.mg-feito::before { content: "↳ "; }
+.mg-pergunta { margin: 12px 0 6px; font-size: 12.5px; font-weight: 600; color: #6E6554; }
+.mg-escolha { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 6px; padding: 6px 12px; border: 1px solid #D8D2C2; border-radius: 8px; background: #F5F2E9; text-align: left; font: 500 17px/1.25 "Newsreader", Georgia, serif; cursor: pointer; transition: border-color .15s, background .15s; }
+.mg-escolha::before { content: ">"; font: 600 13px/1 ui-monospace, Menlo, monospace; color: #235539; }
+.mg-escolha:hover { border-color: #235539; background: #EEF2EA; }
+.mg-escolha small { margin-left: auto; font: 600 10.5px/1 "Manrope", var(--text); color: #6E6554; }
+.mg-escolha:disabled { cursor: not-allowed; opacity: .6; }
+.mg-escolha:disabled:hover { border-color: #D8D2C2; background: #F5F2E9; }
+.mg-aviso { margin: 12px 0 0; padding: 11px 13px; border: 1px solid #ECC2BA; border-radius: 8px; background: #FBEEEA; color: #8A1D14; }
+.mg-aviso b { display: block; font-size: 13px; }
+.mg-aviso p { margin: 2px 0 10px; font-size: 12.5px; color: #6B2A22; }
+.mg-fim { display: inline-block; margin: 6px 0 12px; padding: 1px 8px; border-radius: 4px; background: #235539; font-size: 11px; font-weight: 600; color: #FAF7EE; }
+.mg-botao { padding: 7px 14px; border: 0; border-radius: 7px; background: #235539; color: #FAF7EE; font: 600 12.5px/1 "Manrope", var(--text); cursor: pointer; }
+.mg-botao:hover { background: #1b4530; }
+.mg-estado { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); padding: 9px 20px 10px; border-top: 1px solid #D8D2C2; background: #F2EEE3; }
+.mg-estado p { display: grid; margin: 0; font-size: 12.5px; color: #4A4133; }
+.mg-estado b { font-weight: 600; color: #2B251C; transition: color .3s; }
+.mg-estado b.mudou { animation: mg-muda 1.2s ease-out; }
+@keyframes mg-muda { 0%, 40% { color: #235539; } }
+
+/* ---- where the screen is short ---- */
+.curto .cin-fone { height: 652px; } .curto .cin-tela { height: 624px; }
+.curto .cin-barra { height: 66px; padding: 0 22px; background: #EFE8E0; text-align: left; font: 400 16px/1 "Geist", system-ui, sans-serif; color: #7a6a5c; }
+.curto .cin-barra::before { content: "Conte qualquer coisa para a Ember…"; } :lang(en) .curto .cin-barra::before { content: "Tell Ember anything…"; }
+.curto .ce-compor { margin-bottom: 18px; } .curto .mg-arte { height: 110px; }
+@media (prefers-reduced-motion: reduce) { .demo-k *, .demo-area { animation: none !important; transition: none !important; } }

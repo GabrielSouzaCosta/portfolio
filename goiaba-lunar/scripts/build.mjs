@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = resolve(root, 'dist');
-const entries = ['index.html', 'suporte', 'privacidade', 'en', 'site.css', 'morfeu.css', 'js', 'assets'];
+const entries = ['index.html', 'suporte', 'privacidade', 'en', 'site.css', 'morfeu.css', 'demos.css', 'js', 'assets'];
 
 const pages = [];
 for (const entry of ['index.html', 'suporte', 'privacidade', 'en']) {

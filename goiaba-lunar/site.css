@@ -27,7 +27,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body { margin: 0; background: var(--night); color: var(--cream); font: 500 var(--t-s)/1.55 var(--text); }
+body { margin: 0; background: var(--night); color: var(--cream); font: 500 var(--t-s)/1.55 var(--text); font-variant-ligatures: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
@@ -51,74 +51,134 @@ p { margin: 0; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; }
 
 /* ---- buttons: one shape ---- */
-.btn { display: inline-flex; align-items: center; gap: 12px; padding: 8px 22px 10px; background: var(--guava); color: var(--guava-deep); font: 400 var(--t-m)/1.1 var(--display); text-decoration: none; transition: background-color .2s, transform .12s; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 8px 22px 10px; border: 0; background: var(--cor, var(--guava)); color: var(--guava-deep); font: 400 var(--t-m)/1.1 var(--display); text-decoration: none; cursor: pointer; transition: background-color .2s, transform .12s; }
 .btn:hover { background: var(--cream); text-decoration: none; }
 .btn:active { transform: translateY(2px); }
 .btn svg { width: 16px; height: 16px; fill: currentColor; shape-rendering: crispEdges; }
 .link-arrow { font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 2px; transition: color .2s; }
-.link-arrow:hover { color: var(--guava); }
+.link-arrow:hover { color: var(--cor, var(--guava)); }
 
-/* ---- the hero: the guava moon of tonight ---- */
-.hero { position: relative; min-height: 100svh; overflow: hidden; background: var(--night); --mx: 70vw; --my: 50svh; --mr: 30svh; }
+/* ---- the guava moon of tonight, over the inner pages ---- */
+.hero { position: relative; min-height: 100svh; overflow: hidden; background: var(--night); --mx: 78vw; --my: 60%; --mr: 27%; }
 .lua { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .lua-fallback { position: absolute; left: calc(var(--mx) - var(--mr)); top: calc(var(--my) - var(--mr)); width: calc(var(--mr) * 2); image-rendering: pixelated; }
 .lua-viva .lua-fallback { display: none; }
 .hero-copy { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 120px var(--m) 96px; max-width: min(52vw, 760px); }
 .hero h1 { font: 400 var(--t-xl)/.86 var(--display); letter-spacing: -.01em; }
 .hero-copy p { font-size: var(--t-m); line-height: 1.4; }
-.hero-apps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; }
-.hero-apps a { display: grid; grid-template-columns: 72px auto; column-gap: 22px; align-items: center; justify-content: start; padding: 10px 0; text-decoration: none; }
-.hero-apps img { grid-row: span 2; width: 72px; height: 72px; border-radius: 22%; transition: transform .25s var(--ease); }
-.hero-apps b { display: flex; align-items: center; gap: 14px; font: 400 var(--t-h)/1 var(--display); transition: color .2s; }
-.hero-apps svg { width: 14px; height: 14px; fill: var(--guava); shape-rendering: crispEdges; transition: transform .25s var(--ease); }
-.hero-apps span { color: var(--lav); }
-.hero-apps a:hover b, .hero-apps a:focus-visible b { color: var(--guava); }
-.hero-apps a:hover svg { transform: translateX(6px); }
-.hero-apps a:hover img { transform: rotate(-4deg); }
 .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
 
-/* ---- an app: its words beside three of its real screens ---- */
-.app { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; padding: 128px var(--m); }
-.app-intro { grid-column: 1 / span 5; }
-.app-head { display: flex; align-items: center; gap: 24px; }
-.app-head img { width: 88px; height: 88px; border-radius: 22%; }
-.app h2 { font: 400 var(--t-l)/.9 var(--display); }
-.app .lead { margin-top: 32px; font: 400 var(--t-m)/1.25 var(--display); max-width: 32ch; }
-.app-intro > p:not(.lead) { margin-top: 20px; max-width: 34em; }
-.fatos { display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; margin: 32px 0 0; max-width: 34em; }
-.fatos dt { font-weight: 800; }
+/* ---- the home: a voyage. The sky, the guava and the worlds are one canvas behind the page (js/universo.js);
+   each .astro box says where its section's world goes, and --lua-* where the guava's small moon hangs meanwhile. ---- */
+.universo { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100lvh; image-rendering: pixelated; }
+.juquinha { position: fixed; left: 0; top: 0; z-index: -1; transform-origin: 0 0; image-rendering: pixelated; visibility: hidden; }
+.inicio .top { position: fixed; z-index: 20; background: linear-gradient(rgb(9 7 26 / .96) 52%, transparent); padding-bottom: 34px; pointer-events: none; }
+.inicio .top a { pointer-events: auto; }
+.mundo { --cor: var(--guava); --lua-x: 45; --lua-y: 18; --lua-r: 32; position: relative; min-height: 100svh; }
+.astro { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.com-gl :is(#cindra, #mangue, #commissionmatch, #misterio) .astro { cursor: grab; touch-action: pan-y; }
+.com-gl .astro:active { cursor: grabbing; }
+.copia { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: start; gap: 22px; }
+.copia .lead { font: 400 var(--t-m)/1.25 var(--display); color: var(--cor); text-wrap: balance; }
+.copia > p, .cm-intro > p { max-width: 32em; text-wrap: pretty; }
+.fatos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 4px 0; font-size: 16px; }
+.fatos dt { font-weight: 800; color: var(--cor); }
 .fatos dd { margin: 0; }
-.app-intro .acoes { margin-top: 36px; }
-.app-telas { grid-column: 7 / span 6; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.app-telas h3 { display: flex; align-items: center; gap: 10px; margin-top: 20px; font: 400 var(--t-m)/1 var(--display); }
-.app-telas h3 img { width: 36px; height: 36px; image-rendering: pixelated; }
-.app-telas p { margin-top: 8px; font-size: var(--t-s); line-height: 1.4; }
-.tela { position: relative; width: 100%; aspect-ratio: 782 / 1688; padding: 7px; background: #050409; border-radius: 30px; }
-.tela img { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); border-radius: 23px; object-fit: cover; }
+.mundo h2 { font: 400 clamp(64px, min(8.4vw, 15vh), 150px)/.88 var(--display); }
+#cindra h2 { font-family: 'Pixelify Sans', var(--display); letter-spacing: -.03em; }
+#cindra .lead { font-family: 'Pixelify Sans', var(--display); }
+#mangue .lead { font: 500 clamp(23px, 2vw, 30px)/1.2 'Newsreader', Georgia, serif; }
+#commissionmatch .lead { font: 400 clamp(24px, 2.1vw, 31px)/1.2 'IM Fell English', Georgia, serif; }
+#mangue h2 { font: 500 clamp(60px, min(6.9vw, 13.5vh), 136px)/.92 'Newsreader', Georgia, serif; letter-spacing: -.035em; }
+#commissionmatch h2 { font: 400 clamp(56px, min(6.6vw, 12vh), 118px)/.84 'IM Fell English', Georgia, serif; letter-spacing: -.035em; }
+#cindra { --cor: #ffc45c; } #mangue { --cor: #8eeab6; } #commissionmatch { --cor: #f8c878; } #misterio { --cor: #f0c479; }
+/* What stands on a world, placed from its centre; --r is its radius. */
+.orla { position: fixed; left: 0; top: 0; z-index: 2; width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity .3s steps(5), visibility 0s .3s; }
+.orla.on { opacity: 1; visibility: visible; transition: opacity .3s steps(5); }
+.dica { font-size: var(--t-xs); font-weight: 700; color: var(--cream); }
+.dica::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; background: var(--cor); }
 
-#cindra.app { background: var(--night-2); }
-#mangue.app { background: var(--paper); color: var(--coffee); color-scheme: light; }
-#mangue.app .app-intro { grid-column: 8 / span 5; grid-row: 1; }
-#mangue.app .app-telas { grid-column: 1 / span 6; grid-row: 1; }
-#mangue.app .btn { background: var(--leaf); color: var(--paper); }
-#mangue.app .btn:hover { background: var(--coffee); }
-#mangue.app .link-arrow:hover { color: var(--leaf); }
-#mangue.app .tela { background: var(--coffee); }
+/* the guava, and the worlds round it */
+.entrada h1 { font: 400 clamp(88px, min(12.6vw, 27vh), 240px)/.74 var(--display); letter-spacing: -.03em; }
+.entrada .copia > p { max-width: 20em; font-size: var(--t-m); line-height: 1.4; }
+.hero-mundos { visibility: hidden; opacity: 0; transition: opacity .3s steps(5), visibility 0s .3s; }
+.hero-mundos.on { visibility: visible; opacity: 1; transition: opacity .3s steps(5); }
+.hero-mundos a { position: fixed; left: 0; top: 0; z-index: 2; width: 0; height: 0; display: grid; justify-items: center; justify-content: center; text-decoration: none; white-space: nowrap; transition: opacity .25s steps(4); }
+.hero-mundos a::before { content: ''; position: absolute; left: calc(var(--r) * -1.3); top: calc(var(--r) * -1.3); width: calc(var(--r) * 2.6); aspect-ratio: 1; border-radius: 50%; }
+.hero-mundos b { margin-top: calc(var(--r) + 10px); font: 400 var(--t-m)/1 var(--display); }
+.hero-mundos span { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--lav); }
+.hero-mundos a:hover b, .hero-mundos a:focus-visible b { color: var(--guava); text-decoration: underline; text-underline-offset: 5px; }
+.hero-mundos a:focus-visible { outline: 0; } .hero-mundos a:focus-visible::before { outline: 3px solid var(--guava); }
+.hero-mundos .atras:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
-/* ---- support: the address is the headline ---- */
-.ajuda { position: relative; min-height: 84svh; display: grid; grid-template-rows: auto 1fr auto; gap: 48px; padding: 120px var(--m) 48px; background: var(--guava); color: var(--guava-deep); color-scheme: light; }
-.ajuda h2 { font: 400 var(--t-l)/.9 var(--display); }
+/* Cindra: the phone in front, the keepers walking on the rim */
+.cena { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
+.cena > * { pointer-events: auto; }
+.cena .demo-area { flex: 1; min-height: 0; pointer-events: none; } .demo-box { pointer-events: auto; }
+.morador { --a: calc((var(--n) - 3.5) * 1deg); position: absolute; left: 0; top: 0; width: 72px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 0 0; transform: rotate(var(--a)) translate(-50%, calc(-100% - var(--r) + 9px)); animation: anda 9s calc(var(--n) * -2.3s) infinite; }
+.morador img { width: 72px; height: 72px; image-rendering: pixelated; animation: bole .7s steps(1) calc(var(--n) * -.17s) infinite; }
+.morador:nth-child(1) { --a: -38deg; } .morador:nth-child(2) { --a: -60deg; } .morador:nth-child(3) { --a: -83deg; } .morador:nth-child(4) { --a: -107deg; }
+.morador:nth-child(5) { --a: 38deg; } .morador:nth-child(6) { --a: 60deg; } .morador:nth-child(7) { --a: 83deg; } .morador:nth-child(8) { --a: 107deg; }
+@keyframes anda { 0%, 12% { rotate: -3deg; animation-timing-function: steps(18); } 44%, 58% { rotate: 4deg; animation-timing-function: steps(18); } 92%, 100% { rotate: -3deg; } }
+@keyframes bole { 50% { transform: translateY(-3px); } }
+.morador.pula img { animation: pula .62s steps(8); }
+@keyframes pula { 0%, 100% { transform: none; } 45% { transform: translateY(-34px); } }
+.morador:is(:hover, :focus-visible, [aria-pressed="true"]) { animation-play-state: paused; z-index: 3; }
+.morador:is(:hover, :focus-visible, [aria-pressed="true"]) img { filter: drop-shadow(0 0 0 #fff) brightness(1.18); }
+.morador span { position: absolute; left: 50%; top: 50%; padding: 6px 10px 7px; background: #170f2a; color: var(--cream); font: 600 14px/1.2 var(--text); white-space: nowrap; opacity: 0; visibility: hidden; transform-origin: 0 0; transform: rotate(calc(var(--a) * -1)) translate(46px, -50%); } /* upright, over the planet */
+.morador:nth-child(n+5) span { left: auto; right: 50%; transform-origin: 100% 0; transform: rotate(calc(var(--a) * -1)) translate(-46px, -50%); }
+.morador:is(:hover, :focus-visible) span { opacity: 1; visibility: visible; }
+
+/* Mangue: its story's map on the planet, the page beside it */
+#mangue .demo-area { flex: 0 1 auto; aspect-ratio: 420 / 640; height: auto; }
+.mapa.orla { width: calc(var(--r) * 1.56); height: calc(var(--r) * 1.56); margin: calc(var(--r) * -.78); pointer-events: none; }
+.mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #ecfff2; stroke-width: 2; stroke-linecap: square; }
+.mapa path { vector-effect: non-scaling-stroke; opacity: .5; }
+.mapa path.ida { stroke: #ffb4c6; stroke-width: 5; opacity: 1; animation: segue .5s steps(3); }
+@keyframes segue { from { opacity: 0; } }
+.no { position: absolute; display: grid; justify-items: center; justify-content: center; gap: 5px; width: 0; height: 0; padding: 0; border: 0; background: none; color: #ecfff2; font: 700 14px/1.15 var(--text); white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.no i { width: 20px; height: 20px; margin-top: -10px; background: #0d293c; box-shadow: 0 0 0 3px #b4f5cc; transform: rotate(45deg); transition: background .2s; }
+.no::before { content: ''; position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; }
+.no span, .no small { padding: 2px 7px 3px; background: rgb(5 13 26 / .82); }
+.no span { margin-top: 6px; } .no small { margin-top: -5px; font-size: 12px; font-weight: 600; color: #ffc3b4; }
+.no.visto i { background: #ffb4c6; } .no.beco i { box-shadow: 0 0 0 3px #f08a7c; } .no.final i { width: 26px; height: 26px; margin-top: -13px; }
+.no:hover i { background: #ecfff2; }
+.no[aria-current="true"] i { background: #fff; box-shadow: 0 0 0 3px #fa6187, 0 0 0 8px rgb(250 97 135 / .4); animation: vivo 1.4s steps(4) infinite alternate; }
+.no[aria-current="true"] span { background: #fa6187; color: #170f2a; }
+@keyframes vivo { to { box-shadow: 0 0 0 3px #fa6187, 0 0 0 15px rgb(250 97 135 / .12); } }
+.no:focus-visible { outline: 0; } .no:focus-visible i { outline: 3px solid #fff; outline-offset: 5px; }
+
+/* CommissionMatch: the sentence, and the paintings riding the planet's ring */
+.cm-intro { display: grid; gap: 14px; }
+.quadro { position: absolute; left: 0; top: 0; padding: 3px; border: 5px solid transparent; background: linear-gradient(#14100b, #14100b) padding-box, linear-gradient(135deg, #e8d29a, #7d5c25 22%, #c9a55c 41%, #fbeec2 50%, #8a672b 64%, #d8b96f 82%, #654716) border-box; cursor: pointer; }
+.quadro::after { content: ''; position: absolute; inset: -10px; }
+.quadro img { width: auto; height: auto; max-width: clamp(90px, 9.6vw, 170px); max-height: clamp(78px, 13.5vh, 140px); }
+.quadro:hover, .quadro:focus-visible { filter: brightness(1.15); }
+.quadro[aria-pressed="true"] { outline: 3px solid var(--cor); outline-offset: 3px; }
+
+/* ???: a storm, and something inside */
+#misterio .copia { min-height: 100svh; align-items: center; justify-content: end; padding: 0 var(--m) 44px; text-align: center; gap: 14px; pointer-events: none; }
+#misterio .copia .btn { pointer-events: auto; }
+#misterio .btn i { width: 0; height: 0; border: 8px solid transparent; border-left: 13px solid; border-right: 0; } #misterio .btn[aria-pressed="true"] i { width: 13px; height: 13px; border: 0; background: currentColor; }
+.sn-caixa { position: absolute; z-index: 4; left: 50%; bottom: 122px; width: min(620px, calc(100% - 2 * var(--m))); transform: translateX(-50%); padding: 22px 24px 18px; background: #0c0914; border: 4px solid var(--cream); outline: 4px solid #0c0914; }
+.sn-quem { position: absolute; left: 18px; top: -22px; padding: 4px 12px; background: var(--cream); color: #0c0914; font: 400 26px/1 var(--display); }
+#misterio:has(.sn-caixa:not([hidden])) .copia > :not(.acoes) { visibility: hidden; } /* the clues take their place */
+.sn-fala { min-height: 2.5em; font: 400 28px/1.25 var(--display); }
+
+/* ---- support: landing on the guava. The words are written on its flesh, and the address is the headline ---- */
+.ajuda { min-height: 124svh; overflow: clip; color: var(--guava-deep); }
+.na-polpa { position: absolute; z-index: 3; inset: calc(40svh + 148px) var(--m) 44px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .ajuda-intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: end; }
-.ajuda-intro h2 { grid-column: 1 / span 6; }
-.ajuda-intro p { grid-column: 8 / span 5; font-size: var(--t-m); line-height: 1.4; }
-.email { position: relative; align-self: end; justify-self: start; font: 400 var(--t-xl)/.9 var(--display); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; transition: color .2s; }
+.ajuda-intro h2 { grid-column: 1 / span 6; font-size: var(--t-l); }
+.ajuda-intro p { grid-column: 7 / span 6; font-size: var(--t-m); font-weight: 600; line-height: 1.4; }
+.email { position: relative; align-self: start; font: 400 var(--t-xl)/.9 var(--display); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; transition: color .2s; }
 .email:hover { color: var(--cream); text-decoration: none; }
 .email .button-tabby { left: 3%; bottom: calc(100% - .06em); width: clamp(130px, 13vw, 230px); }
-.ajuda-pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; font-size: var(--t-xs); font-weight: 600; }
+.ajuda-pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; font-size: var(--t-xs); font-weight: 700; }
 .ajuda-pe nav { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 
 /* ---- footer: the name first ---- */
-.pe { padding: 96px var(--m) 40px; background: var(--night); }
+.pe { position: relative; z-index: 5; padding: 96px var(--m) 40px; background: var(--night); }
 .pe-nome { font: 400 clamp(64px, 19.1vw, 360px)/.8 var(--display); letter-spacing: -.02em; white-space: nowrap; }
 .pe-grade { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 40px; margin-top: 72px; }
 .pe-lugares { grid-column: 1 / span 5; display: grid; gap: 6px; align-content: start; font: 400 var(--t-m)/1.25 var(--display); }
@@ -144,7 +204,8 @@ p { margin: 0; }
 .folha ol, .folha ul { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
 .folha a { font-weight: 700; }
 .folha a:hover { color: var(--leaf); }
-.folha .app-head img { width: 56px; height: 56px; }
+.app-head { display: flex; align-items: center; gap: 24px; }
+.app-head img { width: 56px; height: 56px; border-radius: 22%; }
 details { background: #e8e0cf; }
 details + details { margin-top: 8px; }
 summary { cursor: pointer; padding: 18px 22px; font-weight: 800; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
@@ -158,6 +219,7 @@ summary:hover { background: #ded4c0; }
 .js [data-sobe] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-sobe].is-in { opacity: 1; transform: none; }
 
+@media (max-width: 374px) { .brand { font-size: 0 !important; } }
 @media (max-width: 599px) {
   .app-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
@@ -165,25 +227,12 @@ summary:hover { background: #ded4c0; }
 /* ---- phones ---- */
 @media (max-width: 899px) {
   .top { padding-top: 14px; }
-  .top nav { gap: 12px; }
+  .top nav { gap: min(12px, 2.7vw); }
   .app-link img { width: 26px; height: 26px; }
   .top nav .so-largo { display: none; }
-  .brand { gap: 8px; font-size: 24px; }
+  .brand { gap: 7px; font-size: min(24px, 5.5vw); }
   .brand img { width: 30px; height: 30px; }
-  .hero { --mx: 50vw; --my: 303px; --mr: 117px; }
   .hero-copy { max-width: none; min-height: 0; justify-content: start; gap: 16px; padding-top: calc(var(--my) + var(--mr) + 36px); padding-bottom: 56px; }
-  .hero-apps { margin-top: 12px; gap: 4px; }
-  .hero-apps a { grid-template-columns: 56px auto; column-gap: 16px; }
-  .hero-apps img { width: 56px; height: 56px; }
-  .app { display: block; padding: 96px var(--m) 88px; }
-  .app .lead { margin-top: 24px; }
-  .app-telas { margin: 56px calc(var(--m) * -1) 0; padding: 0 var(--m) 8px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62vw, 260px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--m); scrollbar-width: none; }
-  .app-telas::-webkit-scrollbar { display: none; }
-  .app-telas li { scroll-snap-align: start; }
-  .fatos { column-gap: 16px; }
-  .ajuda { min-height: 86svh; padding-top: 96px; }
-  .ajuda-intro { display: grid; grid-template-columns: 1fr; gap: 20px; }
-  .ajuda-intro h2, .ajuda-intro p { grid-column: auto; }
   .email { font-size: min(14.5vw, 120px); line-height: .95; }
   .email span { display: block; }
   .email { margin-top: 40px; }
@@ -192,21 +241,75 @@ summary:hover { background: #ded4c0; }
   .pe-lugares { grid-column: 1 / -1; }
   .pe-col, .pe-col:first-of-type { grid-column: span 1; }
   .hero-page { min-height: 0; }
-  .hero-page { --mx: 75vw; --my: 252px; --mr: 66px; }
+  .hero-page { --mr: min(26vw, 120px); --mx: calc(100vw - 150px); --my: calc(var(--mr) + 186px); } /* same numbers as js/lua.js */
   .hero-page .hero-copy { padding-top: calc(var(--my) + var(--mr) + 32px); max-width: none; }
   .folha { padding: 88px var(--m) 120px; }
   .folha section { display: block; }
   .folha .corpo { margin-top: 28px; }
 }
 
-/* tablets: the three screens fit side by side */
-@media (min-width: 600px) and (max-width: 899px) {
-  .app-telas { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; }
+/* where each world, its words and its app go on a wide screen */
+@media (min-width: 1000px) {
+  #cindra .astro { width: min(80vh, 50vw); left: 70%; top: 53%; }
+  #cindra .copia { width: min(36vw, 520px); min-height: 100svh; justify-content: center; margin-left: var(--m); padding: 88px 0 40px; }
+  #cindra .cena { left: 70%; top: 84px; bottom: 26px; width: 440px; margin-left: -220px; }
+  #mangue { --lua-x: 66; --lua-y: 15; }
+  #mangue .astro { width: min(76vh, 45vw); left: 25%; top: 54%; }
+  #mangue .cena { left: 46.5%; top: 92px; bottom: 26px; width: min(24vw, 420px); justify-content: center; }
+  #mangue .copia { width: min(24.5vw, 420px); min-height: 100svh; justify-content: center; margin-left: auto; margin-right: var(--m); padding: 88px 0 40px; }
+  #commissionmatch { --lua-x: 93; --lua-y: 15; }
+  #commissionmatch .astro { width: min(42vh, 23vw); left: 71%; top: 52%; }
+  #commissionmatch .copia { width: min(38vw, 560px); min-height: 100svh; justify-content: center; margin-left: var(--m); padding: 88px 0 40px; gap: 18px; }
+  #commissionmatch > .dica { position: absolute; z-index: 3; left: 71%; bottom: 34px; transform: translateX(-50%); white-space: nowrap; }
+  #misterio { --lua-x: 84; --lua-y: 17; }
+  #misterio .astro { width: min(60vh, 60vw); left: 50%; top: 41%; }
+  .entrada .astro { width: min(56vh, 35vw); left: 66%; top: 55%; }
+  .entrada .copia { width: min(40vw, 600px); min-height: 100svh; justify-content: center; margin-left: var(--m); padding: 96px 0 56px; gap: 28px; }
+  .ajuda .astro { width: 440vw; left: 50%; top: calc(40svh + 220vw); }
 }
+
+/* the home in one column: the world on top, then its words, then the app */
+@media (max-width: 999px) {
+  .mundo { --lua-x: 91; --lua-y: 12; --lua-r: 13; }
+  .astro { position: relative; transform: none; margin-inline: auto; }
+  .entrada .astro { position: absolute; width: min(52vw, 32svh); left: 50%; top: 36%; transform: translate(-50%, -50%); }
+  .entrada .copia { min-height: 100svh; padding: 0 var(--m) 40px; justify-content: end; gap: 14px; }
+  .entrada h1 { font-size: min(23vw, 190px); }
+  .hero-mundos b { margin-top: calc(var(--r) + 6px); font-size: 20px; } .hero-mundos span { display: none; }
+  .mundo:not(.entrada, .ajuda) { padding: 92px var(--m) 56px; }
+  .mundo:not(.entrada, .ajuda) .copia { max-width: 620px; margin: 0 auto; gap: 18px; }
+  .cena { position: relative; margin-top: 48px; height: 720px; }
+  #cindra .astro { width: min(66vw, 420px); margin-top: 44px; margin-bottom: 40px; }
+  .morador, .morador img { width: 48px; } .morador img { height: 48px; }
+  .morador { transform: rotate(var(--a)) translate(-50%, calc(-100% - var(--r) + 6px)); }
+  #mangue .astro { width: min(84vw, 460px); margin-top: 8px; margin-bottom: 34px; }
+  .no { font-size: 12.5px; } .no small { display: none; }
+  #mangue .cena { height: 660px; }
+  #commissionmatch .astro { width: min(42vw, 260px); margin-top: 60px; margin-bottom: 92px; }
+  #commissionmatch > .dica { position: static; transform: none; margin: 26px auto 0; max-width: 620px; white-space: normal; }
+  .quadro img { height: clamp(58px, 17vw, 110px); }
+  #misterio .astro { width: min(80vw, 460px); margin-bottom: 24px; } #misterio .copia { min-height: 0; padding: 0; }
+  .sn-fala { font-size: 24px; }
+  .ajuda { min-height: 118svh; }
+  .ajuda .astro { position: absolute; width: 420vw; left: 50%; top: calc(27svh + 210vw); transform: translate(-50%, -50%); }
+  .na-polpa { top: calc(27svh + 96px); }
+  .ajuda-intro { grid-template-columns: 1fr; gap: 16px; }
+  .ajuda-intro h2, .ajuda-intro p { grid-column: auto; }
 }
+
+/* no WebGL2, or no scripts: still pictures of the worlds (made from the same shaders) on a plain night */
+:root:not(.com-gl) :is(.universo, .orla, .dica) { display: none; }
+:root:not(.js) :is(.cm-pedido, [data-sinal]) { display: none; }
+:root:not(.com-gl) .astro { background: center / contain no-repeat; image-rendering: pixelated; }
+:root:not(.com-gl) .entrada .astro { background-image: url(assets/brand/lua.png); }
+:root:not(.com-gl) #cindra .astro { background-image: url(assets/mundos/astros/cindra.png); }
+:root:not(.com-gl) #mangue .astro { background-image: url(assets/mundos/astros/mangue.png); }
+:root:not(.com-gl) #commissionmatch .astro::before { content: ''; position: absolute; inset: -53%; background: url(assets/mundos/astros/commissionmatch.png) center / contain no-repeat; } /* the ring */
+:root:not(.com-gl) #misterio .astro { background-image: url(assets/mundos/astros/misterio.png); }
+:root:not(.com-gl) .ajuda { background: linear-gradient(var(--night) 34svh, #605d30 0 calc(34svh + 18px), #fff0e2 0 calc(34svh + 28px), var(--guava) 0); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-sobe] { opacity: 1; transform: none; transition: none; }
-  .hero-apps img, .hero-apps svg { transition: none; }
+  .morador, .morador img, .mapa path.ida, .no[aria-current] i { animation: none; }
 }

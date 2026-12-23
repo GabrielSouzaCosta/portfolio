@@ -4,89 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Goiaba Lunar · app studio</title>
-<meta name="description" content="Goiaba Lunar is a small app studio from Brazil. We make Cindra and Mangue. Support, privacy and contact.">
+<meta name="description" content="Goiaba Lunar is a small app studio from Brazil. We make Cindra, Mangue and CommissionMatch. Support, privacy and contact.">
 <meta name="theme-color" content="#0b0920">
 <link rel="canonical" href="https://goiabalunar.tech/en/">
 <link rel="alternate" hreflang="en" href="https://goiabalunar.tech/en/">
 <link rel="alternate" hreflang="pt-BR" href="https://goiabalunar.tech/">
 <meta property="og:title" content="Goiaba Lunar · app studio">
-<meta property="og:description" content="Goiaba Lunar is a small app studio from Brazil. We make Cindra and Mangue. Support, privacy and contact.">
+<meta property="og:description" content="Goiaba Lunar is a small app studio from Brazil. We make Cindra, Mangue and CommissionMatch. Support, privacy and contact.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://goiabalunar.tech/en/">
+<meta property="og:image" content="https://goiabalunar.tech/assets/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/lua.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/morfeu.css">
+<link rel="stylesheet" href="/demos.css">
 <script type="module" src="/js/site.js"></script>
-<script type="module" src="/js/lua.js"></script>
+<script type="module" src="/js/universo.js"></script>
+<script type="module" src="/js/demos.js"></script>
+<script type="module" src="/js/sinal.js"></script>
 <script defer src="/js/morfeu.js"></script>
 </head>
-<body>
+<body class="inicio">
+<canvas class="universo" aria-hidden="true"></canvas>
+<canvas class="juquinha" aria-hidden="true"></canvas>
 <a class="skip" href="#conteudo">Skip to content</a>
 <header class="top">
   <a class="brand" href="/en/" aria-label="Goiaba Lunar, home"><img src="/assets/brand/lua.png" width="43" height="48" alt="">Goiaba Lunar</a>
   <nav aria-label="Main">
     <a class="app-link" href="/en/#cindra"><img src="/assets/apps/cindra-icon.webp" width="28" height="28" alt=""><span>Cindra</span></a>
     <a class="app-link" href="/en/#mangue"><img src="/assets/apps/mangue-icon.webp" width="28" height="28" alt=""><span>Mangue</span></a>
+    <a class="app-link" href="/en/#commissionmatch"><img src="/assets/apps/commissionmatch-icon.webp" width="28" height="28" alt=""><span>CommissionMatch</span></a>
     <a href="/en/support/">Support</a>
     <a class="so-largo" href="/en/privacy/">Privacy</a>
     <a href="/" lang="pt-BR" hreflang="pt-BR" aria-label="Português">PT</a>
   </nav>
 </header>
 <main id="conteudo">
-<section class="hero" data-morfeu aria-labelledby="titulo">
-  <canvas class="lua" data-layout="home" aria-hidden="true"></canvas>
-  <img class="lua-fallback" src="/assets/brand/lua.png" width="85" height="96" alt="">
-  <div class="hero-copy">
+<section class="mundo entrada" id="inicio" data-mundo="goiaba" data-morfeu aria-labelledby="titulo">
+  <div class="astro"></div>
+  <div class="copia">
     <h1 id="titulo">Goiaba Lunar</h1>
-    <p>A small app studio from Brazil.</p>
-    <ul class="hero-apps">
-      <li><a href="#cindra"><img src="/assets/apps/cindra-icon.webp" width="192" height="192" alt=""><b>Cindra<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></b><span>Organise your life just by talking.</span></a></li>
-      <li><a href="#mangue"><img src="/assets/apps/mangue-icon.webp" width="192" height="192" alt=""><b>Mangue<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></b><span>Stories that branch, without losing the thread.</span></a></li>
-    </ul>
+    <p>A small app studio from Brazil. Every app is a world circling this guava.</p>
+    <div class="acoes"><a class="btn" href="#cindra">Visit the worlds<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="/en/support/">Need a hand?</a></div>
+  </div>
+  <nav class="hero-mundos" aria-label="The worlds">
+    <a data-p="cindra" href="#cindra"><b>Cindra</b><span>life in order</span></a>
+    <a data-p="mangue" href="#mangue"><b>Mangue</b><span>branching stories</span></a>
+    <a data-p="commissionmatch" href="#commissionmatch"><b>CommissionMatch</b><span>art on commission</span></a>
+    <a data-p="misterio" href="#misterio"><b aria-hidden="true">???</b><span>no name yet</span></a>
+  </nav>
+</section>
+<section class="mundo" id="cindra" data-mundo="cindra" aria-labelledby="cindra-h">
+  <div class="astro"></div>
+  <div class="copia">
+    <h2 id="cindra-h">Cindra</h2>
+    <p class="lead">Organise your life just by talking.</p>
+    <p>Tell Ember, a little pixel-art flame, anything at all, and she puts each piece where it belongs. Every area has its own keeper, and your board stays the same on your phone and on the web.</p>
+    <dl class="fatos"><dt>Where</dt><dd>Android and web. iPhone coming soon.</dd><dt>Price</dt><dd>7 days free, then US$ 4.99/month or US$ 39.90/year.</dd><dt>Languages</dt><dd>Portuguese and English.</dd></dl>
+    <div class="acoes"><a class="btn" href="https://play.google.com/store/apps/details?id=app.cindra">Get it on Google Play<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://cindra.app/">cindra.app ↗</a></div>
+  </div>
+  <div class="cena">
+    <div class="demo-area"><div class="demo-box"><div class="demo-k cin" data-demo="cindra" data-w="419" data-h="872" data-hn="652"><img src="/assets/mundos/cindra/en/home.webp" alt="Cindra home screen: Ember says good morning and lists what is on for today." width="391" height="844"></div></div></div>
+    <p class="dica">The keepers open each area.</p>
+  </div>
+  <div class="orla" role="group" aria-label="Areas of Cindra">
+      <button class="morador" type="button" data-area="home" aria-pressed="false" style="--n: 0"><img src="/assets/mundos/cindra/thistle.webp" alt="" width="96" height="96"><span>Calendar, with Thistle</span></button>
+      <button class="morador" type="button" data-area="tasks" aria-pressed="false" style="--n: 1"><img src="/assets/mundos/cindra/pip.webp" alt="" width="96" height="96"><span>Tasks and habits, with Pip</span></button>
+      <button class="morador" type="button" data-area="finance" aria-pressed="false" style="--n: 2"><img src="/assets/mundos/cindra/fern.webp" alt="" width="96" height="96"><span>Finance, with Fern</span></button>
+      <button class="morador" type="button" data-area="shopping" aria-pressed="false" style="--n: 3"><img src="/assets/mundos/cindra/kernel.webp" alt="" width="96" height="96"><span>Shopping, with Kernel</span></button>
+      <button class="morador" type="button" data-area="objectives" aria-pressed="false" style="--n: 4"><img src="/assets/mundos/cindra/bramble.webp" alt="" width="96" height="96"><span>Goals, with Bramble</span></button>
+      <button class="morador" type="button" data-area="skills" aria-pressed="false" style="--n: 5"><img src="/assets/mundos/cindra/mote.webp" alt="" width="96" height="96"><span>Skills, with Mote</span></button>
+      <button class="morador" type="button" data-area="projects" aria-pressed="false" style="--n: 6"><img src="/assets/mundos/cindra/loom.webp" alt="" width="96" height="96"><span>Projects, with Loom</span></button>
+      <button class="morador" type="button" data-area="space" aria-pressed="false" style="--n: 7"><img src="/assets/mundos/cindra/wisp.webp" alt="" width="96" height="96"><span>My space, with Wisp</span></button>
   </div>
 </section>
-<section class="app" id="cindra" aria-labelledby="cindra-h">
-    <div class="app-intro">
-      <div class="app-head" data-sobe><img src="/assets/apps/cindra-icon.webp" width="192" height="192" alt=""><h2 id="cindra-h">Cindra</h2></div>
-      <p class="lead" data-sobe style="--i:1">Organise your life just by talking.</p>
-      <p data-sobe style="--i:2">Tell Ember, a little pixel-art flame, anything at all, and she puts each piece where it belongs: calendar, tasks, habits, money and goals. Every area has its own keeper, and your board stays the same on your phone and on the web.</p>
-      <dl class="fatos" data-sobe style="--i:3">
-        <dt>Where</dt><dd>Android and web. iPhone coming soon.</dd>
-        <dt>Price</dt><dd>7 days free, then US$ 4.99/month or US$ 39.90/year.</dd>
-        <dt>Languages</dt><dd>Portuguese and English.</dd>
-      </dl>
-      <div class="acoes" data-sobe style="--i:4"><a class="btn" href="https://play.google.com/store/apps/details?id=app.cindra">Get it on Google Play<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://cindra.app/">cindra.app ↗</a></div>
+<section class="mundo" id="mangue" data-mundo="mangue" aria-labelledby="mangue-h">
+  <div class="astro"></div>
+  <div class="copia">
+    <h2 id="mangue-h">Mangue</h2>
+    <p class="lead">Stories that branch, without losing the thread.</p>
+    <p>A writing studio for interactive fiction, visual novels and game dialogue. You write on a page, like a book, and Mangue keeps every path, choice and consequence in order.</p>
+    <dl class="fatos"><dt>Where</dt><dd>Web and Android. iPhone coming soon.</dd><dt>Price</dt><dd>Free for up to 3 stories and 30 scenes. Plans at mangue.ink.</dd><dt>Languages</dt><dd>Portuguese and English.</dd></dl>
+    <div class="acoes"><a class="btn" href="https://play.google.com/store/apps/details?id=app.mangue">Get it on Google Play<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://mangue.ink/">mangue.ink ↗</a></div>
+  </div>
+  <div class="cena">
+    <div class="demo-area"><div class="demo-box"><div class="demo-k mg" data-demo="mangue" data-w="420" data-h="640" data-hn="560"><img src="/assets/mundos/mangue/market.webp" alt="The market of Emberwick, from a story in Mangue." width="960" height="540"></div></div></div>
+    <p class="dica">Play it. The map lights up where you go.</p>
+  </div>
+  <div class="orla mapa" role="group" aria-label="Map of the story"></div>
+</section>
+<section class="mundo" id="commissionmatch" data-mundo="commissionmatch" aria-labelledby="cm-h">
+  <div class="astro"></div>
+  <div class="copia cm" data-demo="cm">
+    <h2 id="cm-h">Commission<wbr>Match</h2>
+    <div class="cm-intro">
+      <p class="lead">Commission art straight from the person who makes it.</p>
+      <p>A drawing, a song, a voice, a story, a video or something handmade. Say what you need and what you can pay, see prices in your currency, and talk to the maker directly.</p>
     </div>
-    <ol class="app-telas">
-      <li data-sobe style="--i:0"><div class="tela"><img src="/assets/apps/cindra-home.webp" width="782" height="1688" alt="Cindra home screen: Ember says good morning and lists what is on for today." loading="lazy"></div><h3><img src="/assets/apps/cindra-ember.webp" width="96" height="96" alt="">Home</h3><p>Ember says good morning and reminds you what matters today. Everything else waits its turn.</p></li>
-      <li data-sobe style="--i:1"><div class="tela"><img src="/assets/apps/cindra-tasks.webp" width="782" height="1688" alt="Cindra tasks and habits screen, with Pip." loading="lazy"></div><h3><img src="/assets/apps/cindra-pip.webp" width="96" height="96" alt="">Tasks and habits</h3><p>Pip looks after your tasks and habits and shows how much is left to close the day.</p></li>
-      <li data-sobe style="--i:2"><div class="tela"><img src="/assets/apps/cindra-finance.webp" width="782" height="1688" alt="Cindra money screen, with R$ 400 left to spend in December." loading="lazy"></div><h3><img src="/assets/apps/cindra-fern.webp" width="96" height="96" alt="">Money</h3><p>Fern keeps the month’s budget and tells you how much you can still spend.</p></li>
-    </ol>
-  </section>
-<section class="app" id="mangue" aria-labelledby="mangue-h">
-    <div class="app-intro">
-      <div class="app-head" data-sobe><img src="/assets/apps/mangue-icon.webp" width="192" height="192" alt=""><h2 id="mangue-h">Mangue</h2></div>
-      <p class="lead" data-sobe style="--i:1">Stories that branch, without losing the thread.</p>
-      <p data-sobe style="--i:2">A writing studio for interactive fiction, visual novels and game dialogue. You write on a page, like a book, and Mangue keeps every path, choice and consequence in order.</p>
-      <dl class="fatos" data-sobe style="--i:3">
-        <dt>Where</dt><dd>Web, at mangue.ink. Android and iPhone coming soon.</dd>
-        <dt>Price</dt><dd>Free for your first story.</dd>
-        <dt>Languages</dt><dd>Portuguese and English.</dd>
-      </dl>
-      <div class="acoes" data-sobe style="--i:4"><a class="btn" href="https://mangue.ink/">Open Mangue<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a><a class="link-arrow" href="https://mangue.ink/">mangue.ink ↗</a></div>
+    <div class="cm-pedido" lang="en">
+      <div class="cm-frase">
+        <p>I need</p><div role="group" aria-label="What you need"></div>
+        <p hidden>in</p><div role="group" aria-label="Style" hidden></div>
+        <p hidden>under</p><div role="group" aria-label="Budget" hidden></div>
+      </div>
+      <label class="cm-onde">Prices in <select class="cm-moeda"><option value="BRL">BRL R$</option><option value="USD" selected>USD $</option><option value="EUR">EUR €</option><option value="JPY">JPY ¥</option></select></label>
     </div>
-    <ol class="app-telas">
-      <li data-sobe style="--i:0"><div class="tela"><img src="/assets/apps/mangue-map.webp" width="782" height="1688" alt="A story’s scene map in Mangue." loading="lazy"></div><h3>The map</h3><p>Every scene becomes a card, and every choice a path to the next one.</p></li>
-      <li data-sobe style="--i:1"><div class="tela"><img src="/assets/apps/mangue-play.webp" width="782" height="1688" alt="A scene in Mangue with two choices for the reader." loading="lazy"></div><h3>Reading</h3><p>Readers decide where the story goes, one choice at a time.</p></li>
-      <li data-sobe style="--i:2"><div class="tela"><img src="/assets/apps/mangue-library.webp" width="782" height="1688" alt="Mangue’s library, with a story in progress." loading="lazy"></div><h3>The shelf</h3><p>The library remembers where you stopped in every story.</p></li>
-    </ol>
-  </section>
-<section class="ajuda" id="ajuda" aria-labelledby="ajuda-h">
-  <div class="ajuda-intro"><h2 id="ajuda-h" data-sobe>Need a hand?</h2><p data-sobe style="--i:1">A question, or trouble with your account or a payment in Cindra or Mangue: write to us. We answer in English and Portuguese.</p></div>
-  <a class="email" href="mailto:support@goiabalunar.tech?subject=Support" data-sobe style="--i:2"><svg class="button-tabby" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <section class="cm-achado" lang="en" aria-label="Search result" hidden>
+      <p class="cm-pediu" tabindex="-1"></p><button class="cm-muda" type="button">Change search</button>
+      <div class="cm-ficha">
+        <p class="cm-quem"><i aria-hidden="true"></i><b>Lia Moraes</b><span>Character illustration · Brazil</span></p>
+        <ul>
+            <li><button type="button" data-luz="9" aria-pressed="true"><img src="/assets/mundos/cm/9.webp" alt="" width="680" height="518" loading="lazy" decoding="async"><b>Character illustration</b><span data-usd="50" data-ate="120"></span><small>One character in full colour.</small><small>10 days</small></button></li>
+            <li><button type="button" data-luz="1" aria-pressed="false"><img src="/assets/mundos/cm/1.webp" alt="" width="560" height="788" loading="lazy" decoding="async"><b>Character sheet</b><span data-usd="95" data-ate="180"></span><small>Front, side and back.</small><small>2 weeks</small></button></li>
+            <li><button type="button" data-luz="3" aria-pressed="false"><img src="/assets/mundos/cm/3.webp" alt="" width="480" height="825" loading="lazy" decoding="async"><b>Full scene</b><span data-usd="140" data-ate="320"></span><small>Two or more characters.</small><small>4 weeks</small></button></li>
+        </ul>
+        <p class="cm-aviso">An example. The maker is invented, and the pictures are old paintings.</p>
+      </div>
+    </section>
+    <dl class="fatos"><dt>Where</dt><dd>Web, at commissionmatch.art.</dd><dt>Price</dt><dd>No fees. You agree and pay the maker directly.</dd><dt>Languages</dt><dd>English only, for now.</dd></dl>
+    <div class="acoes"><a class="btn" href="https://commissionmatch.art/">Open CommissionMatch<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h1v1h1v1h1v2H4v1H3v1H2Z"/></svg></a></div>
+  </div>
+  <div class="orla anel" role="group" aria-label="Paintings around the planet">
+      <button class="quadro" type="button" data-luz="9" aria-pressed="false" aria-label="Paint the planet with this picture: The Lady of Shalott"><img src="/assets/mundos/cm/9.webp" alt="" width="680" height="518" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="2" aria-pressed="false" aria-label="Paint the planet with this picture: The Voyage of Life"><img src="/assets/mundos/cm/2.webp" alt="" width="280" height="192" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="6" aria-pressed="false" aria-label="Paint the planet with this picture: Proserpine"><img src="/assets/mundos/cm/6.webp" alt="" width="280" height="584" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="10" aria-pressed="false" aria-label="Paint the planet with this picture: Blue Horse"><img src="/assets/mundos/cm/10.webp" alt="" width="280" height="375" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="7" aria-pressed="false" aria-label="Paint the planet with this picture: The Ninth Wave"><img src="/assets/mundos/cm/7.webp" alt="" width="280" height="186" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="4" aria-pressed="false" aria-label="Paint the planet with this picture: Zodiac"><img src="/assets/mundos/cm/4.webp" alt="" width="280" height="372" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="1" aria-pressed="false" aria-label="Paint the planet with this picture: Boreas"><img src="/assets/mundos/cm/1.webp" alt="" width="560" height="788" loading="lazy" decoding="async"></button>
+      <button class="quadro" type="button" data-luz="11" aria-pressed="false" aria-label="Paint the planet with this picture: The Grey Wolf"><img src="/assets/mundos/cm/11.webp" alt="" width="280" height="379" loading="lazy" decoding="async"></button>
+  </div>
+  <p class="dica">Tap a painting, and the planet takes its colours.</p>
+</section>
+<section class="mundo" id="misterio" data-mundo="misterio" aria-labelledby="misterio-h">
+  <div class="astro"></div>
+  <div class="copia">
+    <h2 id="misterio-h"><span aria-hidden="true">???</span><span class="sr-only">A world without a name</span></h2>
+    <p class="lead">A world that has no name yet.</p>
+    <p>Nobody has landed here. Get close, though, and you can hear something inside.</p>
+    <div class="acoes"><button class="btn" type="button" data-sinal aria-pressed="false"><i aria-hidden="true"></i>Listen to the signal</button></div>
+  </div>
+  <div class="sn-caixa" hidden><p class="sn-quem" aria-hidden="true">???</p><p class="sn-fala" aria-live="polite"></p></div>
+</section>
+<section class="mundo ajuda" id="ajuda" data-mundo="goiaba" aria-labelledby="ajuda-h">
+  <div class="astro"></div>
+  <div class="na-polpa">
+    <div class="ajuda-intro"><h2 id="ajuda-h">Need a hand?</h2><p>A question, or trouble with your account or a payment in Cindra or Mangue: write to us. We answer in English and Portuguese.</p></div>
+    <a class="email" href="mailto:support@goiabalunar.tech?subject=Support"><svg class="button-tabby" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 98" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
               <g class="tabby-tail">
                 <path fill="#493426" d="M140 88H150V84H156V76H160V56H164V50H172V54H176V72H172V82H168V90H160V94H144Z"/>
                 <path fill="#c08848" d="M144 88H154V84H160V76H164V56H168V54H172V70H168V80H164V88H158V90H144Z"/>
@@ -137,7 +207,8 @@
               </g>
               <g class="tabby-sleep" fill="#fff4dc"><path d="M78 36H88V38H86V40H84V42H88V44H78V42H80V40H82V38H78Z"/><path d="M88 20H100V23H97V26H94V29H100V32H88V29H91V26H94V23H88Z"/></g>
             </svg><span>support@</span><span>goiabalunar.tech</span></a>
-  <div class="ajuda-pe"><p>Tell us which app, which device and your account email.</p><nav aria-label="More help"><a href="/en/support/">Support centre</a><a href="/en/support/#excluir-conta">Delete account</a><a href="/en/privacy/">Privacy</a></nav></div>
+    <div class="ajuda-pe"><p>Tell us which app, which device and your account email.</p><nav aria-label="More help"><a href="/en/support/">Support centre</a><a href="/en/support/#excluir-conta">Delete account</a><a href="/en/privacy/">Privacy</a></nav></div>
+  </div>
 </section>
 </main>
 <footer class="pe">
