@@ -6,7 +6,8 @@
    CommissionMatch: a painter's giant, bands of pigment dragged by a brush, a paint-swirl storm, a paper ring.
    Mangue: a mangrove world whose channels branch like stories and glow after dark.
    Sparagmos: Olympus's arena world, kept for when it comes back; no page shows it.
-   ??? (misterio): a world under a storm veil that lifts with uSinal (0..1). */
+   ??? (misterio): a forest where a dark river meets a golden one, and the two run on without mixing.
+   ??? (enigma): a kingdom half lost to a curse, its roads running from castle to castle, a citadel on its pole. */
 
 export const RAMPS = {
   NIGHT: ['#07061a', '#0c0a22', '#130f2e', '#1b143b', '#241a48', '#2f2257', '#3b2b66', '#4a3676'],
@@ -27,6 +28,13 @@ export const RAMPS = {
   MARBLE: ['#3a3036', '#5b4e52', '#7e7173', '#a39696', '#c6bbb6', '#e0d8d0', '#f2ede6', '#ffffff'],
   GOLD: ['#3a2608', '#61400d', '#8a5f12', '#b38318', '#d6a82a', '#ecc84a', '#f8e27e', '#fff6c8'],
   STORM: ['#120d1c', '#1d1629', '#2a2136', '#3a2f46', '#4d4158', '#63566c', '#7c7084', '#968c9e'],
+  // The river forest's leaves, as its game paints them.
+  COPA: ['#08140f', '#10261a', '#1d3f28', '#35592f', '#567536', '#7a9240', '#98aa4c', '#c0c96c'],
+  // The cursed kingdom, from its game's own map: plains, sea, stone, and the land it has lost.
+  REINO: ['#281e21', '#3a332c', '#4a4939', '#614d38', '#726041', '#8a7a52', '#a89468', '#d7cfb8'],
+  MAR: ['#10181d', '#18242a', '#223139', '#2c3d46', '#364950', '#485a5e', '#617273', '#93a3a1'],
+  PEDRA: ['#141117', '#231d22', '#372f34', '#504a50', '#6c6660', '#89847c', '#aeaa9c', '#e2dcc8'],
+  PERDIDO: ['#140c16', '#1f1320', '#2c1a2a', '#3b2432', '#4f323c', '#66464a', '#856966', '#a08c84'],
   ATM_PINK: ['#2a1640', '#4a2160', '#73307a', '#a04a8e', '#c86fa4', '#e59cbd', '#f6c6d8', '#fff0f6'],
   ATM_TEAL: ['#0d1f2e', '#12334a', '#1a4d63', '#24697a', '#358a8e', '#56aba0', '#8fcdb8', '#d2f0e0'],
   ATM_GOLD: ['#2a1a10', '#4a2c14', '#73441a', '#a06224', '#c88838', '#e5b05a', '#f6d68e', '#fff3d0'],
@@ -53,7 +61,7 @@ export const RAMPS = {
   TINTA4: ['#1d0f30', '#33184f', '#4c2470', '#683591', '#8a4fb0', '#ad74cc', '#cfa3e3', '#efd8f6'],
 };
 export const ROWS = Object.keys(RAMPS);
-export const KINDS = { cindra: 0, commissionmatch: 1, mangue: 2, sparagmos: 3, misterio: 4 };
+export const KINDS = { cindra: 0, commissionmatch: 1, mangue: 2, sparagmos: 3, misterio: 4, enigma: 5 };
 
 // What every shader here needs: the ramps, the dither and the noise.
 export const TINTAS = `
@@ -87,7 +95,6 @@ return s / n;
 `;
 
 export const PLANETAS = `
-uniform float uSinal;   // how far the unknown world's veil has lifted, 0..1
 uniform float uPulso;   // the world just answered its app: 1 fading to 0
 uniform float uGiro;    // how far the visitor has spun it by hand, radians
 vec3 protY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
@@ -141,6 +148,42 @@ float v = (.56 + .3 * deb) * tilt;
 return vec4(shadow ? pramp(P_NIGHT, .55) : pramp(P_GOLD, v), 1.);
 }
 
+// The citadel on the kingdom's north pole. It is built on the ground: every tower has its place round the pole and goes
+// about with the world, before and behind the others. d as in pixelPlanet; a: how far the world has turned; the result's
+// a is 0 where there is nothing.
+const float INCLINADO = .1, MURO = .42;
+float giroReino(float t) { return 2.6 - t * .22 - uGiro; }
+vec4 cidadela(vec2 d, float R, float a, float t) {
+  float x = d.x, h = d.y - 1., horizonte = sqrt(max(0., 1. - x * x)) - 1., dente = max(.03, 1. / R), pedra = .14 * (pnoise(vec3(d * R * .45, 2.)) - .5), perto = -9.;
+  vec4 cor = vec4(0.);
+  if (abs(x) < MURO) {   // the near side of the wall, with a gate at either end of the road through it
+    float z = sqrt(MURO * MURO - x * x), volta = (atan(z, x) - a) / 6.2831853;
+    if (h > sqrt(1. - MURO * MURO) - 1.02 && h < .08 - dente * step(.5, fract(volta * 22.))) {
+      bool porta = abs(fract(volta * 2.) - .5) * 3.14159 * MURO < .05 && h < .0;
+      cor = vec4(porta ? pramp(P_EMBER, .52) : pramp(P_PEDRA, .42 - .2 * x / MURO + pedra), 1.);
+      perto = z;
+    }
+  }
+  // Each tower: how far from the pole, its bearing, half width and top; then its spire. The keep is first, on the pole.
+  const vec4 T[7] = vec4[7](vec4(0., 0., .1, .56), vec4(.23, .6, .055, .46), vec4(.23, 3.4, .06, .4), vec4(MURO, .2, .07, .2), vec4(MURO, 1.75, .065, .26), vec4(MURO, 3.3, .075, .18), vec4(MURO, 4.9, .065, .23));
+  const float PONTA[7] = float[7](.26, .16, .14, 0., 0., 0., 0.);
+  for (int i = 0; i < 7; i++) {
+    vec4 q = T[i];
+    float cz = q.x * sin(q.y + a), u = (x - q.x * cos(q.y + a)) / q.z;
+    if (abs(u) > 1.) continue;
+    float frente = sqrt(1. - u * u), z = cz + q.z * frente;
+    if (z < perto || h < (cz > 0. ? sqrt(1. - q.x * q.x) - 1.02 : horizonte)) continue;
+    float volta = (atan(frente, u) - a) / 6.2831853, v = .5 - .24 * u + pedra - (cz < -.05 ? .1 : 0.);
+    if (h < q.w - (PONTA[i] > 0. ? 0. : dente * step(.5, fract(volta * 8.)))) {
+      bool janela = h > .1 && fract(h / .15) > .62 && abs(fract(volta * 4. + float(i) * .37) - .5) < .17 && R > 14.;
+      cor = vec4(janela ? pramp(P_EMBER, .5 + .12 * sin(t * 2.2 + float(i) * 2. + floor(h / .15) * 3.)) : pramp(P_PEDRA, v), 1.);
+    } else if (h < q.w + PONTA[i] * (1. - abs(u) * .86)) cor = vec4(pramp(P_PERDIDO, .42 - .3 * u), 1.);
+    else continue;
+    perto = z;
+  }
+  return cor;
+}
+
 // One world. d: the pixel from the planet's centre in planet radii (y up); R: radius in art pixels;
 // t: seconds; L: the light, toward the viewer in z. Returns the colour and whether the pixel is the planet's.
 vec4 pixelPlanet(int kind, vec2 d, float R, float t, vec3 L) {
@@ -149,6 +192,10 @@ float r = length(d);
 // Only as much detail as the pixels can hold: finer noise would boil instead of turning.
 bool longe = R < 30.;
 int o4 = longe ? 2 : R < 64. ? 3 : R < 150. ? 4 : 5, o3 = longe ? 2 : 3;
+if (kind == 5 && d.y > .7) {
+  vec4 polo = cidadela(vec2(cos(INCLINADO) * d.x - sin(INCLINADO) * d.y, sin(INCLINADO) * d.x + cos(INCLINADO) * d.y), R, giroReino(t), t);
+  if (polo.a > 0.) return polo;
+}
 PRing g = pring(kind);
 bool ringed = g.rout > 0.;
 vec3 rp = ringed ? pringAt(g, d) : vec3(0.);
@@ -164,7 +211,7 @@ if (r > 1.) {
   // The atmosphere: a few pixels of light on the lit limb.
   float e = (r - 1.) / px;
   float toward = clamp(dot(normalize(d), normalize(L.xy + 1e-4)) * .7 + L.z * .5 + .25, 0., 1.);
-  int atm = kind == 2 ? P_ATM_TEAL : kind == 4 ? P_ATM_GOLD : P_ATM_PINK;
+  int atm = kind == 2 ? P_ATM_TEAL : kind == 4 ? P_ATM_GOLD : kind == 5 ? P_PEDRA : P_ATM_PINK;
   if (e < 1.) return vec4(pramp(atm, .2 + .55 * toward), 1.);
   if (e < 3. && toward * (1. - (e - 1.) / 2.) > pth * .9) return vec4(pramp(atm, .1 + .3 * toward), 1.);
   return vec4(0.);
@@ -180,7 +227,8 @@ if (kind == 0) { tilt = .32; spinA = -t * .34; }
 else if (kind == 1) { tilt = -.32; spinA = -t * .42; }
 else if (kind == 2) { tilt = .18; spinA = 2. - t * .3; }
 else if (kind == 3) { tilt = -.26; spinA = 4. - t * .33; }
-else { tilt = .16; spinA = .87 - t * .26; }
+else if (kind == 4) { tilt = .16; spinA = .87 - t * .26; }
+else { tilt = -INCLINADO; spinA = giroReino(t) + uGiro; }
 spinA -= uGiro;
 vec3 o = protY(protZ(N, -tilt), spinA);
 vec3 oc = protY(protZ(N, -tilt), spinA * 1.12 + 1.3);   // clouds run a little ahead of the ground
@@ -284,82 +332,62 @@ if (kind == 0) {
     if (fog) col = pramp(P_NIGHT, .42 + .18 * N.z);
   }
 } else if (kind == 4) {
-  // ---- ??? ----
+  // ---- ??? (misterio) ----
   // Past the meeting (lon CL) the dark and the golden river run on side by side without mixing.
-  const float CL = .5, LAT0 = .04;
+  const float CL = .5;
   float dl = mod(lon - CL + 3.14159, 6.28318) - 3.14159;
-  float c = LAT0 + .045 * sin(lon * 4. + 1.) + .08 * (pfbm(o * 2.6 + 21., o3) - .5);
-  float rw = .016 + px * .9;
+  float c = .09 * sin(lon * 3. + 1.) + .16 * (pfbm(o * 2.6 + 21., o3) - .5), rw = .045 + px * .6;
   int river = 0;   // 1 dark, 2 golden
   if (dl < 0.) {
-    float k = -dl, w = rw * (1. - smoothstep(1.2, 2.7, k));   // thinner toward the springs
-    float da = abs(lat - (c + .3 * k)), db = abs(lat - (c - .3 * k));
+    float k = -dl, w = rw * (1. - smoothstep(1.4, 2.9, k));   // thinner toward the springs
+    float da = abs(lat - (c + .34 * k)), db = abs(lat - (c - .34 * k));
     if (min(da, db) < w) river = da < db ? 1 : 2;
   } else {
     float e = lat - c, w = 2. * rw * (1. - smoothstep(2., 3.3, dl));
     if (abs(e) < w) river = e > 0. ? 1 : 2;
   }
-  // The tree on the north bank, so big its crown shows from orbit; its floors ring round the trunk.
-  float tl = CL + .22, tb = LAT0 + .25;
-  vec3 tc = vec3(cos(tb) * cos(tl), sin(tb), cos(tb) * sin(tl));
-  vec3 te = normalize(cross(vec3(0., 1., 0.), tc)), tn = cross(tc, te);
-  float ta = acos(clamp(dot(o, tc), -1., 1.));
-  float tang = atan(dot(o, tn), dot(o, te));
-  float TR = .21 * (1. + .07 * sin(tang * 7.) + .1 * (pnoise(vec3(cos(tang) * 2., sin(tang) * 2., 5.)) - .5));
-  float ts = ta / TR;
-  bool crown = ts < 1.;
-  vec3 Lo = protY(protZ(L, -tilt), spinA);
-  bool tshade = !crown && acos(clamp(dot(o, normalize(tc - .16 * Lo)), -1., 1.)) < TR;
-  bool roots = abs(tang + 1.5708) < .3 && abs(ts - 1.03) < .1;   // the light at its foot, toward the river
-  float h = pfbm(o * 2.2 + 3., o4);
-  // The veil: storm clouds that open first around the tree as the signal plays.
-  vec3 sw = oc * 1.6 + .55 * vec3(pfbm(oc * 2.4 + vec3(t * .03, 0., 0.), o3), pfbm(oc * 2.4 + 9., o3), pfbm(oc * 2.4 + vec3(0., t * .02, 17.), o3));
-  float mist = pfbm(sw * 1.5, o4);
-  float band = floor(smoothstep(.22, .78, mist) * 4.) / 4.;   // the storm's bands, swirled
-  float th = mix(.2, .76, clamp(uSinal * (3. - 2. * smoothstep(0., 1.3, ta)), 0., 1.));
-  bool veil = mist > th;
-  float beat = pow(max(0., 1. - fract(t * .55) * 3.), 2.);
+  float h = pfbm(o * 2.4 + 3., o4), copas = pnoise(o * 17.);
+  float mist = pfbm(oc * vec3(2., 4.4, 2.) + vec3(t * .02, 0., 0.), o3);
+  bool veil = mist > .66;
   if (day) {
     float lit = plit(1., lam) * limb;
-    if (crown) {
-      // Clumps of leaves, each a little dome lit from the light's side, dark gaps between them.
-      vec2 q = vec2(dot(o - tc, te), dot(o - tc, tn)) / TR * 3.2;
-      vec2 lq = normalize(vec2(dot(Lo, te), dot(Lo, tn)) + 1e-4);
-      float d1 = 9., d2 = 9.; vec2 rel = vec2(0.);
-      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        vec2 cc = floor(q) + vec2(x, y);
-        vec2 ctr = cc + .5 + .38 * (vec2(ph31(vec3(cc, 41.)), ph31(vec3(cc, 43.))) - .5);
-        float dd = length(q - ctr);
-        if (dd < d1) { d2 = d1; d1 = dd; rel = q - ctr; } else if (dd < d2) d2 = dd;
-      }
-      float v = .6 + .2 * (1. - ts) + .22 * dot(rel, lq);
-      if (d2 - d1 < .09) v -= .2;
-      if (ts > .88) v = .16;
-      col = pramp(P_CANOPY, v * lit + .04);
-    } else if (river == 1) {
-      float spec = pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.), 18.);
-      col = pramp(P_OCHRE, .06 + .1 * lit + spec * .5);
-    } else if (river == 2) col = pramp(P_GOLD, .42 + .3 * lit);
-    else col = pramp(P_CANOPY, (.3 + .07 * floor((h - .38) / .06)) * lit - (tshade ? .18 : 0.));
-    if (roots) col = pramp(P_GOLD, .62 + .2 * lit);
-    if (veil) col = pramp(P_STORM, (.3 + .62 * band + .3 * uSinal) * lit + .04 + (mist < th + .04 ? .1 : 0.));
+    if (river == 1) col = pramp(P_WATER, .3 + .3 * lit + .5 * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.), 18.));
+    else if (river == 2) col = pramp(P_GOLD, .36 + .34 * lit);
+    else col = pramp(P_COPA, (.4 + .11 * floor((h - .36) / .07) + (longe ? 0. : .22 * (copas - .5))) * lit);
+    if (veil) col = pramp(P_CLOUD, (mist > .7 ? .84 : .68) * lit + .06);
   } else {
     col = pramp(P_NIGHT, .16 + .18 * N.z);
+    if (river == 1) col = pramp(P_WATER, .16 + .1 * N.z);
     if (river == 2) col = pramp(P_GOLD, .2 + .06 * pnoise(vec3(lon * 9., lat * 9., t * .3)));
-    if (crown) {
-      col = pramp(P_NIGHT, .3 + .14 * (1. - ts));
-      // Lit windows, floor above floor.
-      float ring = fract(ts * 3.6);
-      float hv = ph31(floor(vec3(tang * 7., ts * 3.6, 2.)));
-      if (ts > .2 && ts < .9 && ring < .22 && hv > .45) col = pramp(P_GOLD, fract(t * .2 + hv * 9.) < .9 ? .8 : .58);
-    } else if (ta < TR * 2.4 && ph31(floor(vec3(lon * 70., lat * 70., floor(t * 2.)))) > .993) col = pramp(P_GOLD, .86);   // fireflies
-    if (roots) col = pramp(P_GOLD, .92);
-    if (veil) col = pramp(P_NIGHT, .26 + .14 * N.z + .16 * band);
+    if (river == 0 && ph31(floor(vec3(lon * 34., lat * 34., floor(t * 1.5)))) > .985) col = pramp(P_GOLD, .86);   // fireflies
+    if (veil) col = pramp(P_NIGHT, .4 + .18 * N.z);
   }
-  if (veil) {
-    // Gold shows through where the storm is thinnest, and the light in the roots beats under it.
-    if (river == 2 && mist < .36) col = pramp(P_GOLD, day ? .4 : .26);
-    if (beat > .04 && ta < .1 + .12 * beat) col = pramp(P_GOLD, .2 + .5 * beat * (1. - ta / .22));
+} else if (kind == 5) {
+  // ---- ??? (enigma) ----
+  float h = pfbm(o * 1.7 + 31., o4), serra = pfbm(o * 5.2 + 4., o4) + .34 * smoothstep(.25, .8, lat);
+  bool terra = h > .43, costa = terra && h < .443 + px * .3, monte = terra && serra > .7;
+  bool perdido = sin(lon + .6) + 1.5 * (pfbm(o * 3. + 60., o3) - .5) > .1;   // the curse holds half of it
+  // Roads: two that go round it and one that crosses them, dotted, with a castle every so often.
+  float r1 = lat - .3 * sin(lon * 2. + .4) - .08 * sin(lon * 5.), r2 = lat + .34 + .2 * sin(lon * 3. + 2.), r3 = sin(lon * 1.5 + lat * 1.3);
+  float rw = .011 + px * .45;
+  bool estrada = terra && !longe && (min(abs(r1), abs(r2)) < rw || abs(r3) < rw * 1.4) && fract((lon + lat) * 13.) < .66;
+  float passo = fract(lon * 1.2732 + .3) - .5, lado = .038 + px * .5;
+  bool castelo = terra && !longe && abs(passo) / 1.2732 < lado && min(abs(r1), abs(r2)) < lado;
+  float fumo = pfbm(oc * vec3(1.6, 4.4, 1.6) + vec3(t * .02, 0., 0.), o3);
+  if (day) {
+    float lit = plit(1., lam) * limb;
+    int chao = perdido ? P_PERDIDO : P_REINO;
+    if (!terra) col = pramp(P_MAR, (h > .4 ? .62 : .44) * lit + .3 * pow(max(dot(reflect(-L, N), vec3(0, 0, 1)), 0.), 18.));
+    else if (costa) col = pramp(P_MAR, .95 * lit);
+    else if (monte) col = pramp(P_PEDRA, (serra > .78 ? (perdido ? .66 : .98) : .46) * lit);
+    else col = pramp(chao, ((perdido ? .28 : .46) + .09 * min(3., floor((h - .43) / .05))) * lit);
+    if (estrada) col = pramp(perdido ? P_PERDIDO : P_GOLD, (perdido ? .78 : .8) * lit);
+    if (castelo) col = pramp(P_PEDRA, passo < 0. ? 1. * lit : .2);
+    if (fumo > .69) col = pramp(P_PEDRA, (fumo > .73 ? .56 : .42) * lit);
+  } else {
+    col = terra ? pramp(P_NIGHT, .18 + .16 * N.z) : pramp(P_MAR, .1 + .12 * N.z);
+    if (castelo) col = pramp(perdido ? P_EMBER : P_GOLD, .62 + .12 * sin(t * 2. + lon * 9.));   // the ones still held, and the ones lost
+    if (fumo > .69) col = pramp(P_NIGHT, .34 + .14 * N.z);
   }
 } else {
   // ---- Sparagmos ----

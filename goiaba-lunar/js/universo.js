@@ -1,10 +1,10 @@
 /* The voyage: one pixel sky behind the whole page, with the guava moon and the worlds that circle it. Scrolling flies from
    one to the next (rota.js keeps the arithmetic). Every body is painted from its own shader (pixel-planets.js) on a fixed
    canvas of big pixels, so the work is the same on any screen.
-   The page decides where things go: each section [data-mundo] holds an .astro box, and the world fills it while its section
-   fills the screen; --lua-x, --lua-y and --lua-r place the guava's small moon there. What stands on a world (.orla: the
+   The page decides where things go: each section [data-mundo] holds an .astro box (a second one says its
+   world in data-nome), and the world fills it while its section fills the screen; --lua-x, --lua-y and --lua-r place the guava's small moon there. What stands on a world (.orla: the
    keepers, the story's map, the paintings) follows it.
-   The worlds answer their apps: demos.js and sinal.js send 'mundo' events, heard here. */
+   The worlds answer their apps: demos.js sends 'mundo' events, heard here. */
 import { RAMPS, ROWS, KINDS, TINTAS, PLANETAS, GOIABA } from './pixel-planets.js';
 import { clamp, mix, suave, estacao, funde, pigmentos, viva, rampa, ceu, luz } from './rota.js';
 import { SYNODIC, moonAge, litFraction, firstNight } from './lua.js';
@@ -14,9 +14,9 @@ const raiz = document.documentElement, tela = document.querySelector('.universo'
 const secoes = [...document.querySelectorAll('[data-mundo]')], ULTIMA = secoes.length - 1;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // The worlds, in the order the page visits them: tam is the size in orbit, in guava radii.
-const TAM = { cindra: .2, mangue: .2, commissionmatch: .125, misterio: .17 };
-const mundos = secoes.map((el, i) => ({ el, i, nome: el.dataset.mundo, orla: el.querySelector('.orla'), pulso: 0, giro: 0, vel: 0 })).filter((m) => m.nome in TAM);
-const FOLGA = { commissionmatch: 2.06 }; // the ring needs more room than the planet
+const TAM = { cindra: .2, mangue: .2, commissionmatch: .125, misterio: .17, enigma: .15 };
+const mundos = secoes.flatMap((el, i) => [...el.querySelectorAll('.astro')].map((astro) => ({ el, i, astro, nome: astro.dataset.nome ?? el.dataset.mundo, orla: el.querySelector('.orla'), pulso: 0, giro: 0, vel: 0 }))).filter((m) => m.nome in TAM);
+const FOLGA = { commissionmatch: 2.06, enigma: 1.95 }; // the ring and the citadel need more room than the planet
 const RX = 1.62, RY = .5, INCLINA = -.17, VOLTA = 80; // the orbit: radii in guava radii, tilt, seconds a turn
 
 const VERT = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -136,12 +136,14 @@ function mede() {
   if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
   Object.assign(tela.style, { width: W * P + 'px', height: H * P + 'px' }); // whole pixels, and never the width a phone first guesses
   secs = []; perto = []; luas = []; textos = [];
+  const lugar = (astro) => { const a = astro.getBoundingClientRect(); return { x: a.left + a.width / 2, y: a.top + a.height / 2 + y, r: a.width / 2 }; };
+  for (const m of mundos) m.perto = lugar(m.astro);
   for (const el of secoes) {
-    const s = el.getBoundingClientRect(), a = el.querySelector('.astro').getBoundingClientRect(), css = getComputedStyle(el), n = (k) => parseFloat(css.getPropertyValue(k)) || 0;
+    const s = el.getBoundingClientRect(), css = getComputedStyle(el), n = (k) => parseFloat(css.getPropertyValue(k)) || 0;
     secs.push({ top: s.top + y, h: s.height });
-    perto.push({ x: a.left + a.width / 2, y: a.top + a.height / 2 + y, r: a.width / 2 });
-    const c = [...(el.querySelector('.copia') ?? el.querySelector('.na-polpa')).children].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
-    textos.push([Math.min(...c.map((r) => r.left)), Math.max(...c.map((r) => r.bottom)) + y, Math.max(...c.map((r) => r.right)), Math.min(...c.map((r) => r.top)) + y]);
+    perto.push(lugar(el.querySelector('.astro')));
+    const c = [...(el.querySelector('.copia, .na-polpa')?.children ?? [])].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    textos.push(!c.length ? [-9999, -9999, -9999, -9999] : [Math.min(...c.map((r) => r.left)), Math.max(...c.map((r) => r.bottom)) + y, Math.max(...c.map((r) => r.right)), Math.min(...c.map((r) => r.top)) + y]);
     luas.push({ x: n('--lua-x') / 100 * w, y: n('--lua-y') / 100 * vh, r: n('--lua-r') || 24 });
   }
   const t = secoes[ULTIMA].querySelector('.na-polpa').getBoundingClientRect(), g = perto[ULTIMA];
@@ -149,9 +151,9 @@ function mede() {
   acorda = true;
 }
 // A section's world, on the screen: it scrolls with a section taller than the screen, and waits at its ends.
-function aqui(i, y) {
+function aqui(i, y, p = perto[i]) {
   const s = secs[i], fim = i === ULTIMA ? Infinity : Math.max(s.top, s.top + s.h - vh);
-  return { ...perto[i], y: perto[i].y - clamp(y, s.top, fim) };
+  return { ...p, y: p.y - clamp(y, s.top, fim) };
 }
 
 /* ---- What the visitor does. */
@@ -162,11 +164,11 @@ addEventListener('pointermove', (e) => {
   px = e.clientX / innerWidth * 2 - 1; py = 1 - e.clientY / innerHeight * 2;
 }, { passive: true });
 for (const m of mundos) { // spin a world by hand
-  const a = m.el.querySelector('.astro');
+  const a = m.astro;
   a.addEventListener('pointerdown', (e) => { a.setPointerCapture(e.pointerId); m.pega = e.clientX; m.vel = 0; });
   a.addEventListener('pointermove', (e) => {
     if (m.pega === undefined) return;
-    const d = (e.clientX - m.pega) / perto[m.i].r;
+    const d = (e.clientX - m.pega) / m.perto.r;
     m.pega = e.clientX; m.giro += d; m.vel = d * 60;
     acorda = true;
   });
@@ -176,7 +178,7 @@ const orbitas = mundos.map((m) => document.querySelector(`.hero-mundos [data-p="
 const lista = document.querySelector('.hero-mundos');
 for (const [ev, v] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) lista.addEventListener(ev, () => { seguro = v; });
 
-let sinal = 0, alvoSinal = 0, tintura = null, gatoAcordado = 0;
+let tintura = null, gatoAcordado = 0;
 addEventListener('pointerdown', (e) => { // a tap wakes the cat
   const g = gato.getBoundingClientRect();
   if (!e.target.closest('a, button') && e.clientX > g.left && e.clientX < g.right && e.clientY > g.top && e.clientY < g.bottom) gatoAcordado = performance.now() + 6000;
@@ -184,7 +186,6 @@ addEventListener('pointerdown', (e) => { // a tap wakes the cat
 document.addEventListener('mundo', ({ detail: d }) => {
   const m = mundos.find((x) => x.nome === d.mundo);
   acorda = true;
-  if (d.mundo === 'misterio') { alvoSinal = d.sinal; return; }
   if (d.quadro) pinta(d.quadro, m);
   m.pulso = 1;
   if (!d.guardou) return;
@@ -234,7 +235,7 @@ function cena(y) {
   const corpos = mundos.map((m, j) => {
     const fica = (giroOrbita + j / mundos.length * 2 * Math.PI) % (2 * Math.PI), a = fica - 9.5 * recuo(), sai = suave(a / Math.PI + (fica < Math.PI ? 2 : 0)), ex = O.a * sai * Math.cos(a), ey = O.b * sai * Math.sin(a), k = suave((1 - Math.abs(u - m.i)) * 1.5); // in place a little before its words are
     const longe = { x: O.x + Math.cos(INCLINA) * ex - Math.sin(INCLINA) * ey, y: O.y + Math.sin(INCLINA) * ex + Math.cos(INCLINA) * ey, r: TAM[m.nome] * Rg * (.86 + .2 * Math.sin(a)) * Math.max(sai, .02) };
-    return { m, k, frente: Math.sin(a) > 0, z: k > .02 ? 2 + k * 5 : Math.sin(a) > 0 && sai > 0 ? 1 : -1, ...funde(longe, aqui(m.i, y), k) };
+    return { m, k, frente: Math.sin(a) > 0, z: k > .02 ? 2 + k * 5 : Math.sin(a) > 0 && sai > 0 ? 1 : -1, ...funde(longe, aqui(m.i, y, m.perto), k) };
   });
   return { G, O, corpos };
 }
@@ -277,7 +278,7 @@ function desenha({ G, O, corpos }, y) {
     } else {
       gl.uniform1f(g.U.uT, t + b.m.i * 7);
       gl.uniform3f(g.U.uL, -.62 + mx * .35, .42 + my * .25, .66);
-      gl.uniform1f(g.U.uPulso, b.m.pulso); gl.uniform1f(g.U.uGiro, b.m.giro); gl.uniform1f(g.U.uSinal, sinal);
+      gl.uniform1f(g.U.uPulso, b.m.pulso); gl.uniform1f(g.U.uGiro, b.m.giro);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -352,7 +353,6 @@ function quadro(now) {
     if (m.pulso) { m.pulso = parado ? 0 : Math.max(0, m.pulso - dt / 1.5); mexe = true; }
     if (m.pega === undefined && Math.abs(m.vel) > .02) { m.giro += m.vel * dt; m.vel *= Math.exp(-dt / .7); mexe = true; }
   }
-  if (sinal !== alvoSinal) { sinal = parado || Math.abs(alvoSinal - sinal) < .003 ? alvoSinal : sinal + (alvoSinal - sinal) * (1 - Math.exp(-dt / .8)); mexe = true; }
   if (tintura && tintura.k < 1) {
     tintura.k = parado ? 1 : Math.min(1, tintura.k + dt / .9);
     const k = suave(tintura.k);
