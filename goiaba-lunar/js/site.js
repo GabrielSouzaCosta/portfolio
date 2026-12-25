@@ -6,6 +6,10 @@ const rise = new IntersectionObserver((entries) => {
 }, { rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('[data-sobe]').forEach((el) => rise.observe(el));
 
+// The home's bar gets the logo once the big name has scrolled away under it.
+const nome = document.querySelector('.entrada h1');
+if (nome) new IntersectionObserver(([e]) => document.body.classList.toggle('com-logo', !e.isIntersecting), { rootMargin: '-72px 0px 0px' }).observe(nome);
+
 // Email links also copy the address: with no mail app set up, a mailto: click does nothing the visitor can see.
 const aviso = document.createElement('p');
 aviso.className = 'aviso';

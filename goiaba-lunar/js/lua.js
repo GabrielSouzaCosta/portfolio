@@ -253,7 +253,7 @@ function start(canvas) {
   }
 
   function drawCat(t, reveal) {
-    const px = pintaGato(t, true, 0, moon.R, !reduced.matches);
+    const px = pintaGato(t, moon.R, !reduced.matches);
     for (let y = 0; y < GATO_H; y++) for (let x = 0; x < GATO_W; x++) {
       const c = px[y * GATO_W + x], gx = moon.cx - PE_X + x, gy = moon.cy - moon.R - PE_Y + y;
       if (c && bayer(gx, gy) < reveal) put(gx, gy, c);

@@ -42,9 +42,9 @@ for (const d of document.querySelectorAll('.demo-k')) {
   if (!root) return;
   const TELAS = {
     tasks: T('Tarefas e hábitos, com o Pip.', 'Tasks and habits, with Pip.'), finance: T('Finanças, com a Fern: quanto ainda dá para gastar no mês.', 'Finance, with Fern: what she would like to know about this month.'),
-    objectives: T('Objetivos, com o Bramble: um ovo que choca conforme a meta avança.', 'Goals, with Bramble: an egg that hatches as the goal moves on.'), shopping: T('Compras, com o Kernel: a lista por corredor.', 'Shopping, with Kernel: the list, aisle by aisle.'),
-    skills: T('Habilidades e hobbies, com o Mote: cada uma é uma constelação.', 'Skills and hobbies, with Mote: each one is a constellation.'), projects: T('Projetos, com o Loom: o próximo passo de cada um.', 'Projects, with Loom: the next step of each one.'),
-    space: T('Meu espaço, com o Wisp: links, receitas e ideias guardadas.', 'My space, with Wisp: links, recipes and ideas you kept.'),
+    objectives: T('Objetivos, com o Bramble: um ovo que vai chocando conforme a meta avança.', 'Goals, with Bramble: an egg that hatches as you make progress.'), shopping: T('Compras, com o Kernel: a lista por corredor.', 'Shopping, with Kernel: the list, aisle by aisle.'),
+    skills: T('Habilidades e hobbies, com o Mote: cada uma é uma constelação.', 'Skills and hobbies, with Mote: each one is a constellation.'), projects: T('Projetos, com o Loom: o próximo passo de cada um.', 'Projects, with Loom: the next step for each one.'),
+    space: T('Meu espaço, com o Wisp: links, receitas e ideias guardadas.', 'My space, with Wisp: saved links, recipes, and ideas.'),
   };
   const foto = (n) => `${M}/cindra/${EN ? 'en/' : ''}${n}.webp`;
   const ember = `<img src="${M}/cindra/ember.webp" alt="" width="96" height="96">`, icone = (d) => `<span class="ce-ico"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg></span>`;
@@ -75,7 +75,7 @@ for (const d of document.querySelectorAll('.demo-k')) {
   // The two sentences cindra.app plays by itself, and the slips the app lays out for them.
   const EX = [
     { frase: T('dentista quinta às 3, o aluguel vence dia 5, acabou o leite de aveia e os ovos, ligar pra mãe', 'dentist thursday at 3, rent is due on the 5th, out of oat milk and eggs, call mom'),
-      resposta: T('Separei tudo em fichas. Confere antes de eu guardar?', 'I put it all on slips. Have a look before I save them?'),
+      resposta: T('Separei tudo em fichas. Confere antes de guardar?', 'I sorted these into slips. Want to check before I save them?'),
       depois: T('Pronto, guardei. Quinta eu te lembro do dentista.', 'Done, all saved. I’ll remind you about the dentist on Thursday.'),
       fichas: [
         { area: 'shopping', itens: [T('Leite de aveia', 'Oat milk'), T('Ovos', 'Eggs')] },
@@ -84,7 +84,7 @@ for (const d of document.querySelectorAll('.demo-k')) {
         { area: 'tasks', titulo: T('Ligar pra mãe', 'Call mom'), toks: [T('Prazo · hoje', 'Due · today')] },
       ] },
     { frase: T('pagar a conta de luz, academia terça e quinta, terminar o capítulo 4, juntar R$ 2.000 pra viagem', 'pay the power bill, gym on tuesday and thursday, finish chapter 4, save $2,000 for the trip'),
-      resposta: T('Quatro coisas, cada uma no seu lugar. Posso guardar?', 'Four things, each in its place. Shall I save them?'),
+      resposta: T('Quatro coisas, cada uma no seu lugar. Posso guardar?', 'Four things, all sorted. Should I save them?'),
       depois: T('Guardado. Terça tem academia, eu aviso.', 'Saved. Gym is on Tuesday, I’ll let you know.'),
       fichas: [
         { area: 'finance', titulo: T('Conta de luz', 'Power bill'), toks: [T('Prazo · este mês', 'Due · this month')] },
@@ -256,7 +256,7 @@ for (const d of document.querySelectorAll('.demo-k')) {
       escolhas: [] },
   };
   const NOMES = { maren: 'Maren', vesna: 'Vesna', bram: 'Bram' }, ESTADO = { chave: T('Tem a chave', 'Has the key'), sinos: T('Sinos ouvidos', 'Bells heard') };
-  const liga = (v) => (v ? T('ligado', 'on') : T('desligado', 'off'));
+  const liga = (v) => (v ? T('sim', 'yes') : T('não', 'no'));
   const pagina = root.querySelector('.mg-pagina'), ler = root.querySelector('.mg-ler'), artes = [...root.querySelectorAll('.mg-arte')];
   const vals = Object.fromEntries([...root.querySelectorAll('[data-v]')].map((b) => [b.dataset.v, b]));
   let st, aqui, trilha;
@@ -271,7 +271,7 @@ for (const d of document.querySelectorAll('.demo-k')) {
     b.style.left = c.x + '%'; b.style.top = c.y + '%';
     b.setAttribute('aria-label', `${T('Jogar daqui', 'Play from here')}: ${c.t}`);
     b.append(el('i'), el('span', '', c.t));
-    if (c.beco) b.append(el('small', '', T('Não leva a lugar nenhum', 'Leads nowhere')));
+    if (c.beco) b.append(el('small', '', T('Sem saída', 'Dead end')));
     mapa.append(b);
     nos[id] = b;
     c.escolhas.forEach((e, i) => {
@@ -295,8 +295,8 @@ for (const d of document.querySelectorAll('.demo-k')) {
   }
   function aplica(faz, feito) {
     for (const [k, v] of Object.entries(faz || {})) {
-      if (k === 'conf') { st.conf += v; feito.push(T(`Confiança sobe ${v}`, `Trust goes up by ${v}`)); }
-      else if (st[k] !== v) { st[k] = v; feito.push(`${ESTADO[k]} ${liga(v)}`); }
+      if (k === 'conf') { st.conf += v; feito.push(T(`Confiança +${v}`, `Trust +${v}`)); }
+      else if (st[k] !== v) { st[k] = v; feito.push(`${ESTADO[k]}: ${liga(v)}`); }
     }
     poe('conf', st.conf); poe('chave', st.chave); poe('sinos', st.sinos);
   }
@@ -325,12 +325,12 @@ for (const d of document.querySelectorAll('.demo-k')) {
     if (c.escolhas.length) pagina.append(el('p', 'mg-pergunta', T('O que você faz?', 'What do you do?')));
     c.escolhas.forEach((e, i) => {
       const b = botao('mg-escolha', e.t, { i });
-      if (e.precisa && st.conf < e.precisa) { b.disabled = true; b.append(el('small', '', T(`Precisa de confiança ${e.precisa}`, `Needs trust ${e.precisa}`))); }
+      if (e.precisa && st.conf < e.precisa) { b.disabled = true; b.append(el('small', '', T(`Requer confiança ${e.precisa}`, `Requires trust ${e.precisa}`))); }
       pagina.append(b);
     });
     if (c.beco) {
       const a = el('div', 'mg-aviso');
-      a.append(el('b', '', T('Ainda não leva a lugar nenhum.', 'This leads nowhere yet.')), el('p', '', T('Quem escolhe fica sem saída. O Mangue mostra isso no mapa antes de algum leitor chegar aqui.', 'Readers who pick it get stuck. Mangue shows it on the map before a reader gets here.')), botao('mg-botao', T('Voltar ao mercado', 'Back to the market'), { recomeca: '' }));
+      a.append(el('b', '', T('Caminho sem saída.', 'Dead end.')), el('p', '', T('Quem escolhe este caminho fica travado. O Mangue marca esse ponto no mapa antes que o leitor chegue aqui.', 'Readers who take this path get stuck. Mangue flags it on the map before anyone reaches it.')), botao('mg-botao', T('Voltar ao mercado', 'Back to the market'), { recomeca: '' }));
       pagina.append(a);
     }
     if (c.final) pagina.append(el('span', 'mg-fim', T('Final', 'Ending')), el('br'), botao('mg-botao', T('Jogar de novo', 'Play again'), { recomeca: '' }));

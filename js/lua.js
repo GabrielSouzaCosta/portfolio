@@ -1,6 +1,6 @@
 // The guava moon, as in the studio's logo: a thin crescent (lit on its left, as a waxing moon is seen from Brazil). Its dark
 // side holds a small galaxy, where the studio's worlds turn (goiaba-lunar.js), and is the way in (viagem.js); the moon is
-// only full at the other end, on the studio's site. Juquinha lies on top: awake by day, asleep at night.
+// only full at the other end, on the studio's site. Juquinha lies on top, asleep day and night.
 (() => {
   'use strict';
   const { clamp, fract, bayer, hex, ramp, hash, fbm } = Tinta;
@@ -82,14 +82,14 @@
   ];
   const CW = 46, CH = GATO.length, SENTA = 28, NUCA = 26; // the row it sits on; the column where the head starts
   const CAUDA = CH - SENTA;
-  // One frame into `out`: asleep the head sinks and the eyes close; awake it blinks, twitches an ear and looks at the pointer.
-  function gato(out, t, dorme, olha) {
+  // One frame into `out`: asleep, the head sinks and the eyes stay closed.
+  function gato(out, t) {
     out.fill(0);
     const put = (x, y, c) => { if (c && x >= 0 && x < LX && y >= 0 && y < LY) out[y * LX + x] = c; };
-    const respira = fract(t / (dorme ? 4.2 : 2.8)) < .5 ? 1 : 0, balanco = Math.sin(t * (dorme ? .7 : 1.9)) * (dorme ? 1.6 : 3.2);
-    const baixa = dorme ? 2 + respira : 0, orelha = fract(t / 6.7) < .035, pisca = dorme || fract(t / 4.3) < .04;
+    const respira = fract(t / 4.2) < .5 ? 1 : 0, balanco = Math.sin(t * .7) * 1.6;
+    const baixa = 2 + respira, orelha = fract(t / 6.7) < .035;
     for (let y = SENTA; y < CH; y++) { // the tail swings from its root, the tip a little late
-      const q = (y - SENTA + 1) / CAUDA, dx = Math.round(balanco * q * q + Math.sin(t * 1.9 - 1.2) * (dorme ? 0 : .8) * q);
+      const q = (y - SENTA + 1) / CAUDA, dx = Math.round(balanco * q * q);
       for (let x = 0; x < CW; x++) put(x + dx + FOLGA, y + FOLGA, PELO[GATO[y][x]]);
     }
     const cabeca = (x, y) => x >= NUCA && y < 18;
@@ -101,7 +101,7 @@
       let c = GATO[y][x];
       if (c === '.') continue;
       const olho = y > 10 && y < 14 && ((x > 33 && x < 37) || (x > 39 && x < 43));
-      if (olho) c = pisca ? (y === 13 ? 'K' : 'D') : y === 11 && x === (x < 37 ? 35 : 41) + olha ? 'W' : 'K';
+      if (olho) c = y === 13 ? 'K' : 'D';
       put(x + FOLGA + (orelha && y < 4 && x < 34 ? 1 : 0), y + FOLGA + baixa, PELO[c]);
     }
   }
@@ -109,7 +109,6 @@
   const quadroGato = new Uint32Array(LX * LY);
   const Z4 = [15, 2, 4, 15], Z5 = [31, 2, 4, 8, 31];
 
-  let olha = 0; // where the pointer is: -1 left of the cat, 0 below or above it, 1 right
   const canvas = document.querySelector('.lua'), sistema = canvas.closest('.sistema'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, R, cx, cy, img, buf, corpo, brilhos, soGato = false;
@@ -180,13 +179,13 @@
       for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(x + i, y + j, SEED[5]);
     }
     const gx = cx - 20 - FOLGA, gy = cy - R - 25 - FOLGA;
-    gato(quadroGato, still ? 1 : t, noite && !soGato, olha); // nobody travels asleep
+    gato(quadroGato, still ? 1 : t);
     const at = (x, y) => x >= 0 && y >= 0 && x < LX && y < LY && quadroGato[y * LX + x];
     for (let y = 0; y < LY; y++) for (let x = 0; x < LX; x++) {
       if (at(x, y)) put(gx + x, gy + y, quadroGato[y * LX + x]);
       else if ((noite || soGato) && (at(x - 1, y) || at(x + 1, y) || at(x, y + 1)) && Math.hypot(gx + x - cx, gy + y - cy) > R + 1) put(gx + x, gy + y, LAV[4]); // moonlight round it
     }
-    if (!still && noite && !soGato) for (let k = 0; k < 3; k++) { // Zzz, drifting up and right from its head
+    if (!still && !soGato) for (let k = 0; k < 3; k++) { // Zzz, drifting up and right from its head
       const ph = fract(t * .2 + k / 3), n = ph < .45 ? 4 : 5, bits = n === 4 ? Z4 : Z5;
       if (Math.min(ph / .12, (1 - ph) / .35) < .5) continue;
       const zx = gx + 46 + Math.floor(ph * 9 + Math.sin(ph * 6 + k * 2) * 1.5), zy = gy + 6 - Math.floor(ph * 16) - n;
@@ -206,10 +205,6 @@
     new MutationObserver(() => desenha(0)).observe(document.documentElement, { attributeFilter: ['data-ceu'] });
     return;
   }
-  addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect(), dx = e.clientX - r.left - (cx + 14) * P;
-    olha = Math.abs(dx) < 60 ? 0 : Math.sign(dx);
-  }, { passive: true });
   let ultimo = 0;
   requestAnimationFrame(function anda(now) {
     requestAnimationFrame(anda);

@@ -9,6 +9,7 @@ import { RAMPS, ROWS, KINDS, TINTAS, PLANETAS, GOIABA } from './pixel-planets.js
 import { clamp, mix, suave, estacao, funde, pigmentos, viva, rampa, ceu, luz } from './rota.js';
 import { SYNODIC, moonAge, litFraction, firstNight } from './lua.js';
 import { pintaGato, GATO_W, GATO_H, PE_X, PE_Y } from './gato.js';
+import { letreiro } from './letreiro.js';
 
 const raiz = document.documentElement, tela = document.querySelector('.universo'), gato = document.querySelector('.juquinha');
 const secoes = [...document.querySelectorAll('[data-mundo]')], ULTIMA = secoes.length - 1;
@@ -129,12 +130,14 @@ function chegam() {
 /* ---- The page's measures: canvas pixels (P css px each), and where each section wants its world. */
 let P = 3, W = 1, H = 1, vh = 1, secs = [], perto = [], luas = [], textos = [], copia = [0, 0, 0, 0], acorda = true;
 function mede() {
+  tela.style.height = ''; // back to the stylesheet's 100lvh, or a taller window would read the old height
   const w = raiz.clientWidth, h = tela.clientHeight, y = scrollY;
   vh = innerHeight;
   P = Math.max(2, Math.round(w / 480));
   W = Math.ceil(w / P); H = Math.ceil(h / P);
   if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
   Object.assign(tela.style, { width: W * P + 'px', height: H * P + 'px' }); // whole pixels, and never the width a phone first guesses
+  titulo.mede(P);
   secs = []; perto = []; luas = []; textos = [];
   const lugar = (astro) => { const a = astro.getBoundingClientRect(); return { x: a.left + a.width / 2, y: a.top + a.height / 2 + y, r: a.width / 2 }; };
   for (const m of mundos) m.perto = lugar(m.astro);
@@ -157,10 +160,9 @@ function aqui(i, y, p = perto[i]) {
 }
 
 /* ---- What the visitor does. */
-let mx = 0, my = 0, px = 0, py = 0, ratoX = -1, ratoY = -1, seguro = false;
+let mx = 0, my = 0, px = 0, py = 0, seguro = false;
 addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
-  ratoX = e.clientX; ratoY = e.clientY;
   px = e.clientX / innerWidth * 2 - 1; py = 1 - e.clientY / innerHeight * 2;
 }, { passive: true });
 for (const m of mundos) { // spin a world by hand
@@ -178,11 +180,7 @@ const orbitas = mundos.map((m) => document.querySelector(`.hero-mundos [data-p="
 const lista = document.querySelector('.hero-mundos');
 for (const [ev, v] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) lista.addEventListener(ev, () => { seguro = v; });
 
-let tintura = null, gatoAcordado = 0;
-addEventListener('pointerdown', (e) => { // a tap wakes the cat
-  const g = gato.getBoundingClientRect();
-  if (!e.target.closest('a, button') && e.clientX > g.left && e.clientX < g.right && e.clientY > g.top && e.clientY < g.bottom) gatoAcordado = performance.now() + 6000;
-});
+let tintura = null;
 document.addEventListener('mundo', ({ detail: d }) => {
   const m = mundos.find((x) => x.nome === d.mundo);
   acorda = true;
@@ -240,6 +238,12 @@ function cena(y) {
   return { G, O, corpos };
 }
 
+// Southern sky: the waxing light comes from the left. On the ground it comes from above.
+function luzDaGoiaba(chao = 0, claro = 0) {
+  const th = 2 * Math.PI * idade / SYNODIC;
+  return [-Math.sin(th) * (1 - claro) - .15 * chao, .2 * Math.abs(Math.sin(th)) * (1 - claro) + .3 * chao, -Math.cos(th) * (1 - claro) + claro];
+}
+
 function desenha({ G, O, corpos }, y) {
   const usa = (nome) => { const g = prontas[nome]; if (g) gl.useProgram(g.p); return g; };
   const c0 = usa('ceu');
@@ -259,9 +263,8 @@ function desenha({ G, O, corpos }, y) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   gl.enable(gl.SCISSOR_TEST);
-  const chao = suave(u - (ULTIMA - 1)), claro = Math.max(chao, 1 - suave(chegada * 1.8)), th = 2 * Math.PI * idade / SYNODIC;
-  // Southern sky: the waxing light comes from the left. On the ground it comes from above.
-  const luzG = [-Math.sin(th) * (1 - claro) - .15 * chao, .2 * Math.abs(Math.sin(th)) * (1 - claro) + .3 * chao, -Math.cos(th) * (1 - claro) + claro];
+  const chao = suave(u - (ULTIMA - 1)), claro = Math.max(chao, 1 - suave(chegada * 1.8));
+  const luzG = luzDaGoiaba(chao, claro);
   for (const b of [{ ...G, nome: 'goiaba' }, ...corpos].sort((a, c) => a.z - c.z)) {
     const nome = b.nome ?? b.m.nome, g = usa(nome), { x, y: by, r } = arte(b), raio = Math.ceil(r * (FOLGA[nome] ?? (nome === 'goiaba' ? 1 + Math.min(.5, 40 / r) : 1)) + 4);
     if (!g) continue;
@@ -317,15 +320,15 @@ function poe({ G, corpos }, dt, now) {
   });
   lista.classList.toggle('on', u < .22);
   // Juquinha, on top of the guava wherever it is big enough to hold him.
-  const cabe = suave((G.r / aqui(0, 0).r - .3) / .5), acordado = now < gatoAcordado || u > ULTIMA - .5;
+  const cabe = suave((G.r / aqui(0, 0).r - .3) / .5);
   gato.style.visibility = cabe > .02 ? 'visible' : 'hidden';
   if (cabe <= .02) return;
-  const g = arte(G), topo = { x: g.x, y: Math.round(g.y - g.r) }, olha = ratoX < 0 ? 0 : Math.round(clamp((ratoX - topo.x * P) / 160, -1, 1));
+  const g = arte(G), topo = { x: g.x, y: Math.round(g.y - g.r) };
   gato.style.transform = `translate(${topo.x * P}px, ${topo.y * P}px) scale(${(P * cabe).toFixed(3)}) translate(${-PE_X}px, ${-PE_Y}px)`;
-  const pg = Math.floor(t * 8) * 4 + olha + (acordado ? 2 : 0) + G.r;
+  const pg = Math.floor(t * 8) * 4 + G.r;
   if (pg === passoGato) return;
   passoGato = pg;
-  new Uint32Array(imgGato.data.buffer).set(pintaGato(t, !acordado, olha, g.r, !acordado && !reduced.matches));
+  new Uint32Array(imgGato.data.buffer).set(pintaGato(t, g.r, !reduced.matches));
   ctxGato.putImageData(imgGato, 0, 0);
 }
 
@@ -361,7 +364,6 @@ function quadro(now) {
     mexe = true;
   }
   if (chegada < 1) {
-    if (!chegada) gatoAcordado = now + 5000; // he has just hopped in
     chegada = Math.min(1, chegada + dt / 2.3);
     if (chegada > .72) raiz.classList.remove('chegando');
     if (chegada === 1) { raiz.classList.remove('voando'); document.dispatchEvent(new Event('chegou')); } // morfeu.js waits for it
@@ -371,6 +373,7 @@ function quadro(now) {
   const p = parado ? 0 : Math.floor(t * 12); // the worlds turn in steps, like everything drawn in big pixels
   const c = cena(y);
   poe(c, dt, now);
+  if (u < .9) titulo.quadro({ t, dt, L: luzDaGoiaba(), claro: litFraction(idade), parado });
   if (mexe || p !== passo) { passo = p; desenha(c, y); }
   const foco = Math.round(u);
   if (foco !== focoAntes) {
@@ -379,12 +382,13 @@ function quadro(now) {
     document.querySelectorAll('.top a[href*="#"]').forEach((a) => { if (a.hash === '#' + secoes[foco].id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
 }
-let yAntes = -1;
+let yAntes = -1, titulo;
 
 if (!gl || chegada === 1) raiz.classList.remove('chegando', 'voando');
 if (!gl) raiz.classList.add('sem-gl'); // site.css shows still worlds instead
 else {
   raiz.classList.add('com-gl');
+  titulo = letreiro(document.querySelector('.entrada h1'));
   abre();
   tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); prontas = {}; progs = []; });
   tela.addEventListener('webglcontextrestored', abre);

@@ -51,14 +51,14 @@ const GATO = [
 ];
 const CW = 46, CH = GATO.length, SENTA = 28, NUCA = 26; // the row it sits on; the column where the head starts
 const CAUDA = CH - SENTA;
-// One frame into `out`: asleep the head sinks and the eyes close; awake it blinks, twitches an ear and looks at the pointer.
-function gato(out, t, dorme, olha) {
+// One frame into `out`: asleep, the head sinks and the eyes stay closed.
+function gato(out, t) {
   out.fill(0);
   const put = (x, y, c) => { if (c && x >= 0 && x < LX && y >= 0 && y < LY) out[y * LX + x] = c; };
-  const respira = fract(t / (dorme ? 4.2 : 2.8)) < .5 ? 1 : 0, balanco = Math.sin(t * (dorme ? .7 : 1.9)) * (dorme ? 1.6 : 3.2);
-  const baixa = dorme ? 2 + respira : 0, orelha = fract(t / 6.7) < .035, pisca = dorme || fract(t / 4.3) < .04;
+  const respira = fract(t / 4.2) < .5 ? 1 : 0, balanco = Math.sin(t * .7) * 1.6;
+  const baixa = 2 + respira, orelha = fract(t / 6.7) < .035;
   for (let y = SENTA; y < CH; y++) { // the tail swings from its root, the tip a little late
-    const q = (y - SENTA + 1) / CAUDA, dx = Math.round(balanco * q * q + Math.sin(t * 1.9 - 1.2) * (dorme ? 0 : .8) * q);
+    const q = (y - SENTA + 1) / CAUDA, dx = Math.round(balanco * q * q);
     for (let x = 0; x < CW; x++) put(x + dx + FOLGA, y + FOLGA, PELO[GATO[y][x]]);
   }
   const cabeca = (x, y) => x >= NUCA && y < 18;
@@ -70,7 +70,7 @@ function gato(out, t, dorme, olha) {
     let c = GATO[y][x];
     if (c === '.') continue;
     const olho = y > 10 && y < 14 && ((x > 33 && x < 37) || (x > 39 && x < 43));
-    if (olho) c = pisca ? (y === 13 ? 'K' : 'D') : y === 11 && x === (x < 37 ? 35 : 41) + olha ? 'W' : 'K';
+    if (olho) c = y === 13 ? 'K' : 'D';
     put(x + FOLGA + (orelha && y < 4 && x < 34 ? 1 : 0), y + FOLGA + baixa, PELO[c]);
   }
 }
@@ -83,8 +83,8 @@ const Z4 = [15, 2, 4, 15], Z5 = [31, 2, 4, 8, 31];
 const ALTO = 14;
 export const GATO_W = LX + 12, GATO_H = LY + ALTO, PE_X = 20 + FOLGA, PE_Y = 25 + FOLGA + ALTO;
 const quadro = new Uint32Array(GATO_W * GATO_H);
-export function pintaGato(t, dorme, olha, R, zzz = dorme) {
-  gato(quadroGato, t, dorme, olha);
+export function pintaGato(t, R, zzz = true) {
+  gato(quadroGato, t);
   quadro.fill(0);
   const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < GATO_W && y < GATO_H) quadro[y * GATO_W + x] = c; };
   const at = (x, y) => x >= 0 && y >= 0 && x < LX && y < LY && quadroGato[y * LX + x];
